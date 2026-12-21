@@ -1,0 +1,12 @@
+{
+  "name": "livechalk",
+  "description": "LiveChalk: quadros animados em um arquivo HTML / animated whiteboards in one HTML file",
+  "owner": { "name": "Barreto.dev", "url": "https://github.com/idev551" },
+  "plugins": [
+    {
+      "name": "livechalk",
+      "source": "./",
+      "description": "Skill que cria quadros animados, desenhados à mão, em um arquivo HTML"
+    }
+  ]
+}

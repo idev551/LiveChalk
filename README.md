@@ -61,42 +61,240 @@ Use LiveChalk to make an animated whiteboard about [subject] for [audience].
 
 ## 📦 Install
 
-Only needed to use it with an AI agent.
+Only needed to use it with an AI agent. Pick **one** method (installing twice duplicates the skill).
 
-With Node.js (this command has not been tested with this repository yet):
+| Where you use it | Method |
+|---|---|
+| claude.ai / app (chat) | A, B, C |
+| Claude Code, terminal | D |
+| Claude Code, app (Code) | E |
+| Codex | F |
+| Copy the folder / other agents | G |
 
-```bash
-npx skills add idev551/LiveChalk
+Button names follow the official documentation; your screen may differ slightly.
+
+### A) Pasting a request into Claude chat (claude.ai or the app's chat tab)
+
+The shortest way, but **it depends on the chat being able to open the link and create files**. It is not an official installer: if it fails, use method B.
+
+1. In **Settings > Capabilities**, turn on **Code execution and file creation** (skills need it).
+2. Start a new chat, paste the text below and send.
+3. If it hands you a `.skill` or `.zip` file, use the save/add button if one appears. If not, download the file and follow method B.
+4. If it says it cannot open the link, use method B.
+
+```text
+I want to install the LiveChalk skill from the repository https://github.com/idev551/LiveChalk (folder skills/livechalk). Package the whole folder, without changing its contents, as a .skill file I can add to my account. If you cannot open the repository, tell me and do not make up the files.
 ```
 
-Or download the repository and run the installer inside its folder. `instalar` means "install".
+**Where it lives:** in your Claude account, not in a folder on your computer. **How to confirm:** it shows up in your list of skills (or plugins). **Update:** delete the old one and repeat. **Remove:** as in method B.
 
-Windows (PowerShell), pick one line:
+**First board:** send the request below.
+
+```text
+Use LiveChalk to make an animated board about [topic] for [audience].
+```
+
+### B) Skill from a .zip file (claude.ai and desktop app)
+
+1. Download [livechalk-skill.zip](https://github.com/idev551/LiveChalk/raw/main/docs/livechalk-skill.zip). Do not extract it. (This file, not the repository's **Download ZIP**.)
+2. In **Settings > Capabilities**, turn on **Code execution and file creation**.
+3. Open [claude.ai/customize/skills/yours](https://claude.ai/customize/skills/yours). In the app: **Customize > Skills** in the sidebar (or **Plugins**, if that is what you see).
+4. Click **Add > Upload skill** (if missing, **Upload plugin**).
+5. Pick `livechalk-skill.zip`. If an **Upload** button shows up, click it.
+6. Check that the skill is toggled on and start a new chat.
+
+**Where it lives:** in your account. It also reaches Claude Code signed in to the same account (version 2.1.273 or newer). **How to confirm:** **livechalk** is in the list, and typing `/` in a chat lets you pick it. **Update:** delete it and upload the new zip. **Remove:** open the skill, **...** menu, **Delete**.
+
+On Team and Enterprise plans an Owner may need to allow skill uploads.
+
+**First board:** send the request below.
+
+```text
+Use LiveChalk to make an animated board about [topic] for [audience].
+```
+
+### C) Plugin in the app or on claude.ai
+
+1. Open [claude.ai/customize/plugins](https://claude.ai/customize/plugins). In the app: **Plugins** in the sidebar, or **Customize > Plugins**.
+2. Click **Add > Add marketplace** (a marketplace is the “store” the plugin comes from).
+3. Type the name below and confirm.
+4. In the list, select **livechalk** and click **Add**.
+
+```text
+idev551/LiveChalk
+```
+
+**Where it lives:** in your account; it works in chat, Cowork and Claude Code signed in to the same account. **How to confirm:** it is listed in your plugins; in a chat, type `/` and pick **livechalk**. **Update:** on the marketplace, **Check for updates** (or turn on **Sync automatically**). **Remove:** open the plugin, open its menu, **Remove**.
+
+**First board:** send the request below.
+
+```text
+Use LiveChalk to make an animated board about [topic] for [audience].
+```
+
+### D) Claude Code in the terminal
+
+Open a terminal, type `claude`, then send **one command at a time** inside it:
+
+```text
+/plugin marketplace add idev551/LiveChalk
+```
+
+```text
+/plugin install livechalk@livechalk
+```
+
+```text
+/reload-plugins
+```
+
+One-line shortcut (Claude Code 2.1.275 or newer):
+
+```text
+/plugin install livechalk --marketplace idev551/LiveChalk
+```
+
+Or straight from PowerShell/your shell, without opening `claude`:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\instalar.ps1 -Agente universal
+claude plugin marketplace add idev551/LiveChalk
+```
+
+```powershell
+claude plugin install livechalk@livechalk
+```
+
+**Where it lives:** `~/.claude/plugins/cache/livechalk/livechalk/` (on Windows, `C:\Users\YOUR_USER\.claude\plugins\cache\...`). Works in every project. **How to confirm:**
+
+```powershell
+claude plugin list
+```
+
+You should see `livechalk@livechalk` as `enabled`. **First board:**
+
+```text
+/livechalk:livechalk Use LiveChalk to make an animated board about [topic] for [audience].
+```
+
+**Update:**
+
+```powershell
+claude plugin marketplace update livechalk
+```
+
+```powershell
+claude plugin update livechalk@livechalk
+```
+
+**Remove:**
+
+```powershell
+claude plugin uninstall livechalk@livechalk
+```
+
+```powershell
+claude plugin marketplace remove livechalk
+```
+
+### E) Claude Code inside the app (Code tab)
+
+In the app, plugins are managed with buttons. This applies to **local** or SSH sessions (not cloud or WSL).
+
+1. First add LiveChalk: with method C (your account) **or** by running the two PowerShell commands from method D.
+2. In the **Code** tab, open a new session and click **+** next to the prompt box.
+3. Click **Add plugins** (or **Plugins > Browse plugins**), select **livechalk** and choose your user account as the scope.
+
+The `/plugin ...` commands in method D are terminal commands. In the app they may behave differently; if the app says a command is not available, use the buttons or PowerShell.
+
+**Where it lives:** the same place as the terminal (`~/.claude/plugins/`); both share settings. **How to confirm:** type `/` in the box and look for **livechalk**. **Update:** the update commands in method D, or method C if it came from your account. **Remove:** **+ > Plugins > Manage plugins**.
+
+**First board:** send the request below.
+
+```text
+Use LiveChalk to make an animated board about [topic] for [audience].
+```
+
+### F) Codex
+
+**As a plugin** (PowerShell/shell):
+
+```powershell
+codex plugin marketplace add idev551/LiveChalk
+```
+
+```powershell
+codex plugin add livechalk@livechalk
+```
+
+**Where it lives:** `~/.codex/plugins/cache/livechalk/`. **How to confirm:**
+
+```powershell
+codex plugin list
+```
+
+**Update:**
+
+```powershell
+codex plugin marketplace upgrade livechalk
+```
+
+```powershell
+codex plugin add livechalk@livechalk
+```
+
+**Remove:**
+
+```powershell
+codex plugin remove livechalk@livechalk
+```
+
+```powershell
+codex plugin marketplace remove livechalk
+```
+
+**Or as a skill**, by asking inside Codex:
+
+```text
+$skill-installer https://github.com/idev551/LiveChalk/tree/main/skills/livechalk
+```
+
+This puts it in `~/.codex/skills/livechalk`; delete that folder to remove it or before reinstalling. Use only one of the two ways.
+
+**First board:** open a new session, type `$` (or `/skills`), pick LiveChalk and ask:
+
+```text
+Use LiveChalk to make an animated board about [topic] for [audience].
+```
+
+### G) Copying the folder by hand (or with the installer)
+
+1. Download the [repository ZIP](https://github.com/idev551/LiveChalk/archive/refs/heads/main.zip) and extract it.
+2. Open PowerShell (or a terminal) inside the extracted folder, the one with `instalar.ps1`.
+3. Run **one** of the commands below. `claude` is for Claude Code; `universal` is for Codex, Gemini CLI, Cursor and others ([list](agentes/README.md), in Portuguese).
+
+Windows:
+
+```powershell
 powershell -ExecutionPolicy Bypass -File .\instalar.ps1 -Agente claude
 ```
 
-macOS and Linux, pick one line:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\instalar.ps1 -Agente universal
+```
+
+macOS / Linux:
 
 ```bash
-sh instalar.sh universal
 sh instalar.sh claude
 ```
 
-| Option | For |
-|---|---|
-| `universal` | Codex, Gemini CLI, Cursor, GitHub Copilot and others that read `~/.agents/skills/` |
-| `claude` | Claude Code |
-| `antigravity`, `openclaw`, `hermes`, `continue`, `trae` | the tool of the same name |
+```bash
+sh instalar.sh universal
+```
 
-Each folder, and what to do if your agent does not pick up the skill, is in [agentes/README.md](agentes/README.md) (in Portuguese).
+No installer: copy the whole `skills/livechalk` folder to the destination, so that `SKILL.md` ends up at `.../skills/livechalk/SKILL.md`.
 
-<details>
-<summary><b>Install in one project only, or update</b></summary>
-
-With no destination, the skill goes to your user folder and works in every project. For one project only:
+**Where it lives:** `~/.claude/skills/livechalk` (Claude Code) or `~/.agents/skills/livechalk` (universal). On Windows `~` is `C:\Users\YOUR_USER`. For one project only, use `.claude/skills` or `.agents/skills` inside it:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\instalar.ps1 -Destino "C:\path\to\project\.agents\skills"
@@ -106,9 +304,27 @@ powershell -ExecutionPolicy Bypass -File .\instalar.ps1 -Destino "C:\path\to\pro
 sh instalar.sh universal "/path/to/project/.agents/skills"
 ```
 
-To update: if the installer says `Ja existe` ("already exists"), delete the `livechalk` folder it shows and run it again.
+**How to confirm:** open a new session and type `/skills` (Claude Code or Codex). **Update:** delete the installed `livechalk` folder and install again. **Remove:** delete that folder.
 
-</details>
+**First board:** send the request below.
+
+```text
+Use LiveChalk to make an animated board about [topic] for [audience].
+```
+
+**With Node.js**, the `skills` tool does the copying for you (`-g` = all projects):
+
+```bash
+npx skills add idev551/LiveChalk -g
+```
+
+```bash
+npx skills update livechalk -g
+```
+
+```bash
+npx skills remove livechalk -g
+```
 
 <a name="use"></a>
 
@@ -573,6 +789,8 @@ The full icon list is in [componentes.md](skills/livechalk/references/componente
 | [agentes/](agentes/README.md) | folder for each agent and support rules |
 | [exemplos/](exemplos/site-de-padaria.html) | board for a fictional bakery |
 | [docs/](docs/index.html) | project site, [demo](docs/demo.html) and images |
+| [.claude-plugin/](.claude-plugin/marketplace.json) | files that make the repository work as a plugin |
+| [docs/livechalk-skill.zip](docs/livechalk-skill.zip) | the zipped skill for upload; after changing `skills/`, rebuild it with `tar.exe -a -c -f docs\livechalk-skill.zip --exclude=__pycache__ -C skills livechalk` |
 | [instalar.ps1](instalar.ps1), [instalar.sh](instalar.sh) | installers |
 
 ## 🚧 Limits

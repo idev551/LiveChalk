@@ -1,0 +1,8 @@
+{
+  "name": "livechalk",
+  "description": "Quadro animado, desenhado à mão, em um único arquivo HTML para estudar e apresentar. Animated hand-drawn whiteboard in a single HTML file.",
+  "author": { "name": "Barreto.dev", "url": "https://github.com/idev551" },
+  "homepage": "https://idev551.github.io/LiveChalk/",
+  "repository": "https://github.com/idev551/LiveChalk",
+  "keywords": ["whiteboard", "presentation", "study", "html"]
+}

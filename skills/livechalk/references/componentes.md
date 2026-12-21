@@ -4,24 +4,38 @@ Cada cena é uma função `(e, q, [p1, p2, p3]) => { ... }`, na mesma ordem de `
 
 - `e`: os dados daquela etapa.
 - `q(passo, atraso)`: cria um grupo que aparece naquele passo, com atraso em milissegundos. Desenhe sempre dentro dele.
-- Área útil: x de 0 a 1400, y de 100 a 720. O título, o número e o prazo já vêm prontos.
+- Área útil: x de 20 a 1380, y de 100 a 720. O título, o número e o prazo já vêm prontos (faixa de `y = 0` a `95` reservada).
+- Tudo sai **à mão** sozinho: traços levemente tortos e letra com pequenas imperfeições, sempre iguais (sem tremer na animação). Regras, opções (`reto`, `duplo`, `amplitude`, `semente`) e a checagem final em [desenho-a-mao.md](desenho-a-mao.md).
+- **Nada por cima de nada.** Ao abrir, o console mostra `LiveChalk · conferência: nada sobreposto.` ou um aviso `LiveChalk · sobreposição` por possível conflito. Confira cada aviso e inspecione o movimento em cada passo.
 
 | Função | Desenha |
 |---|---|
 | `cartao(g, x, y, w, h, cor, frase, tam)` | caixa com texto centralizado |
-| `caixa(g, x, y, w, h, cor, { vazia, tracejada })` | só a caixa |
-| `texto(g, x, y, frase, tam, cor, ancora)` | texto (`ancora`: `"middle"` ou `"start"`) |
+| `caixa(g, x, y, w, h, cor, { vazia, tracejada })` | só a caixa (contorno duplo, exceto se tracejada) |
+| `texto(g, x, y, frase, tam, cor, ancora, { reto })` | texto escrito à mão (`ancora`: `"middle"`, `"start"` ou `"end"`; `reto: true` tira a variação) |
 | `seta(g, [x1, y1, cx, cy, x2, y2], cor, fluxo)` | seta curva; `cx, cy` é o ponto que puxa a curva |
 | `bola(passo, cor, fase)` | usado como `fluxo`: bolinha correndo na seta naquele passo |
 | `boneco(g, x, y)` | pessoa; `x, y` é o centro da cabeça, altura de cerca de 200 |
 | `atleta(g, x, y, acao, escala = 1, cor = BRANCO)` | boneco articulado com gesto e acessórios próprios |
 | `visto(g, x, y)` | marca de conferido |
-| `risco(g, d, cor, extra)` | qualquer desenho com um `path` SVG |
+| `risco(g, d, cor, extra)` | qualquer desenho com um `path` SVG, já à mão; `extra` aceita atributos SVG e `{ duplo, amplitude, semente, reto }` |
+| `amao(d, opcoes)` | devolve o caminho `d` redesenhado à mão (para usar em `el("path", ...)`) |
+| `conferirSobreposicoes()` | no console: lista possíveis conflitos na geometria atual de cada etapa |
 | `icone(g, x, y, nome, tam = 96, cor = VERDE)` | ícone de traço livre centrado em `x, y`, com lado `tam` |
 | `emoji(g, x, y, simbolo, tam = 96)` | emoji do sistema centrado em `x, y`, com fonte de tamanho `tam` |
 | `efeito(alvo, nome)` | anima o conteúdo de um grupo SVG e devolve o mesmo grupo |
 
 Cores: `VERDE`, `LARANJA`, `AZUL`, `BRANCO`, `CINZA`. Caixas preenchidas aceitam só as quatro primeiras.
+
+Não use `el("rect")`, `el("circle")` ou `el("line")` nas cenas: saem perfeitos e quebram o desenho à mão. Para um círculo pintado, desenhe o mesmo caminho duas vezes com a mesma semente:
+
+```js
+const d = "M300 300a55 55 0 1 0 110 0a55 55 0 1 0 -110 0";
+risco(g, d, "none", { fill: "#f59e0b", semente: 1 });
+risco(g, d, BRANCO, { semente: 1 });
+```
+
+Planeje a cena em áreas (por exemplo 3 colunas de cerca de 430) e deixe folga: 20 entre caixas, 12 entre texto e borda, 16 entre `visto` e o texto dele. A seta entra **depois** das peças que ela liga e contorna o que estiver no caminho.
 
 `passos` em cada etapa são os 3 nomes que aparecem no painel da direita.
 
@@ -69,7 +83,7 @@ Use os nomes de código sem acentos. Os **48 ícones** são desenhados com `risc
 
 Os **150 emojis** da biblioteca têm nomes em português e estão separados em dez categorias. Passe o símbolo diretamente para `emoji`. A aparência e a cobertura dos caracteres dependem do sistema.
 
-As **oito animações** são `pulsar`, `pular`, `balancar`, `flutuar`, `girar`, `tremer`, `piscar` e `crescer`. Tanto `icone` quanto `emoji` devolvem um grupo. Para animar várias formas juntas, termine de desenhar em `g` antes de chamar `efeito(g, nome)`. O movimento se repete em um grupo interno enquanto a peça está visível, preservando a posição do grupo externo. Chamar de novo troca a animação.
+Os **oito efeitos de ênfase** são `pulsar`, `pular`, `balancar`, `flutuar`, `girar`, `tremer`, `piscar` e `crescer`. Tanto `icone` quanto `emoji` devolvem um grupo. Para animar várias formas juntas, termine de desenhar em `g` antes de chamar `efeito(g, nome)`. O movimento se repete em um grupo interno enquanto a peça está visível, preservando a posição do grupo externo. Chamar de novo troca a animação. O salto comprime a base e dá um segundo pulo menor, o balanço gira pelo topo e o giro começa com um recuo. Deixe pelo menos 65% da altura livre acima de uma peça que pula. Para girar, reserve um círculo com diâmetro igual à diagonal da peça.
 
 ```js
 (e, q, [p1, p2, p3]) => {
@@ -77,14 +91,16 @@ As **oito animações** são `pulsar`, `pular`, `balancar`, `flutuar`, `girar`, 
   icone(g, 350, 350, "loja", 110, AZUL);
   texto(g, 350, 460, "loja", 32);
   efeito(g, "balancar");
-  seta(q(p2), [450, 350, 700, 240, 950, 350], VERDE, bola(p2, VERDE));
-  efeito(emoji(q(p3), 1050, 350, "🚀", 110), "flutuar");
+  efeito(emoji(q(p2), 1050, 350, "🚀", 110), "flutuar");
+  seta(q(p3), [450, 350, 700, 240, 950, 350], VERDE, bola(p3, VERDE));
 }
 ```
 
 ### Bonecos em ação
 
-Use `atleta` quando o movimento ajudar a contar o que acontece. A função devolve um grupo SVG. Como em `boneco`, `x, y` marca o centro da cabeça na pose inicial. Em pé, com escala 1, o boneco mede cerca de 200 unidades. A escala inclui os acessórios. Reserve espaço à direita para o quadro, a seta, a lâmpada ou o banco e acima da cabeça para a barra.
+Use `atleta` quando o movimento ajudar a contar o que acontece. A função devolve um grupo SVG. Como em `boneco`, `x, y` marca o centro da cabeça na pose inicial. Em pé, com escala 1, o boneco mede cerca de 200 unidades. A escala inclui os acessórios. A cabeça se move a partir dessa âncora. No supino, reserve espaço à esquerda para o banco e os pés. Em `comemorar`, a pose inicial está no ar.
+
+Para planejar a cena, `areaAtleta(acao)` fornece uma margem para o ciclo inteiro no formato `[esquerda, topo, largura, altura]`, relativa à âncora. Multiplique as quatro medidas pela escala e some `x, y` às duas primeiras. Para criar outra ação, defina `acoes.nome` com `pose(t)`, duração, pose de referência, vista, área e termos de busca. O esqueleto calcula as juntas e `CENAS` cuida dos acessórios opcionais. Veja o [exemplo de aceno](criar.md#boneco-fazendo-uma-ação-nova).
 
 ```js
 (e, q, [p1, p2, p3]) => {
@@ -96,16 +112,16 @@ Use `atleta` quando o movimento ajudar a contar o que acontece. A função devol
 
 | Ação | Movimento |
 |---|---|
-| `escrever` | o giz traça três linhas no quadro |
-| `puxar` | as mãos puxam a ponta de uma seta e ela se estica |
+| `escrever` | escreve, marca um visto, sublinha e apaga o quadro |
+| `puxar` | puxa a cauda da seta em duas etapas e solta a haste, que vibra |
 | `apresentar` | o braço aponta para a lâmpada e ela acende |
 | `agachar` | o boneco agacha com a barra nos ombros |
 | `levantar` | a barra sobe acima da cabeça |
 | `supino` | o boneco deitado no banco empurra a barra para cima |
-| `rosca` | os cotovelos se dobram com um halter em cada mão |
+| `rosca` | alterna os braços com um halter em cada mão |
 | `correr`, `caminhar` | braços e pernas alternam em passadas no lugar |
-| `pensar` | a cabeça se inclina com a mão no queixo |
-| `comemorar` | o boneco ergue os braços em sinal de vitória |
+| `pensar` | toca o queixo, coça a cabeça e encolhe os ombros |
+| `comemorar` | salta, ergue os braços e comemora entre confetes |
 
 Nos exercícios, o desenho é ilustrativo e não substitui a orientação de um profissional sobre a técnica.
 
@@ -119,7 +135,7 @@ Abra a biblioteca com **B** ou **✧**. Busque em Emojis, Ícones ou Bonecos e e
 
 ## O que anima sozinho
 
-Ao avançar, cada peça respeita o atraso de `q`. O texto aparece da esquerda para a direita. Os riscos, as setas e os vistos são desenhados. Caixas e cartões entram com um leve aumento de escala, o contorno aparece antes da hachura e pulsa uma vez. O boneco surge traço a traço e balança de leve. As bolinhas de `bola` deixam um rastro curto. No último passo cai uma rodada de confetes.
+Ao avançar, cada peça respeita o atraso de `q`. O grupo aparece subindo de leve. O texto se revela da esquerda para a direita, já com a letra à mão. Os riscos, as setas e os vistos são desenhados. Caixas e cartões entram com um leve giro e um aumento de escala que se estabiliza. O contorno aparece antes da hachura e pulsa duas vezes. O boneco surge traço a traço e balança de leve. As bolinhas de `bola` deixam um rastro curto. No último passo os confetes sobem e caem na faixa inferior reservada.
 
 O quadro inteiro e os passos revisitados ao voltar aparecem completos. Com a preferência de reduzir movimento ativa, o conteúdo aparece de imediato, sem animações.
 
@@ -140,7 +156,7 @@ Use **M** ou **apresentar**. Se a tela cheia falhar, a apresentação continua n
 ```js
 (e, q, [p1, p2, p3]) => {
   cartao(q(p1), 100, 300, 300, 120, LARANJA, "pedido");
-  seta(q(p2), [412, 360, 700, 240, 988, 360], VERDE, bola(p2, VERDE));
-  cartao(q(p3, 400), 1000, 300, 300, 120, VERDE, "entregue");
+  cartao(q(p2), 1000, 300, 300, 120, VERDE, "entregue");
+  seta(q(p3), [418, 360, 700, 240, 982, 360], VERDE, bola(p3, VERDE));
 }
 ```

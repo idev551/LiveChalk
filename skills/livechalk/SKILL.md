@@ -38,9 +38,9 @@ Não repita o que a pessoa já respondeu ou anexou. Se disser não, ou ignorar o
 1. Descubra: o assunto, para quem é, as etapas (até 6) e os prazos. Pergunte só o que faltar (na mensagem acima).
 2. Copie `assets/modelo.html` para o projeto do usuário com um nome claro.
 3. Edite apenas o **BLOCO 1 (dados)** e o **BLOCO 2 (cenas)**. O resto é o motor: não mexa. Se a pessoa pedir algo que não existe (boneco em outra ação, ícone, animação, cena, roteiro), siga `references/criar.md`.
-4. Leia `references/componentes.md` antes de desenhar as cenas.
+4. Leia `references/componentes.md` e `references/desenho-a-mao.md` antes de desenhar as cenas. Use o traço e a escrita à mão do motor, reserve uma área para cada grupo e confira o percurso das animações.
 5. No BLOCO 1, preencha em cada etapa o campo `falas`, uma frase por passo com o que o apresentador diz: `falas: ["fala do passo 1", "fala do passo 2", "fala do passo 3"]`. A fala explica; o quadro resume.
-6. Abra no navegador, avance os 3 passos de cada etapa e confira: nada sobreposto, texto dentro das caixas, console sem erros. Se não puder abrir, diga que não testou.
+6. Abra no navegador e faça a **checagem final** de `references/desenho-a-mao.md`: o console mostra `LiveChalk · conferência: nada sobreposto.` e nenhum erro; avance os 3 passos de cada etapa e confira que nada passa por cima de nada, o texto cabe nas caixas e tudo parece feito à mão. Se não puder abrir, diga que não testou.
 
 ## Boa apresentação
 
@@ -69,6 +69,8 @@ O quadro sai no idioma do usuário. Se não for português, ajuste o `lang` e tr
 - Use `atleta` quando o gesto do boneco ajudar a explicar uma ação (nos exercícios, o desenho é ilustrativo e não substitui a orientação de um profissional sobre a técnica).
 - Use `efeito` depois de montar um grupo para conduzir o olhar a um ponto importante. Prefira um único foco em movimento por vez. Consulte os nomes e exemplos em `references/componentes.md`.
 - Não invente dados do cliente (preço, prazo, contato). Marque `CONFIRMAR` e avise.
+- **Tudo à mão.** Para os desenhos da cena, use `risco`, `caixa`, `cartao`, `seta`, `visto`, `boneco`, `atleta`, `icone` e `texto`: o motor deixa os traços levemente tortos e a letra com pequenas imperfeições, sempre iguais (sem tremer na animação). Não crie `rect`, `circle` ou `line` direto, e não invente erro de ortografia. Emojis preservam a aparência do sistema. Detalhes em `references/desenho-a-mao.md`.
+- **Nada sobreposto.** Reserve uma área para cada grupo, deixe a seta entrar depois das peças que ela liga e investigue todo aviso `LiveChalk · sobreposição` do console.
 - A letra manuscrita é a do Windows (Segoe Print). Em outros sistemas muda: confira se o texto cabe.
 
 ## Sem acesso a arquivos

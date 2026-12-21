@@ -59,42 +59,240 @@ Use o LiveChalk para fazer um quadro animado sobre [assunto] para [público].
 
 ## 📦 Instalar
 
-Só é necessário para usar com um agente de IA.
+Só é necessário para usar com um agente de IA. Escolha **um** método (instalar por dois cria a skill em dobro).
 
-Com Node.js (este comando ainda não foi testado com este repositório):
+| Onde você usa | Método |
+|---|---|
+| claude.ai / app (chat) | A, B, C |
+| Claude Code, terminal | D |
+| Claude Code no app (aba Code) | E |
+| Codex | F |
+| Copiar a pasta / outros agentes | G |
 
-```bash
-npx skills add idev551/LiveChalk
+Os nomes de botões estão em inglês, como na documentação oficial; a sua tela pode variar um pouco.
+
+### A) Colando o pedido no chat do Claude (claude.ai ou app, aba de chat)
+
+É o jeito mais curto, mas **depende de o chat conseguir abrir o link e criar arquivos**. Não é um instalador oficial: se não der, use o método B.
+
+1. Em **Settings > Capabilities**, ligue **Code execution and file creation** (skills precisam disso).
+2. Abra uma conversa nova, cole o texto abaixo e envie.
+3. Se ele entregar um arquivo `.skill` ou `.zip`, use o botão de salvar/adicionar que aparecer. Se não houver botão, baixe o arquivo e siga o método B.
+4. Se ele disser que não consegue abrir o link, use o método B.
+
+```text
+Quero instalar a skill LiveChalk, do repositório https://github.com/idev551/LiveChalk (pasta skills/livechalk). Empacote a pasta inteira, sem mudar o conteúdo, em um arquivo .skill para eu adicionar à minha conta. Se você não conseguir abrir o repositório, avise e não invente os arquivos.
 ```
 
-Ou baixe o repositório e rode o instalador dentro da pasta dele.
+**Onde fica:** na sua conta do Claude, não em uma pasta do computador. **Como confirmar:** ela aparece na sua lista de skills (ou de plugins). **Atualizar:** apague a antiga e repita. **Remover:** como no método B.
 
-Windows (PowerShell), escolha uma linha:
+**Primeiro quadro:** envie o pedido abaixo.
+
+```text
+Use o LiveChalk para fazer um quadro animado sobre [assunto] para [público].
+```
+
+### B) Skill por arquivo .zip (claude.ai e app desktop)
+
+1. Baixe [livechalk-skill.zip](https://github.com/idev551/LiveChalk/raw/main/docs/livechalk-skill.zip). Não precisa extrair. (É este arquivo, não o **Download ZIP** do repositório.)
+2. Em **Settings > Capabilities**, ligue **Code execution and file creation**.
+3. Abra [claude.ai/customize/skills/yours](https://claude.ai/customize/skills/yours). No app: **Customize > Skills** na barra lateral (ou **Plugins**, se for o que aparece).
+4. Clique em **Add > Upload skill** (se não houver, **Upload plugin**).
+5. Escolha o `livechalk-skill.zip`. Se aparecer o botão **Upload**, clique.
+6. Confira se a chave da skill está ligada e abra uma conversa nova.
+
+**Onde fica:** na sua conta. Ela também chega ao Claude Code conectado à mesma conta (versão 2.1.273 ou mais nova). **Como confirmar:** **livechalk** aparece na lista, e ao digitar `/` na conversa dá para escolhê-la. **Atualizar:** apague e envie o zip novo. **Remover:** abra a skill, menu **...**, **Delete**.
+
+Em planos Team e Enterprise, um responsável (Owner) pode precisar liberar o envio de skills.
+
+**Primeiro quadro:** envie o pedido abaixo.
+
+```text
+Use o LiveChalk para fazer um quadro animado sobre [assunto] para [público].
+```
+
+### C) Plugin no app ou no claude.ai
+
+1. Abra [claude.ai/customize/plugins](https://claude.ai/customize/plugins). No app: **Plugins** na barra lateral, ou **Customize > Plugins**.
+2. Clique em **Add > Add marketplace** (marketplace é a “loja” de onde o plugin vem).
+3. Digite o nome abaixo e confirme.
+4. Na lista, selecione **livechalk** e clique em **Add**.
+
+```text
+idev551/LiveChalk
+```
+
+**Onde fica:** na sua conta; vale no chat, no Cowork e no Claude Code conectado à mesma conta. **Como confirmar:** aparece em seus plugins; na conversa, digite `/` e escolha **livechalk**. **Atualizar:** no marketplace, **Check for updates** (ou ligue **Sync automatically**). **Remover:** abra o plugin, abra o menu dele, **Remove**.
+
+**Primeiro quadro:** envie o pedido abaixo.
+
+```text
+Use o LiveChalk para fazer um quadro animado sobre [assunto] para [público].
+```
+
+### D) Claude Code no terminal
+
+Abra o terminal, digite `claude` e envie **um comando por vez** dentro dele:
+
+```text
+/plugin marketplace add idev551/LiveChalk
+```
+
+```text
+/plugin install livechalk@livechalk
+```
+
+```text
+/reload-plugins
+```
+
+Atalho em uma linha (Claude Code 2.1.275 ou mais novo):
+
+```text
+/plugin install livechalk --marketplace idev551/LiveChalk
+```
+
+Ou direto no PowerShell/terminal, sem abrir o `claude`:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\instalar.ps1 -Agente universal
+claude plugin marketplace add idev551/LiveChalk
+```
+
+```powershell
+claude plugin install livechalk@livechalk
+```
+
+**Onde fica:** `~/.claude/plugins/cache/livechalk/livechalk/` (no Windows, `C:\Users\SEU_USUARIO\.claude\plugins\cache\...`). Vale para todos os projetos. **Como confirmar:**
+
+```powershell
+claude plugin list
+```
+
+Deve aparecer `livechalk@livechalk` como `enabled`. **Primeiro quadro:**
+
+```text
+/livechalk:livechalk Use o LiveChalk para fazer um quadro animado sobre [assunto] para [público].
+```
+
+**Atualizar:**
+
+```powershell
+claude plugin marketplace update livechalk
+```
+
+```powershell
+claude plugin update livechalk@livechalk
+```
+
+**Remover:**
+
+```powershell
+claude plugin uninstall livechalk@livechalk
+```
+
+```powershell
+claude plugin marketplace remove livechalk
+```
+
+### E) Claude Code dentro do app (aba Code)
+
+No app, os plugins são gerenciados por botões. Vale para sessão **local** ou SSH (não para nuvem nem WSL).
+
+1. Primeiro, adicione o LiveChalk: pelo método C (na sua conta) **ou** rodando no PowerShell os dois comandos do método D.
+2. Na aba **Code**, abra uma sessão nova e clique no **+** ao lado da caixa de texto.
+3. Clique em **Add plugins** (ou **Plugins > Browse plugins**), selecione **livechalk** e escolha a sua conta de usuário como alcance.
+
+Os comandos `/plugin ...` do método D são os do terminal. No app eles podem se comportar de outro jeito; se o app disser que o comando não está disponível, use os botões ou o PowerShell.
+
+**Onde fica:** o mesmo lugar do terminal (`~/.claude/plugins/`); os dois compartilham a configuração. **Como confirmar:** digite `/` na caixa e procure **livechalk**. **Atualizar:** comandos de atualizar do método D, ou o método C se veio da sua conta. **Remover:** **+ > Plugins > Manage plugins**.
+
+**Primeiro quadro:** envie o pedido abaixo.
+
+```text
+Use o LiveChalk para fazer um quadro animado sobre [assunto] para [público].
+```
+
+### F) Codex
+
+**Como plugin** (no PowerShell/terminal):
+
+```powershell
+codex plugin marketplace add idev551/LiveChalk
+```
+
+```powershell
+codex plugin add livechalk@livechalk
+```
+
+**Onde fica:** `~/.codex/plugins/cache/livechalk/`. **Como confirmar:**
+
+```powershell
+codex plugin list
+```
+
+**Atualizar:**
+
+```powershell
+codex plugin marketplace upgrade livechalk
+```
+
+```powershell
+codex plugin add livechalk@livechalk
+```
+
+**Remover:**
+
+```powershell
+codex plugin remove livechalk@livechalk
+```
+
+```powershell
+codex plugin marketplace remove livechalk
+```
+
+**Ou como skill**, pedindo dentro do Codex:
+
+```text
+$skill-installer https://github.com/idev551/LiveChalk/tree/main/skills/livechalk
+```
+
+Assim ela fica em `~/.codex/skills/livechalk`; apague essa pasta para remover ou antes de reinstalar. Use só um dos dois jeitos.
+
+**Primeiro quadro:** abra uma sessão nova, digite `$` (ou `/skills`), escolha o LiveChalk e peça:
+
+```text
+Use o LiveChalk para fazer um quadro animado sobre [assunto] para [público].
+```
+
+### G) Copiando a pasta na mão (ou com o instalador)
+
+1. Baixe o [ZIP do repositório](https://github.com/idev551/LiveChalk/archive/refs/heads/main.zip) e extraia.
+2. Abra o PowerShell (ou terminal) dentro da pasta extraída, a que tem o `instalar.ps1`.
+3. Rode **um** dos comandos abaixo. `claude` é para o Claude Code; `universal` é para Codex, Gemini CLI, Cursor e outros ([lista](agentes/README.md)).
+
+Windows:
+
+```powershell
 powershell -ExecutionPolicy Bypass -File .\instalar.ps1 -Agente claude
 ```
 
-macOS e Linux, escolha uma linha:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\instalar.ps1 -Agente universal
+```
+
+macOS / Linux:
 
 ```bash
-sh instalar.sh universal
 sh instalar.sh claude
 ```
 
-| Opção | Para |
-|---|---|
-| `universal` | Codex, Gemini CLI, Cursor, GitHub Copilot e outros que leem `~/.agents/skills/` |
-| `claude` | Claude Code |
-| `antigravity`, `openclaw`, `hermes`, `continue`, `trae` | a ferramenta de mesmo nome |
+```bash
+sh instalar.sh universal
+```
 
-A pasta de cada um e o que fazer se o agente não reconhecer a skill estão em [agentes/README.md](agentes/README.md).
+Sem instalador: copie a pasta `skills/livechalk` inteira para o destino, de modo que o `SKILL.md` fique em `.../skills/livechalk/SKILL.md`.
 
-<details>
-<summary><b>Instalar só em um projeto, ou atualizar</b></summary>
-
-Sem indicar destino, a skill vai para a sua pasta de usuário e vale para todos os projetos. Para um projeto só:
+**Onde fica:** `~/.claude/skills/livechalk` (Claude Code) ou `~/.agents/skills/livechalk` (universal). No Windows, `~` é `C:\Users\SEU_USUARIO`. Para um projeto só, use `.claude/skills` ou `.agents/skills` dentro dele:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\instalar.ps1 -Destino "C:\caminho\do\projeto\.agents\skills"
@@ -104,9 +302,27 @@ powershell -ExecutionPolicy Bypass -File .\instalar.ps1 -Destino "C:\caminho\do\
 sh instalar.sh universal "/caminho/do/projeto/.agents/skills"
 ```
 
-Para atualizar: se o instalador disser `Ja existe`, apague a pasta `livechalk` que ele mostrar e rode de novo.
+**Como confirmar:** abra uma sessão nova e digite `/skills` (Claude Code ou Codex). **Atualizar:** apague a pasta `livechalk` instalada e instale de novo. **Remover:** apague essa pasta.
 
-</details>
+**Primeiro quadro:** envie o pedido abaixo.
+
+```text
+Use o LiveChalk para fazer um quadro animado sobre [assunto] para [público].
+```
+
+**Com Node.js**, a ferramenta `skills` faz a cópia por você (`-g` = para todos os projetos):
+
+```bash
+npx skills add idev551/LiveChalk -g
+```
+
+```bash
+npx skills update livechalk -g
+```
+
+```bash
+npx skills remove livechalk -g
+```
 
 <a name="usar"></a>
 
@@ -568,6 +784,8 @@ A lista completa de ícones está em [componentes.md](skills/livechalk/reference
 | [agentes/](agentes/README.md) | pasta de cada agente e regras de apoio |
 | [exemplos/](exemplos/site-de-padaria.html) | quadro de uma padaria fictícia |
 | [docs/](docs/index.html) | site do projeto, [demonstração](docs/demo.html) e imagens |
+| [.claude-plugin/](.claude-plugin/marketplace.json) | arquivos que fazem o repositório funcionar como plugin |
+| [docs/livechalk-skill.zip](docs/livechalk-skill.zip) | a skill compactada para envio; depois de mudar `skills/`, gere de novo com `tar.exe -a -c -f docs\livechalk-skill.zip --exclude=__pycache__ -C skills livechalk` |
 | [instalar.ps1](instalar.ps1), [instalar.sh](instalar.sh) | instaladores |
 
 ## 🚧 Limites

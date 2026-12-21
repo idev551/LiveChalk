@@ -8,47 +8,63 @@ Use quando a pessoa pedir algo que não está na biblioteca: um boneco fazendo o
 - Acrescente; não reescreva o que já funciona. Fora os pontos abaixo, o motor continua intocado.
 - Desenho original e simples. Nada de personagem, logo ou arte de terceiros sem licença.
 - Sem biblioteca externa nem internet: o quadro continua sendo um arquivo só.
+- Tudo novo também sai à mão e sem sobreposição: siga [desenho-a-mao.md](desenho-a-mao.md). Desenhe com `risco` (já aplica o tremor fixo), nunca com `rect`, `circle` ou `line` direto.
 - Depois de criar, abra no navegador, confira o movimento e o console. Se não puder abrir, diga que não testou.
 
 ## Boneco fazendo uma ação nova
 
-1. Em `const acoes`, acrescente `nome: [duração do ciclo em ms, pose inicial de 0 a 1, "palavras de busca"]`.
-2. Em `atleta()`, dentro de `pose(tempo)`, acrescente um `else if (acao === "nome")` **antes do último `else`**. Sem esse ramo a ação não funciona.
+Na cópia do HTML, cole a definição depois de `const acoes = {};`, junto das outras ações, antes da montagem das cenas. Use uma chave sem acento. A biblioteca, o código para copiar e o carimbo usam essa chave automaticamente.
 
-Exemplo, um aceno:
+Este exemplo faz o boneco acenar duas vezes e voltar ao repouso.
 
 ```js
-// em const acoes
-acenar: [1800, .25, "oi tchau cumprimento"],
-
-// em pose(tempo), antes do último else
-} else if (acao === "acenar") {
-  const mao = [52 + 16 * onda, 6];
-  maos = dobrar(ombro, [-30, 98], 32, 1) + dobrar(ombro, mao, 36, 1);
+acoes.acenar = (() => {
+  const mao = trilha([
+    [0, [22, -73]], [.20, [61, -128]], [.32, [44, -169]],
+    [.46, [66, -157]], [.60, [44, -169]], [.74, [66, -157]],
+    [.84, [61, -128]], [1, [22, -73]]
+  ]);
+  return {
+    nome: "Acenar", busca: "oi tchau cumprimento", duracao: 2400,
+    parada: .32, vista: "frente", caixa: [-96, -212, 240, 228],
+    pose(t) {
+      return {
+        quadril: [0, -83], tronco: 0, cabeca: 0, boca: "sorriso",
+        bracos: [
+          { alvo: [-22, -73], lado: 1 },
+          { alvo: mao(t), lado: 1 }
+        ],
+        pernas: [{ tornozelo: [-15, -4] }, { tornozelo: [15, -4] }]
+      };
+    }
+  };
+})();
 ```
 
-| Peça | O que é |
-|---|---|
-| `u` | vai de 0 a 1 e volta, suave, a cada ciclo |
-| `onda` | seno do ciclo, de -1 a 1 |
-| `ombro`, `quadril`, `cab` | juntas que você pode mover; a cabeça fica em `[0, 0]`, o chão em `y = 172` |
-| `dobrar(a, b, tamanho, lado)` | braço ou perna de `a` até `b`, com cotovelo ou joelho; `lado` é 1 ou -1 |
-| `maos`, `pernas` | caminhos dos braços e das pernas; sem `pernas`, o boneco fica em pé |
+Dentro de uma função de cena no BLOCO 2, use `atleta(q(p1), 640, 300, "acenar")`.
 
-Acessório (bola, ferramenta, aparelho): crie uma vez, fora de `pose`, com `traco("caminho SVG", cor)`; dentro de `pose`, mova com `mover(acessorio, [x, y], angulo)`. A ação aparece sozinha na aba **Bonecos**.
+- `pose(t)` recebe a fração do ciclo, de 0 a 1. Devolva os mesmos dados para o mesmo instante, sem criar elementos SVG. Faça as poses em 0 e 1 coincidirem. `duracao` é dada em milissegundos. `parada` escolhe a pose inicial, usada também na miniatura e com movimento reduzido.
+- `trilha` interpola pares de tempo e valor. Para controlar a aceleração até uma chave, inclua um terceiro campo como em `[.20, [61, -128], "sai"]`. Para uma curva com velocidades nas chaves, use `curva` como em `agachar`.
+- O chão local está em `y = 0`, com y positivo para baixo. `caixa` contém esquerda, topo, largura e altura locais. Inclua o alcance máximo dos acessórios. O motor desloca o grupo uma única vez para colocar o centro da cabeça da pose principal em `x, y`.
+- `vista` aceita `"frente"` ou `"lado"`. O índice 0 representa o membro à esquerda da tela ou o mais próximo. Os ângulos são em radianos. `tronco` inclina o corpo e `cabeca` acrescenta uma inclinação relativa.
+- `resolver(pose, vista)` calcula as juntas com os comprimentos de `OSSO`. Para cada braço, forneça `alvo` e `lado` (1 ou -1 para escolher a dobra), ou `a1` a partir da vertical para baixo e `a2` relativo ao braço. Para cada perna, dê o `tornozelo`. Uma mão alcança até 64 unidades do ombro e o tornozelo até 82 do quadril. Verifique `erro` nos pontos de contato e ajuste a pose se o alvo ficar fora de alcance.
 
-Use na cena: `atleta(q(p1), 640, 300, "acenar")`. Em exercícios, o desenho é ilustrativo; a técnica correta é com o profissional.
+### Acessório opcional
+
+Acrescente `cena: "nome"` à definição da ação e devolva também `cena: { ... }` com os dados do instante em `pose(t)`. Em `const CENAS`, inclua o método `nome(L, cor, realce, uid, def)`. Ele monta o acessório uma vez e devolve uma função `(c, j) => { ... }` que recebe esses dados e as juntas resolvidas. Veja `apresentar` para um exemplo.
+
+Desenhe com `caminho(L.fundo, d, realce)` ou `caminho(L.frente, d, cor)`. Para um objeto rígido, mude o atributo `transform` usando a posição real, como `j.bracos[0].mao`. Para um traço que muda, crie `const fio = parte(caminho(L.frente, "", cor), "fio")` e atualize com `tracar(fio, d)`. A semente fixa mantém o traço à mão estável. Prefira os mesmos comandos L, Q ou C ao longo do ciclo e use o relógio do motor.
 
 ## Ícone, emoji e animação
 
-- **Ícone:** em `const icones`, acrescente `nome: "caminho SVG"`, desenhado numa área de 48 x 48 só com traço (sem preenchimento), levemente torto como os outros. Use `icone(g, x, y, "nome")`.
-- **Emoji:** qualquer um funciona direto em `emoji(g, x, y, "🏋️")`. Para listar na biblioteca, acrescente em `const emojis`, no formato das entradas vizinhas. A aparência muda conforme o sistema.
+- **Ícone:** em `const icones`, acrescente `nome: "caminho SVG"`, desenhado numa área de 48 x 48 só com traço (sem preenchimento), levemente torto como os outros. O `icone` ainda passa o traço pelo `amao`, então não precisa exagerar. Use `icone(g, x, y, "nome")`.
+- **Emoji:** use o símbolo do sistema em `emoji(g, x, y, "🏋️")`. Para listar na biblioteca, acrescente em `const emojis`, no formato das entradas vizinhas. A aparência muda conforme o sistema.
 - **Animação:** crie o `@keyframes` no CSS, junto dos que já existem, e uma entrada em `const efeitos` no mesmo formato. Use `efeito(grupo, "nome")`. Movimento calmo, e respeite `prefers-reduced-motion`.
 - Se o nome visível for diferente da chave, acrescente em `const rotulos`.
 
 ## Cena nova
 
-Uma etapa são duas coisas na mesma posição: os dados em `projeto.etapas` (BLOCO 1) e uma função em `desenhos` (BLOCO 2), com 3 passos. Área de 1400 x 780; desenhe entre `y = 100` e `y = 720`. Funções prontas em [componentes.md](componentes.md).
+Uma etapa são duas coisas na mesma posição: os dados em `projeto.etapas` (BLOCO 1) e uma função em `desenhos` (BLOCO 2), com 3 passos. Área de 1400 x 780; use x de 20 a 1380 e desenhe entre `y = 100` e `y = 720`. Funções prontas em [componentes.md](componentes.md). Antes de desenhar, reserve uma área para cada grupo e, depois, rode a checagem final de [desenho-a-mao.md](desenho-a-mao.md).
 
 ## Roteiro
 

@@ -54,6 +54,11 @@
   .copiar { position:absolute; top:8px; right:8px; font:inherit; font-size:13px; color:var(--verde); background:#10281b; border:1px solid var(--verde); border-radius:8px; padding:3px 12px; cursor:pointer; }
   .colunas { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap:0 16px; }
   .colunas > div { min-width:0; }
+  .metodo { border:1.5px solid var(--linha); background:var(--vidro); border-radius:14px; padding:12px 16px; margin:12px 0; min-width:0; scroll-margin-top:90px; }
+  .metodo summary { cursor:pointer; font-family:var(--mao); font-size:17px; color:var(--verde); }
+  .metodo pre { background:var(--fundo); }
+  .metodo li { margin-bottom:6px; }
+  code { overflow-wrap:anywhere; }
   footer { margin-top:72px; border-top:1px solid var(--linha); color:var(--suave); font-size:14px; }
   footer .limite { padding-block:24px; }
   @media (prefers-reduced-motion:no-preference) {
@@ -85,6 +90,7 @@
     <p class="lead">Quem monta o quadro é o agente de IA que você já usa. Você abre no navegador, avança passo a passo e rabisca por cima durante a conversa.</p>
     <div class="botoes">
       <a class="botao cheio" href="#demo">Ver a demonstração</a>
+      <a class="botao" href="animacoes.html">Ver as animações</a>
       <a class="botao" href="#instalar">Instalar</a>
       <a class="botao" href="https://github.com/idev551/LiveChalk">Repositório no GitHub</a>
     </div>
@@ -126,26 +132,142 @@
       <div class="cartao"><h3>🏋️ Bonecos em ação</h3><p>Escrevem, puxam a seta, apresentam, agacham, levantam barra e mais. O seu agente também pode criar ações novas.</p></div>
       <div class="cartao"><h3>▶️ Automático (A)</h3><p>Avança sozinho e espera a narração terminar.</p></div>
       <div class="cartao"><h3>❓ Perguntas iniciais</h3><p>O agente pergunta o que falta em uma mensagem só: aula, seminário, revisão, linha do tempo, comparação, processo ou projeto de cliente.</p></div>
-      <div class="cartao"><h3>📚 Estudo e áudio</h3><p>Folha de estudo com PDF, áudio narrado e transcrição local de áudio ou vídeo. Testes feitos e pendentes estão no <a href="https://github.com/idev551/LiveChalk#readme">README</a>.</p></div>
+      <div class="cartao"><h3>📚 Estudo e áudio</h3><p>Folha de estudo com PDF, áudio narrado e transcrição local de áudio ou vídeo.</p></div>
     </div>
   </section>
 
   <section id="instalar">
     <h2>Instalar</h2>
-    <p>Só é preciso para usar com um agente. Com Node.js (comando ainda não testado com este repositório):</p>
-    <div class="codigo"><pre><code>npx skills add idev551/LiveChalk</code></pre><button type="button" class="copiar">copiar</button></div>
-    <p>Ou <a href="https://github.com/idev551/LiveChalk/archive/refs/heads/main.zip">baixe o ZIP</a>, extraia e rode dentro da pasta. Troque <code>claude</code> por <code>universal</code> para Codex, Gemini CLI, Cursor e outros (<a href="https://github.com/idev551/LiveChalk/blob/main/agentes/README.md">ver a lista</a>).</p>
-    <div class="colunas">
-      <div>
-        <h3>Windows (PowerShell)</h3>
-        <div class="codigo"><pre class="quebra"><code>powershell -ExecutionPolicy Bypass -File .\instalar.ps1 -Agente claude</code></pre><button type="button" class="copiar">copiar</button></div>
-      </div>
-      <div>
-        <h3>macOS e Linux</h3>
-        <div class="codigo"><pre><code>sh instalar.sh claude</code></pre><button type="button" class="copiar">copiar</button></div>
-      </div>
-    </div>
-    <p>Depois, abra uma sessão nova no agente.</p>
+    <p>Só é necessário para usar com um agente de IA. Escolha <strong>um</strong> método (instalar por dois cria a skill em dobro).</p>
+    <ul>
+      <li>claude.ai / app (chat): método <a href="#metodo-a">A</a>, <a href="#metodo-b">B</a>, <a href="#metodo-c">C</a></li>
+      <li>Claude Code, terminal: método <a href="#metodo-d">D</a></li>
+      <li>Claude Code no app (aba Code): método <a href="#metodo-e">E</a></li>
+      <li>Codex: método <a href="#metodo-f">F</a></li>
+      <li>Copiar a pasta / outros agentes: método <a href="#metodo-g">G</a></li>
+    </ul>
+    <p>Os nomes de botões estão em inglês, como na documentação oficial; a sua tela pode variar um pouco.</p>
+    <details class="metodo" id="metodo-a">
+      <summary>A) Colando o pedido no chat do Claude (claude.ai ou app, aba de chat)</summary>
+      <p>É o jeito mais curto, mas <strong>depende de o chat conseguir abrir o link e criar arquivos</strong>. Não é um instalador oficial: se não der, use o método B.</p>
+      <ol>
+        <li>Em <strong>Settings &gt; Capabilities</strong>, ligue <strong>Code execution and file creation</strong> (skills precisam disso).</li>
+        <li>Abra uma conversa nova, cole o texto abaixo e envie.</li>
+        <li>Se ele entregar um arquivo <code>.skill</code> ou <code>.zip</code>, use o botão de salvar/adicionar que aparecer. Se não houver botão, baixe o arquivo e siga o método B.</li>
+        <li>Se ele disser que não consegue abrir o link, use o método B.</li>
+      </ol>
+      <div class="codigo"><pre class="quebra"><code>Quero instalar a skill LiveChalk, do repositório https://github.com/idev551/LiveChalk (pasta skills/livechalk). Empacote a pasta inteira, sem mudar o conteúdo, em um arquivo .skill para eu adicionar à minha conta. Se você não conseguir abrir o repositório, avise e não invente os arquivos.</code></pre><button type="button" class="copiar">copiar</button></div>
+      <p><strong>Onde fica:</strong> na sua conta do Claude, não em uma pasta do computador. <strong>Como confirmar:</strong> ela aparece na sua lista de skills (ou de plugins). <strong>Atualizar:</strong> apague a antiga e repita. <strong>Remover:</strong> como no método B.</p>
+      <p><strong>Primeiro quadro:</strong> envie o pedido abaixo.</p>
+      <div class="codigo"><pre class="quebra"><code>Use o LiveChalk para fazer um quadro animado sobre [assunto] para [público].</code></pre><button type="button" class="copiar">copiar</button></div>
+    </details>
+    <details class="metodo" id="metodo-b">
+      <summary>B) Skill por arquivo .zip (claude.ai e app desktop)</summary>
+      <ol>
+        <li>Baixe <a href="livechalk-skill.zip" download>livechalk-skill.zip</a>. Não precisa extrair. (É este arquivo, não o <strong>Download ZIP</strong> do repositório.)</li>
+        <li>Em <strong>Settings &gt; Capabilities</strong>, ligue <strong>Code execution and file creation</strong>.</li>
+        <li>Abra <a href="https://claude.ai/customize/skills/yours">claude.ai/customize/skills/yours</a>. No app: <strong>Customize &gt; Skills</strong> na barra lateral (ou <strong>Plugins</strong>, se for o que aparece).</li>
+        <li>Clique em <strong>Add &gt; Upload skill</strong> (se não houver, <strong>Upload plugin</strong>).</li>
+        <li>Escolha o <code>livechalk-skill.zip</code>. Se aparecer o botão <strong>Upload</strong>, clique.</li>
+        <li>Confira se a chave da skill está ligada e abra uma conversa nova.</li>
+      </ol>
+      <p><strong>Onde fica:</strong> na sua conta. Ela também chega ao Claude Code conectado à mesma conta (versão 2.1.273 ou mais nova). <strong>Como confirmar:</strong> <strong>livechalk</strong> aparece na lista, e ao digitar <code>/</code> na conversa dá para escolhê-la. <strong>Atualizar:</strong> apague e envie o zip novo. <strong>Remover:</strong> abra a skill, menu <strong>...</strong>, <strong>Delete</strong>.</p>
+      <p>Em planos Team e Enterprise, um responsável (Owner) pode precisar liberar o envio de skills.</p>
+      <p><strong>Primeiro quadro:</strong> envie o pedido abaixo.</p>
+      <div class="codigo"><pre class="quebra"><code>Use o LiveChalk para fazer um quadro animado sobre [assunto] para [público].</code></pre><button type="button" class="copiar">copiar</button></div>
+    </details>
+    <details class="metodo" id="metodo-c">
+      <summary>C) Plugin no app ou no claude.ai</summary>
+      <ol>
+        <li>Abra <a href="https://claude.ai/customize/plugins">claude.ai/customize/plugins</a>. No app: <strong>Plugins</strong> na barra lateral, ou <strong>Customize &gt; Plugins</strong>.</li>
+        <li>Clique em <strong>Add &gt; Add marketplace</strong> (marketplace é a “loja” de onde o plugin vem).</li>
+        <li>Digite o nome abaixo e confirme.</li>
+        <li>Na lista, selecione <strong>livechalk</strong> e clique em <strong>Add</strong>.</li>
+      </ol>
+      <div class="codigo"><pre class="quebra"><code>idev551/LiveChalk</code></pre><button type="button" class="copiar">copiar</button></div>
+      <p><strong>Onde fica:</strong> na sua conta; vale no chat, no Cowork e no Claude Code conectado à mesma conta. <strong>Como confirmar:</strong> aparece em seus plugins; na conversa, digite <code>/</code> e escolha <strong>livechalk</strong>. <strong>Atualizar:</strong> no marketplace, <strong>Check for updates</strong> (ou ligue <strong>Sync automatically</strong>). <strong>Remover:</strong> abra o plugin, abra o menu dele, <strong>Remove</strong>.</p>
+      <p><strong>Primeiro quadro:</strong> envie o pedido abaixo.</p>
+      <div class="codigo"><pre class="quebra"><code>Use o LiveChalk para fazer um quadro animado sobre [assunto] para [público].</code></pre><button type="button" class="copiar">copiar</button></div>
+    </details>
+    <details class="metodo" id="metodo-d">
+      <summary>D) Claude Code no terminal</summary>
+      <p>Abra o terminal, digite <code>claude</code> e envie <strong>um comando por vez</strong> dentro dele:</p>
+      <div class="codigo"><pre class="quebra"><code>/plugin marketplace add idev551/LiveChalk</code></pre><button type="button" class="copiar">copiar</button></div>
+      <div class="codigo"><pre class="quebra"><code>/plugin install livechalk@livechalk</code></pre><button type="button" class="copiar">copiar</button></div>
+      <div class="codigo"><pre class="quebra"><code>/reload-plugins</code></pre><button type="button" class="copiar">copiar</button></div>
+      <p>Atalho em uma linha (Claude Code 2.1.275 ou mais novo):</p>
+      <div class="codigo"><pre class="quebra"><code>/plugin install livechalk --marketplace idev551/LiveChalk</code></pre><button type="button" class="copiar">copiar</button></div>
+      <p>Ou direto no PowerShell/terminal, sem abrir o <code>claude</code>:</p>
+      <div class="codigo"><pre class="quebra"><code>claude plugin marketplace add idev551/LiveChalk</code></pre><button type="button" class="copiar">copiar</button></div>
+      <div class="codigo"><pre class="quebra"><code>claude plugin install livechalk@livechalk</code></pre><button type="button" class="copiar">copiar</button></div>
+      <p><strong>Onde fica:</strong> <code>~/.claude/plugins/cache/livechalk/livechalk/</code> (no Windows, <code>C:\Users\SEU_USUARIO\.claude\plugins\cache\...</code>). Vale para todos os projetos. <strong>Como confirmar:</strong></p>
+      <div class="codigo"><pre class="quebra"><code>claude plugin list</code></pre><button type="button" class="copiar">copiar</button></div>
+      <p>Deve aparecer <code>livechalk@livechalk</code> como <code>enabled</code>. <strong>Primeiro quadro:</strong></p>
+      <div class="codigo"><pre class="quebra"><code>/livechalk:livechalk Use o LiveChalk para fazer um quadro animado sobre [assunto] para [público].</code></pre><button type="button" class="copiar">copiar</button></div>
+      <p><strong>Atualizar:</strong></p>
+      <div class="codigo"><pre class="quebra"><code>claude plugin marketplace update livechalk</code></pre><button type="button" class="copiar">copiar</button></div>
+      <div class="codigo"><pre class="quebra"><code>claude plugin update livechalk@livechalk</code></pre><button type="button" class="copiar">copiar</button></div>
+      <p><strong>Remover:</strong></p>
+      <div class="codigo"><pre class="quebra"><code>claude plugin uninstall livechalk@livechalk</code></pre><button type="button" class="copiar">copiar</button></div>
+      <div class="codigo"><pre class="quebra"><code>claude plugin marketplace remove livechalk</code></pre><button type="button" class="copiar">copiar</button></div>
+    </details>
+    <details class="metodo" id="metodo-e">
+      <summary>E) Claude Code dentro do app (aba Code)</summary>
+      <p>No app, os plugins são gerenciados por botões. Vale para sessão <strong>local</strong> ou SSH (não para nuvem nem WSL).</p>
+      <ol>
+        <li>Primeiro, adicione o LiveChalk: pelo método C (na sua conta) <strong>ou</strong> rodando no PowerShell os dois comandos do método D.</li>
+        <li>Na aba <strong>Code</strong>, abra uma sessão nova e clique no <strong>+</strong> ao lado da caixa de texto.</li>
+        <li>Clique em <strong>Add plugins</strong> (ou <strong>Plugins &gt; Browse plugins</strong>), selecione <strong>livechalk</strong> e escolha a sua conta de usuário como alcance.</li>
+      </ol>
+      <p>Os comandos <code>/plugin ...</code> do método D são os do terminal. No app eles podem se comportar de outro jeito; se o app disser que o comando não está disponível, use os botões ou o PowerShell.</p>
+      <p><strong>Onde fica:</strong> o mesmo lugar do terminal (<code>~/.claude/plugins/</code>); os dois compartilham a configuração. <strong>Como confirmar:</strong> digite <code>/</code> na caixa e procure <strong>livechalk</strong>. <strong>Atualizar:</strong> comandos de atualizar do método D, ou o método C se veio da sua conta. <strong>Remover:</strong> <strong>+ &gt; Plugins &gt; Manage plugins</strong>.</p>
+      <p><strong>Primeiro quadro:</strong> envie o pedido abaixo.</p>
+      <div class="codigo"><pre class="quebra"><code>Use o LiveChalk para fazer um quadro animado sobre [assunto] para [público].</code></pre><button type="button" class="copiar">copiar</button></div>
+    </details>
+    <details class="metodo" id="metodo-f">
+      <summary>F) Codex</summary>
+      <p><strong>Como plugin</strong> (no PowerShell/terminal):</p>
+      <div class="codigo"><pre class="quebra"><code>codex plugin marketplace add idev551/LiveChalk</code></pre><button type="button" class="copiar">copiar</button></div>
+      <div class="codigo"><pre class="quebra"><code>codex plugin add livechalk@livechalk</code></pre><button type="button" class="copiar">copiar</button></div>
+      <p><strong>Onde fica:</strong> <code>~/.codex/plugins/cache/livechalk/</code>. <strong>Como confirmar:</strong></p>
+      <div class="codigo"><pre class="quebra"><code>codex plugin list</code></pre><button type="button" class="copiar">copiar</button></div>
+      <p><strong>Atualizar:</strong></p>
+      <div class="codigo"><pre class="quebra"><code>codex plugin marketplace upgrade livechalk</code></pre><button type="button" class="copiar">copiar</button></div>
+      <div class="codigo"><pre class="quebra"><code>codex plugin add livechalk@livechalk</code></pre><button type="button" class="copiar">copiar</button></div>
+      <p><strong>Remover:</strong></p>
+      <div class="codigo"><pre class="quebra"><code>codex plugin remove livechalk@livechalk</code></pre><button type="button" class="copiar">copiar</button></div>
+      <div class="codigo"><pre class="quebra"><code>codex plugin marketplace remove livechalk</code></pre><button type="button" class="copiar">copiar</button></div>
+      <p><strong>Ou como skill</strong>, pedindo dentro do Codex:</p>
+      <div class="codigo"><pre class="quebra"><code>$skill-installer https://github.com/idev551/LiveChalk/tree/main/skills/livechalk</code></pre><button type="button" class="copiar">copiar</button></div>
+      <p>Assim ela fica em <code>~/.codex/skills/livechalk</code>; apague essa pasta para remover ou antes de reinstalar. Use só um dos dois jeitos.</p>
+      <p><strong>Primeiro quadro:</strong> abra uma sessão nova, digite <code>$</code> (ou <code>/skills</code>), escolha o LiveChalk e peça:</p>
+      <div class="codigo"><pre class="quebra"><code>Use o LiveChalk para fazer um quadro animado sobre [assunto] para [público].</code></pre><button type="button" class="copiar">copiar</button></div>
+    </details>
+    <details class="metodo" id="metodo-g">
+      <summary>G) Copiando a pasta na mão (ou com o instalador)</summary>
+      <ol>
+        <li>Baixe o <a href="https://github.com/idev551/LiveChalk/archive/refs/heads/main.zip">ZIP do repositório</a> e extraia.</li>
+        <li>Abra o PowerShell (ou terminal) dentro da pasta extraída, a que tem o <code>instalar.ps1</code>.</li>
+        <li>Rode <strong>um</strong> dos comandos abaixo. <code>claude</code> é para o Claude Code; <code>universal</code> é para Codex, Gemini CLI, Cursor e outros (<a href="https://github.com/idev551/LiveChalk/blob/main/agentes/README.md">lista</a>).</li>
+      </ol>
+      <p>Windows:</p>
+      <div class="codigo"><pre class="quebra"><code>powershell -ExecutionPolicy Bypass -File .\instalar.ps1 -Agente claude</code></pre><button type="button" class="copiar">copiar</button></div>
+      <div class="codigo"><pre class="quebra"><code>powershell -ExecutionPolicy Bypass -File .\instalar.ps1 -Agente universal</code></pre><button type="button" class="copiar">copiar</button></div>
+      <p>macOS / Linux:</p>
+      <div class="codigo"><pre class="quebra"><code>sh instalar.sh claude</code></pre><button type="button" class="copiar">copiar</button></div>
+      <div class="codigo"><pre class="quebra"><code>sh instalar.sh universal</code></pre><button type="button" class="copiar">copiar</button></div>
+      <p>Sem instalador: copie a pasta <code>skills/livechalk</code> inteira para o destino, de modo que o <code>SKILL.md</code> fique em <code>.../skills/livechalk/SKILL.md</code>.</p>
+      <p><strong>Onde fica:</strong> <code>~/.claude/skills/livechalk</code> (Claude Code) ou <code>~/.agents/skills/livechalk</code> (universal). No Windows, <code>~</code> é <code>C:\Users\SEU_USUARIO</code>. Para um projeto só, use <code>.claude/skills</code> ou <code>.agents/skills</code> dentro dele:</p>
+      <div class="codigo"><pre class="quebra"><code>powershell -ExecutionPolicy Bypass -File .\instalar.ps1 -Destino "C:\caminho\do\projeto\.agents\skills"</code></pre><button type="button" class="copiar">copiar</button></div>
+      <div class="codigo"><pre class="quebra"><code>sh instalar.sh universal "/caminho/do/projeto/.agents/skills"</code></pre><button type="button" class="copiar">copiar</button></div>
+      <p><strong>Como confirmar:</strong> abra uma sessão nova e digite <code>/skills</code> (Claude Code ou Codex). <strong>Atualizar:</strong> apague a pasta <code>livechalk</code> instalada e instale de novo. <strong>Remover:</strong> apague essa pasta.</p>
+      <p><strong>Primeiro quadro:</strong> envie o pedido abaixo.</p>
+      <div class="codigo"><pre class="quebra"><code>Use o LiveChalk para fazer um quadro animado sobre [assunto] para [público].</code></pre><button type="button" class="copiar">copiar</button></div>
+      <p><strong>Com Node.js</strong>, a ferramenta <code>skills</code> faz a cópia por você (<code>-g</code> = para todos os projetos):</p>
+      <div class="codigo"><pre class="quebra"><code>npx skills add idev551/LiveChalk -g</code></pre><button type="button" class="copiar">copiar</button></div>
+      <div class="codigo"><pre class="quebra"><code>npx skills update livechalk -g</code></pre><button type="button" class="copiar">copiar</button></div>
+      <div class="codigo"><pre class="quebra"><code>npx skills remove livechalk -g</code></pre><button type="button" class="copiar">copiar</button></div>
+    </details>
   </section>
 
   <section id="pedir">
@@ -205,6 +327,9 @@ document.querySelectorAll(".copiar").forEach(botao => botao.addEventListener("cl
   }
   setTimeout(() => botao.textContent = "copiar", 2000);
 }));
+function abrirMetodo() { const d = location.hash && document.getElementById(location.hash.slice(1)); if (d && d.tagName === "DETAILS") d.open = true; }
+addEventListener("hashchange", abrirMetodo);
+abrirMetodo();
 </script>
 </body>
 </html>
