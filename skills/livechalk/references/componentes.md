@@ -122,6 +122,17 @@ Para planejar a cena, `areaAtleta(acao)` fornece uma margem para o ciclo inteiro
 | `correr`, `caminhar` | braços e pernas alternam em passadas no lugar |
 | `pensar` | toca o queixo, coça a cabeça e encolhe os ombros |
 | `comemorar` | salta, ergue os braços e comemora entre confetes |
+| `acenar`, `apontar_quadro` | cumprimenta com a mão e aponta para o quadro |
+| `digitar`, `telefonar`, `operar_maquina` | digita na mesa, atende o celular e aciona alavanca |
+| `subir_escadas`, `saltar`, `tropecar` | sobe degraus, salta obstáculo e tropeça com recuperação |
+| `pedalar`, `nadar`, `dancar`, `empurrar_caixa` | bicicleta, braçadas na água, dança e empurra caixa |
+| `apertar_maos`, `entregar_objeto` | duplas sincronizadas (2 bonecos interagindo) |
+
+### Extras v2 (efeitos e cenas-kit)
+
+- **Mão com giz:** `maoComGiz(g, pontos, opcoes)` e efeitos `giz` / `apagar_giz` (com pó de giz caindo).
+- **Metamorfose:** `metamorfose(g, caminhoA, caminhoB, opcoes)` (interpola dois caminhos à mão).
+- **Cenas-kit:** `cenasKit.fabrica`, `cenasKit.sala_de_aula`, `cenasKit.foguete` e `cenasKit.cidade`.
 
 Nos exercícios, o desenho é ilustrativo e não substitui a orientação de um profissional sobre a técnica.
 
