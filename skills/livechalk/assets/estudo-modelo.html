@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folha de estudo</title>
+<style>
+  :root { --tinta:#17261d; --suave:#56685d; --verde:#14713a; --linha:#d5e2d9; --claro:#eef6f0; --aviso:#fdf0dc; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#e4ebe6; color:var(--tinta); font:16px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif; }
+  main { max-width:820px; margin:24px auto; padding:48px 56px; background:#fff; border-radius:12px; box-shadow:0 4px 24px #0002; overflow-wrap:anywhere; }
+  h1, h2 { font-family:"Segoe Print","Ink Free","Comic Sans MS",cursive; line-height:1.3; }
+  h1 { margin:0; font-size:30px; }
+  h2 { margin:34px 0 12px; font-size:20px; color:var(--verde); border-bottom:2px solid var(--linha); break-after:avoid; }
+  h3 { margin:0 0 8px; font-size:16px; break-after:avoid; }
+  .marca, .sub, .prazo { color:var(--suave); }
+  .marca { font-size:13px; text-transform:uppercase; letter-spacing:.08em; }
+  .sub { margin:4px 0 0; }
+  .etapa { border:1.5px solid var(--linha); border-radius:10px; padding:16px 18px; margin-bottom:14px; }
+  .prazo { font-weight:400; font-size:13px; margin-left:8px; }
+  ol { margin:0; padding-left:22px; }
+  li { margin-bottom:8px; break-inside:avoid; }
+  .fala { display:block; background:var(--claro); border-left:3px solid var(--verde); padding:5px 10px; margin-top:4px; }
+  .fala::before { content:"Fala: "; font-weight:600; color:var(--verde); }
+  dl { margin:0; }
+  .par { margin-bottom:12px; break-inside:avoid; }
+  dt { font-weight:600; }
+  dd { margin:0; }
+  #pendencias { background:var(--aviso); border-radius:10px; padding:14px 14px 6px 36px; }
+  button { position:fixed; right:20px; bottom:20px; padding:12px 18px; border:0; border-radius:10px; background:var(--verde); color:#fff; font:inherit; font-weight:600; cursor:pointer; box-shadow:0 4px 14px #0003; }
+  button:focus-visible { outline:3px solid var(--tinta); outline-offset:2px; }
+  @media (max-width:600px) { main { margin:0; padding:24px 18px 90px; border-radius:0; } }
+  @page { size:A4; margin:16mm; }
+  @media print {
+    body { background:#fff; font-size:11pt; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    main { max-width:none; margin:0; padding:0; box-shadow:none; border-radius:0; }
+    button { display:none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="marca" id="marca"></div>
+    <h1 id="titulo">Folha de estudo</h1>
+    <p class="sub" id="subtitulo"></p>
+  </header>
+  <section><h2>Resumo</h2><p id="resumo"></p></section>
+  <section><h2>Pontos e falas por etapa</h2><div id="etapas"></div></section>
+  <section><h2>Glossário</h2><dl id="glossario"></dl></section>
+  <section><h2>Perguntas e respostas</h2><dl id="perguntas"></dl></section>
+  <section><h2>A confirmar</h2><ul id="pendencias"></ul></section>
+  <section><h2>Fontes</h2><ul id="fontes"></ul></section>
+  <noscript><p>Ative o JavaScript para ver o conteúdo.</p></noscript>
+</main>
+<button type="button" onclick="window.print()">Imprimir / salvar em PDF</button>
+
+<script>
+// ===== DADOS (edite só este bloco) =====
+// Seções com lista vazia somem sozinhas.
+const estudo = {
+  marca: "Sua Marca",
+  titulo: "Nome do assunto",
+  subtitulo: "para quem é e quanto tempo dura a apresentação",
+  resumo: "De 3 a 5 frases com a ideia central e a conclusão.",
+  etapas: [
+    { titulo: "PRIMEIRA ETAPA", prazo: "2 min",
+      pontos: ["primeiro ponto", "segundo ponto", "terceiro ponto"],
+      falas: ["fala do passo 1", "fala do passo 2", "fala do passo 3"] },
+    { titulo: "SEGUNDA ETAPA", prazo: "3 min",
+      pontos: ["primeiro ponto", "segundo ponto", "terceiro ponto"],
+      falas: ["fala do passo 1", "fala do passo 2", "fala do passo 3"] }
+  ],
+  glossario: [ ["termo", "o que significa, em palavras simples"] ],
+  perguntas: [ ["Qual pergunta a plateia pode fazer?", "Resposta curta, tirada da fonte."] ],
+  pendencias: ["CONFIRMAR: o que faltou na fonte"],
+  fontes: ["arquivo.pdf, páginas 1 a 10"]
+};
+// ===== fim dos dados =====
+
+const por = id => document.getElementById(id);
+function novo(tag, texto, pai, classe) {
+  const n = document.createElement(tag);
+  if (texto) n.textContent = texto;
+  if (classe) n.className = classe;
+  pai.appendChild(n);
+  return n;
+}
+const secao = (id, vazia) => { por(id).closest("section").hidden = vazia; };
+
+document.title = estudo.titulo + " · folha de estudo";
+for (const k of ["marca", "titulo", "subtitulo", "resumo"]) por(k).textContent = estudo[k] || "";
+secao("resumo", !estudo.resumo);
+
+const etapas = estudo.etapas || [];
+etapas.forEach((etapa, i) => {
+  const bloco = novo("div", "", por("etapas"), "etapa");
+  const titulo = novo("h3", (i + 1) + ". " + etapa.titulo, bloco);
+  if (etapa.prazo) novo("span", etapa.prazo, titulo, "prazo");
+  const lista = novo("ol", "", bloco);
+  const pontos = etapa.pontos || etapa.passos || [], falas = etapa.falas || [];
+  for (let p = 0; p < Math.max(pontos.length, falas.length); p++) {
+    const item = novo("li", pontos[p], lista);
+    if (falas[p]) novo("span", falas[p], item, "fala");
+  }
+});
+secao("etapas", !etapas.length);
+
+for (const id of ["glossario", "perguntas"]) {
+  for (const [a, b] of estudo[id] || []) {
+    const par = novo("div", "", por(id), "par");
+    novo("dt", a, par);
+    novo("dd", b, par);
+  }
+  secao(id, !(estudo[id] || []).length);
+}
+for (const id of ["pendencias", "fontes"]) {
+  for (const linha of estudo[id] || []) novo("li", linha, por(id));
+  secao(id, !(estudo[id] || []).length);
+}
+</script>
+</body>
+</html>

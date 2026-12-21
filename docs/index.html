@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiveChalk: quadros animados em um arquivo HTML</title>
+<meta name="description" content="Skill para o seu agente de IA criar quadros animados em um único arquivo HTML, para apresentar ao vivo, sem internet.">
+<style>
+  :root { --fundo:#030806; --vidro:#08100c; --linha:#1d3227; --texto:#e8efe9; --suave:#9db3a6; --verde:#4ade80; --laranja:#f59e42; --azul:#60a5fa;
+    --mao:"Segoe Print","Ink Free","Comic Sans MS",cursive; color-scheme:dark; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; scroll-padding-top:70px; }
+  body { margin:0; background:var(--fundo) radial-gradient(circle at 1px 1px, #4ade8018 1px, transparent 0) 0 0/24px 24px;
+    color:var(--texto); font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  a { color:var(--verde); }
+  :focus-visible { outline:2px solid var(--verde); outline-offset:3px; }
+  img { max-width:100%; height:auto; display:block; }
+  .limite { max-width:1080px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left)); padding-right:max(16px, env(safe-area-inset-right)); }
+  nav { position:sticky; top:0; z-index:2; background:#030806ee; border-bottom:1px solid var(--linha); }
+  nav .limite { display:flex; flex-wrap:wrap; align-items:center; gap:4px 18px; padding-block:10px; }
+  nav strong { font-family:var(--mao); margin-right:auto; }
+  nav strong span { color:var(--verde); }
+  nav a { color:var(--suave); text-decoration:none; font-size:14px; }
+  nav a:hover { color:#fff; }
+  header { padding-top:28px; text-align:center; }
+  header img { width:100%; border-radius:16px; }
+  h1, h2, h3 { font-family:var(--mao); line-height:1.3; }
+  h1 { font-size:clamp(25px, 4.4vw, 42px); margin:28px auto 8px; max-width:22ch; }
+  h1 em { font-style:normal; color:var(--verde); }
+  h2 { font-size:clamp(22px, 3vw, 30px); margin:0 0 8px; }
+  h2::after { content:""; display:block; width:96px; height:4px; border-radius:50%; border-bottom:3px solid var(--verde); margin-top:4px; }
+  h3 { font-size:17px; margin:0 0 6px; }
+  section { padding-top:64px; }
+  p.lead { color:var(--suave); font-size:18px; max-width:62ch; margin:0 auto 20px; }
+  .botoes { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+  .botao { display:inline-block; padding:10px 18px; border:1.5px solid var(--verde); border-radius:10px; text-decoration:none; font-weight:600; }
+  .botao.cheio { background:var(--verde); color:#03130a; }
+  .botao:hover { filter:brightness(1.15); }
+  .selos { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:18px 0 0; padding:0; list-style:none; font-size:13px; }
+  .selos li { border:1px solid var(--linha); background:var(--vidro); border-radius:99px; padding:3px 12px; }
+  .grade { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap:14px; margin-top:20px; }
+  .cartao, figure { min-width:0; background:var(--vidro); border:1.5px solid var(--linha); border-radius:14px; padding:18px; margin:0; }
+  .cartao p { margin:0; color:var(--suave); font-size:15px; }
+  .cartao:nth-child(3n+2) h3 { color:var(--laranja); }
+  .cartao:nth-child(3n) h3 { color:var(--azul); }
+  figure { padding:8px; }
+  figure img { border-radius:8px; width:100%; }
+  figcaption { color:var(--suave); font-size:14px; padding:8px 6px 2px; }
+  .demo { width:100%; height:min(620px, 75vh); min-height:420px; border:1.5px solid var(--linha); border-radius:14px; background:var(--fundo); margin-top:16px; }
+  kbd { border:1px solid var(--linha); border-bottom-width:3px; border-radius:6px; padding:0 6px; background:var(--vidro); font:13px ui-monospace,Consolas,monospace; }
+  .codigo { position:relative; margin:12px 0; min-width:0; }
+  pre { margin:0; overflow-x:auto; background:var(--vidro); border:1.5px solid var(--linha); border-radius:12px; padding:46px 16px 16px; font:13.5px/1.6 ui-monospace,Consolas,monospace; }
+  pre.quebra { white-space:pre-wrap; overflow-wrap:anywhere; }
+  .copiar { position:absolute; top:8px; right:8px; font:inherit; font-size:13px; color:var(--verde); background:#10281b; border:1px solid var(--verde); border-radius:8px; padding:3px 12px; cursor:pointer; }
+  .colunas { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap:0 16px; }
+  .colunas > div { min-width:0; }
+  footer { margin-top:72px; border-top:1px solid var(--linha); color:var(--suave); font-size:14px; }
+  footer .limite { padding-block:24px; }
+  @media (prefers-reduced-motion:no-preference) {
+    .cartao, figure, .botao { transition:transform .2s, border-color .2s; }
+    .cartao:hover, figure:hover { transform:translateY(-3px); border-color:#3d5448; }
+    .botao:hover { transform:translateY(-2px); }
+  }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+<nav>
+  <div class="limite">
+    <strong>Live<span>Chalk</span></strong>
+    <a href="#o-que-e">O que é</a>
+    <a href="#demo">Demonstração</a>
+    <a href="#recursos">Recursos</a>
+    <a href="#instalar">Instalar</a>
+    <a href="#pedir">Como pedir</a>
+    <a href="#english" lang="en">English</a>
+    <a href="https://github.com/idev551/LiveChalk">GitHub</a>
+  </div>
+</nav>
+
+<main class="limite">
+  <header>
+    <img src="banner.svg" width="1200" height="360" alt="LiveChalk: quadros animados em um único arquivo HTML">
+    <h1>Um arquivo HTML. <em>Offline, editável</em> e apresentado ao vivo.</h1>
+    <p class="lead">Quem monta o quadro é o agente de IA que você já usa. Você abre no navegador, avança passo a passo e rabisca por cima durante a conversa.</p>
+    <div class="botoes">
+      <a class="botao cheio" href="#demo">Ver a demonstração</a>
+      <a class="botao" href="#instalar">Instalar</a>
+      <a class="botao" href="https://github.com/idev551/LiveChalk">Repositório no GitHub</a>
+    </div>
+    <ul class="selos">
+      <li>✏️ visual desenhado à mão</li>
+      <li>📄 quadro sem bibliotecas</li>
+      <li>📡 abre sem internet</li>
+      <li>⚖️ uso livre, sem revenda</li>
+    </ul>
+  </header>
+
+  <section id="o-que-e">
+    <h2>O que é</h2>
+    <p>Uma skill no formato <a href="https://agentskills.io">Agent Skills</a> para o agente criar um quadro com visão geral, até 6 etapas e 3 passos em cada uma, com um desenho próprio. Serve para apresentar um projeto a um cliente, dar uma aula, fazer um seminário ou mostrar um processo à equipe. Também dá para montar na mão, copiando o modelo.</p>
+    <div class="grade">
+      <figure><img src="img/visao.png" width="1280" height="800" loading="lazy" alt="Visão geral com seis etapas ligadas por setas"><figcaption>Visão geral do projeto</figcaption></figure>
+      <figure><img src="img/quadro.png" width="1280" height="800" loading="lazy" alt="Uma etapa em destaque, com um site sendo desenhado"><figcaption>Uma etapa de cada vez</figcaption></figure>
+      <figure><img src="img/biblioteca.png" width="1280" height="800" loading="lazy" alt="Biblioteca de emojis, ícones e animações"><figcaption>Biblioteca para carimbar</figcaption></figure>
+      <figure><img src="img/roteiro.png" width="1280" height="800" loading="lazy" alt="Roteiro com a fala atual, a próxima e o cronômetro"><figcaption>Roteiro do apresentador</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="demo">
+    <h2>Demonstração</h2>
+    <p>Projeto fictício de uma padaria. Clique no quadro e use <kbd>→</kbd> e <kbd>←</kbd>. Experimente <kbd>B</kbd> (biblioteca), <kbd>N</kbd> (roteiro) e <kbd>M</kbd> (apresentação).</p>
+    <p><a class="botao" href="demo.html" target="_blank" rel="noopener">Abrir em tela inteira</a></p>
+    <iframe class="demo" src="demo.html" title="Demonstração do LiveChalk: quadro de uma padaria fictícia" loading="lazy" allow="fullscreen; clipboard-write"></iframe>
+  </section>
+
+  <section id="recursos">
+    <h2>Recursos</h2>
+    <div class="grade">
+      <div class="cartao"><h3>🎬 Animações</h3><p>Câmera entre etapas, texto sendo escrito, traços desenhados, bolinhas nas setas e confetes no final. Respeitam a preferência de menos movimento.</p></div>
+      <div class="cartao"><h3>🖊️ Ao vivo</h3><p>Caneta em quatro cores, borracha e zoom. Riscos e carimbos não são salvos.</p></div>
+      <div class="cartao"><h3>🧰 Biblioteca (B)</h3><p>150 emojis, 48 ícones de traço e 8 animações, para carimbar ou copiar o código.</p></div>
+      <div class="cartao"><h3>🖥️ Apresentação (M)</h3><p>Esconde o que sobra, avança no clique e deixa você escolher o que fica na tela.</p></div>
+      <div class="cartao"><h3>📝 Roteiro (N)</h3><p>Fala atual, próxima fala e cronômetro. Ao compartilhar a tela, o público também vê.</p></div>
+      <div class="cartao"><h3>🔊 Voz (L)</h3><p>Toca a sua gravação ou uma voz gerada por um serviço, como a ElevenLabs. Precisa desse áudio. O plano gratuito dela não permite uso comercial.</p></div>
+      <div class="cartao"><h3>🏋️ Bonecos em ação</h3><p>Escrevem, puxam a seta, apresentam, agacham, levantam barra e mais. O seu agente também pode criar ações novas.</p></div>
+      <div class="cartao"><h3>▶️ Automático (A)</h3><p>Avança sozinho e espera a narração terminar.</p></div>
+      <div class="cartao"><h3>❓ Perguntas iniciais</h3><p>O agente pergunta o que falta em uma mensagem só: aula, seminário, revisão, linha do tempo, comparação, processo ou projeto de cliente.</p></div>
+      <div class="cartao"><h3>📚 Estudo e áudio</h3><p>Folha de estudo com PDF, áudio narrado e transcrição local de áudio ou vídeo. Testes feitos e pendentes estão no <a href="https://github.com/idev551/LiveChalk#readme">README</a>.</p></div>
+    </div>
+  </section>
+
+  <section id="instalar">
+    <h2>Instalar</h2>
+    <p>Só é preciso para usar com um agente. Com Node.js (comando ainda não testado com este repositório):</p>
+    <div class="codigo"><pre><code>npx skills add idev551/LiveChalk</code></pre><button type="button" class="copiar">copiar</button></div>
+    <p>Ou <a href="https://github.com/idev551/LiveChalk/archive/refs/heads/main.zip">baixe o ZIP</a>, extraia e rode dentro da pasta. Troque <code>claude</code> por <code>universal</code> para Codex, Gemini CLI, Cursor e outros (<a href="https://github.com/idev551/LiveChalk/blob/main/agentes/README.md">ver a lista</a>).</p>
+    <div class="colunas">
+      <div>
+        <h3>Windows (PowerShell)</h3>
+        <div class="codigo"><pre class="quebra"><code>powershell -ExecutionPolicy Bypass -File .\instalar.ps1 -Agente claude</code></pre><button type="button" class="copiar">copiar</button></div>
+      </div>
+      <div>
+        <h3>macOS e Linux</h3>
+        <div class="codigo"><pre><code>sh instalar.sh claude</code></pre><button type="button" class="copiar">copiar</button></div>
+      </div>
+    </div>
+    <p>Depois, abra uma sessão nova no agente.</p>
+  </section>
+
+  <section id="pedir">
+    <h2>Como pedir</h2>
+    <p>Copie, troque o que está entre colchetes e envie. Não coloque no quadro senhas nem dados que o público não deva ver.</p>
+    <div class="colunas">
+      <div>
+        <h3>Projeto para cliente</h3>
+        <div class="codigo"><pre class="quebra"><code>Use o LiveChalk e faça um quadro animado do projeto [site da padaria] para apresentar ao cliente.
+Marca: [sua marca]. Objetivo: [receber pedidos pelo WhatsApp].
+Etapas e prazos: [liste, no máximo 6].
+Linguagem simples. Não invente preço nem prazo: marque CONFIRMAR.</code></pre><button type="button" class="copiar">copiar</button></div>
+      </div>
+      <div>
+        <h3>Seminário a partir de um PDF</h3>
+        <div class="codigo"><pre class="quebra"><code>Use o LiveChalk. Anexei [apostila.pdf]. Faça um seminário de [10] minutos para [minha turma].
+Use só o que está no material. Quero o quadro, as falas, a folha de estudo em PDF e o áudio.</code></pre><button type="button" class="copiar">copiar</button></div>
+      </div>
+      <div>
+        <h3>Aula</h3>
+        <div class="codigo"><pre class="quebra"><code>Use o LiveChalk para explicar [o ciclo da água] a [alunos de 10 anos].
+Divida em [4] etapas, com um desenho diferente em cada uma e frases curtas.</code></pre><button type="button" class="copiar">copiar</button></div>
+      </div>
+      <div>
+        <h3>Mudar um quadro pronto</h3>
+        <div class="codigo"><pre class="quebra"><code>No arquivo [quadro.html], mude o prazo da etapa [O DESIGN] para [7 dias].
+Atualize o desenho se for preciso. Não mexa no motor.</code></pre><button type="button" class="copiar">copiar</button></div>
+      </div>
+    </div>
+    <p>Mais prompts, como editar e como criar do zero: <a href="https://github.com/idev551/LiveChalk/blob/main/README.pt-BR.md">README completo</a>.</p>
+  </section>
+
+  <section id="english" lang="en">
+    <h2>In English</h2>
+    <p>LiveChalk is a skill that lets the AI agent you already use build an animated whiteboard as <strong>a single HTML file</strong>: it opens without internet, you can edit it, and you present it live. It has speaker notes, a browser voice, a stamp library and a presentation mode. The template interface is in Portuguese; the skill tells the agent to translate it.</p>
+    <p>Free for any use, including commercial, but <strong>no resale</strong>. It is not MIT and not open source.</p>
+    <p class="botoes" style="justify-content:flex-start">
+      <a class="botao" href="https://github.com/idev551/LiveChalk/blob/main/README.md">English README</a>
+      <a class="botao" href="https://github.com/idev551/LiveChalk/blob/main/LICENSE.md">License</a>
+    </p>
+  </section>
+</main>
+
+<footer>
+  <div class="limite">LiveChalk · <a href="https://github.com/idev551/LiveChalk">github.com/idev551/LiveChalk</a> · <a href="https://github.com/idev551/LiveChalk/blob/main/LICENSE.md">Licença própria: uso livre, sem revenda</a></div>
+</footer>
+
+<script>
+document.querySelectorAll(".copiar").forEach(botao => botao.addEventListener("click", async () => {
+  const codigo = botao.parentElement.querySelector("code");
+  try {
+    await navigator.clipboard.writeText(codigo.textContent);
+    botao.textContent = "copiado!";
+  } catch {
+    getSelection().selectAllChildren(codigo);
+    botao.textContent = "use Ctrl+C";
+  }
+  setTimeout(() => botao.textContent = "copiar", 2000);
+}));
+</script>
+</body>
+</html>

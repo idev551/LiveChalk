@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quadro do projeto</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Segoe Print","Ink Free","Comic Sans MS",cursive; background:#030806; color:#e8efe9; height:100vh; height:100dvh; overflow:hidden; }
+  #quadro { display:block; width:100%; height:100%; cursor:grab; touch-action:none; user-select:none; }
+  #quadro.caneta { cursor:crosshair; }
+  #quadro.borracha { cursor:cell; }
+  text { fill:#e8efe9; }
+  button { font:inherit; font-size:13px; color:#93a89b; background:none; border:1.5px solid transparent; border-radius:8px; cursor:pointer; padding:5px 9px; }
+  button:hover { color:#fff; }
+  button:focus-visible { outline:2px solid #4ade80; }
+  .vidro { position:fixed; background:#08100c; border:1.5px solid #1d3227; border-radius:12px; }
+  .marca { top:14px; left:14px; padding:5px 14px; font-weight:700; }
+  .marca span { color:#4ade80; }
+  .painel { top:14px; right:14px; width:210px; max-height:calc(100% - 90px); overflow:auto; padding:8px; }
+  .painel header { display:flex; justify-content:space-between; align-items:center; padding:2px 6px 8px; font-weight:700; }
+  #destaque { font-size:11px; }
+  #destaque[aria-pressed="true"], .barra button[aria-pressed="true"] { background:#22c55e; color:#03130a; }
+  #passos button { display:block; width:100%; text-align:left; font-size:12px; padding:2px 8px; }
+  #passos button[aria-current="step"] { background:#10281b; color:#4ade80; }
+  .ferramentas { left:14px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px;
+    max-height:calc(100% - 152px); overflow:auto; scrollbar-width:thin; }
+  .ferramentas button { flex:none; width:36px; height:34px; font-size:16px; padding:0; }
+  .ferramentas button[aria-pressed="true"] { border-color:#4ade80; color:#4ade80; }
+  .ferramentas .cor { width:16px; height:16px; border-radius:50%; margin:2px; }
+  .ferramentas .cor[aria-pressed="true"] { outline:2px solid #fff; outline-offset:2px; }
+  .barra { bottom:12px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:4px; padding:4px 8px; white-space:nowrap;
+    width:max-content; max-width:calc(100% - 12px); justify-content:center; flex-wrap:wrap; }
+  #pontos { display:flex; gap:5px; max-width:100%; overflow:auto; padding:5px 6px; }
+  #pontos button { flex:none; width:6px; height:6px; padding:0; border:none; border-radius:50%; background:#2b4035; }
+  #pontos button[aria-current="step"] { background:#4ade80; transform:scale(1.4); }
+  [hidden] { display:none !important; }
+  #quadro.carimbo { cursor:copy; }
+  #apresentar { border-color:#3d5448; color:#4ade80; }
+  body { --base:72px; --altura-roteiro:min(300px, 48%); }
+  #roteiro { right:14px; bottom:var(--base); width:292px; height:var(--altura-roteiro);
+    overflow:auto; overflow-wrap:anywhere; padding:0 12px 12px; font:16px/1.45 system-ui,sans-serif; }
+  #roteiro header { display:flex; flex-wrap:wrap; align-items:center; gap:4px; padding:6px 0;
+    font-size:13px; border-bottom:1px solid #1d3227; }
+  #roteiro button { padding:4px; }
+  #cronometro { margin-left:auto; font-variant-numeric:tabular-nums; }
+  #roteiro h2 { margin:8px 0 2px; color:#4ade80; font-size:13px; }
+  #proximaFala { color:#b1c7b9; font-size:14px; }
+  #avisoVoz { left:50%; transform:translateX(-50%); bottom:var(--base); width:max-content;
+    max-width:94vw; padding:10px 14px; font:14px/1.5 system-ui,sans-serif; pointer-events:none; }
+  #avisoVoz:empty { display:none; }
+  @media (min-width:861px) {
+    .com-roteiro .painel { width:292px; max-height:calc(100% - var(--base) - var(--altura-roteiro) - 24px); }
+  }
+  #opcoes { bottom:var(--base); left:50%; transform:translateX(-50%); padding:12px 16px; font-size:14px;
+    width:min(260px,96vw); max-height:calc(100% - var(--base) - 12px); overflow:auto; }
+  #opcoes label { display:block; padding:4px 0; cursor:pointer; }
+  #opcoes input { accent-color:#4ade80; }
+  #sair { top:10px; left:50%; transform:translateX(-50%); opacity:.72; }
+  #sair:hover, #sair:focus-visible { opacity:1; }
+  .parado, .parado * { cursor:none !important; }
+  .parado #sair:not(:focus-visible) { opacity:0; pointer-events:none; }
+  .apresentando .extra, .apresentando:not(.com-ferramentas) .ferramentas,
+  .apresentando:not(.com-passos) .painel, .apresentando:not(.com-marca) .marca,
+  .apresentando:not(.com-pontos) #pontos, .apresentando:not(.com-barra) .barra > button,
+  .apresentando:not(.com-barra):not(.com-pontos) .barra { display:none; }
+
+  .emoji { font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; }
+  #biblioteca { left:82px; top:12px; width:min(316px,100vw - 90px); height:min(630px,100% - 84px);
+    padding:10px; display:flex; flex-direction:column; gap:7px; font:14px/1.4 system-ui,sans-serif;
+    box-shadow:0 8px 32px #0008; overflow:auto; }
+  #biblioteca header, .linha { display:flex; align-items:center; justify-content:space-between; gap:4px; }
+  #biblioteca header { font-size:16px; }
+  #biblioteca button { padding:5px; font-size:13px; }
+  #biblioteca button[aria-pressed="true"], #carimbar { background:#10281b; border-color:#4ade80; color:#4ade80; }
+  #biblioteca input, #codigo { width:100%; padding:7px; background:#030806; color:#e8efe9; border:1px solid #3d5448; border-radius:6px; }
+  #biblioteca input:focus, #codigo:focus { outline:1px solid #4ade80; }
+  #resultados { flex:1 0 94px; overflow:auto; scrollbar-width:thin; }
+  #resultados h3 { font-size:12px; color:#93a89b; margin:6px 2px; }
+  .grade { display:grid; grid-template-columns:repeat(auto-fill,minmax(42px,1fr)); gap:3px; }
+  .grade.movimentos { grid-template-columns:repeat(auto-fit,minmax(75px,1fr)); }
+  .grade.bonecos { grid-template-columns:repeat(auto-fit,minmax(85px,1fr)); }
+  .grade.bonecos svg { width:72px; height:68px; }
+  .grade.bonecos .atleta > path { stroke-width:4.5; }
+  .grade button { border-color:#1d3227; }
+  .grade button:hover { background:#13271c; }
+  #biblioteca .emoji { font-size:23px; }
+  .grade svg { width:30px; height:30px; display:block; margin:auto; overflow:visible; }
+  #escolha { color:#4ade80; font-size:13px; overflow-wrap:anywhere; }
+  #codigo { font:12px/1.4 monospace; resize:none; flex:none; }
+  #biblioteca small { color:#b1c7b9; }
+  @media (max-width:860px) {
+    body { --altura-roteiro:min(220px, 32%); }
+    #roteiro { right:6px; width:min(440px, 100% - 72px); font-size:15px; }
+    .apresentando:not(.com-ferramentas) #roteiro { width:min(440px, 100% - 12px); }
+    body:not(.apresentando) :is(.painel,.marca,#pontos) { display:none; }
+    .apresentando .painel { max-height:26vh; max-width:55vw; right:6px; top:6px; }
+    .apresentando .marca { max-width:36vw; top:6px; left:6px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+    .apresentando.com-passos .ferramentas { top:30%; transform:none; max-height:calc(70% - max(96px, var(--base))); }
+    .apresentando.com-passos #sair { left:8px; top:54px; transform:none; }
+    .ferramentas { left:5px; }
+    #biblioteca { left:66px; width:min(316px,100vw - 72px); height:min(630px, 100% - var(--base) - 12px); }
+  }
+  @media (max-width:520px) {
+    .barra { gap:0; padding:4px; }
+    .barra button { font-size:12px; padding:5px; }
+    #biblioteca { top:6px; height:calc(100% - var(--base) - 6px); }
+    .linha { flex-wrap:wrap; }
+    #biblioteca button { font-size:12px; padding:4px; }
+    .ferramentas { max-height:calc(100% - max(190px, 2 * var(--base))); }
+  }
+  .peca, .confete { opacity:0; }
+  .peca.visivel { opacity:1; }
+  .apagada { opacity:.13; }
+  /* Só a entrada usa recorte e traços temporários. Ao terminar, vale o SVG original. */
+  @media (prefers-reduced-motion:no-preference) {
+    .cena { transition:opacity .5s; }
+    .desenha { animation:aparecer .2s ease var(--inicio) backwards; }
+    .desenha text { animation:escrever .8s ease-out calc(var(--inicio) + .2s) backwards; }
+    .desenha path[pathLength] { animation:desenhar .75s ease var(--inicio) backwards; }
+    .desenha .caixa, .desenha .boneco, .festa .confete { transform-box:fill-box; transform-origin:center; }
+    .desenha .caixa { animation:pop .45s ease-out var(--inicio) backwards; }
+    .desenha .caixa .contorno {
+      animation:desenhar .6s ease var(--inicio) backwards, pulsar .8s ease calc(var(--inicio) + .6s);
+    }
+    .desenha .hachura { animation:aparecer .35s ease calc(var(--inicio) + .6s) backwards; }
+    .desenha .boneco { transform-origin:center bottom; animation:balancar .7s ease calc(var(--inicio) + 1.05s); }
+    .desenha .boneco path { animation:desenhar .15s linear calc(var(--inicio) + var(--vez)) backwards; }
+    .festa .confete { animation:cair 1.3s ease-in calc(var(--inicio) + var(--vez)); }
+    .efeito { transform-box:fill-box; transform-origin:center; animation:var(--efeito) infinite; }
+    .desenha .efeito { animation-delay:var(--inicio); }
+    .peca:not(.visivel) .efeito { animation:none; }
+  }
+  @keyframes pulso { 50% { transform:scale(1.12); } }
+  @keyframes salto { 16% { transform:translateY(-18%); } 32% { transform:translateY(0); } 42% { transform:translateY(-5%); } 54% { transform:translateY(0); } }
+  @keyframes flutuar { 50% { transform:translateY(-10%); } }
+  @keyframes girar { to { transform:rotate(1turn); } }
+  @keyframes tremer { 10%,30% { transform:translateX(-4%); } 20%,40% { transform:translateX(4%); } 50% { transform:translateX(0); } }
+  @keyframes piscar { 45%,65% { opacity:.3; } }
+  @keyframes crescer { 0%,100% { transform:scale(.8); } 60% { transform:scale(1.08); } }
+  @keyframes aparecer { from { opacity:0; } to { opacity:1; } }
+  @keyframes escrever {
+    from { clip-path:inset(-50% 105% -50% -5%) fill-box; }
+    to { clip-path:inset(-50% -5% -50% -5%) fill-box; }
+  }
+  @keyframes desenhar {
+    from { stroke-dasharray:var(--comprimento, 1); stroke-dashoffset:var(--comprimento, 1); }
+    to { stroke-dasharray:var(--comprimento, 1); stroke-dashoffset:0; }
+  }
+  @keyframes pop { from { transform:scale(.96); } 70% { transform:scale(1.015); } }
+  @keyframes pulsar { 45% { stroke-width:5; } }
+  @keyframes balancar { 30% { transform:rotate(3deg); } 70% { transform:rotate(-2deg); } }
+  @keyframes cair {
+    from { opacity:0; transform:translateY(0) rotate(0deg); }
+    20% { opacity:.8; }
+    to { opacity:0; transform:translateY(260px) rotate(300deg); }
+  }
+</style>
+</head>
+<body>
+<svg id="quadro" role="img" aria-label="Quadro animado com as etapas do projeto"></svg>
+<div class="vidro marca" id="marca"></div>
+<nav class="vidro painel">
+  <header>passos <button id="destaque" aria-pressed="true">destaque</button></header>
+  <div id="passos"></div>
+</nav>
+<div class="vidro ferramentas">
+  <button data-f="mover" aria-pressed="true" title="Mover (V)">✥</button>
+  <button data-f="caneta" aria-pressed="false" title="Caneta (P)">✎</button>
+  <button data-f="borracha" aria-pressed="false" title="Borracha (E)">⌫</button>
+  <button class="cor" data-c="#4ade80" aria-pressed="true" aria-label="Verde" style="background:#4ade80"></button>
+  <button class="cor" data-c="#f59e42" aria-pressed="false" aria-label="Laranja" style="background:#f59e42"></button>
+  <button class="cor" data-c="#60a5fa" aria-pressed="false" aria-label="Azul" style="background:#60a5fa"></button>
+  <button class="cor" data-c="#f87171" aria-pressed="false" aria-label="Vermelho" style="background:#f87171"></button>
+  <button id="abrir" class="extra" title="Biblioteca (B)" aria-controls="biblioteca" aria-expanded="false" aria-pressed="false">✧</button>
+  <button id="limpar" title="Apagar os rabiscos e carimbos">🗑</button>
+</div>
+<div class="vidro barra">
+  <button id="voltar" aria-label="Passo anterior">←</button>
+  <span id="pontos"></span>
+  <button id="avancar" aria-label="Próximo passo">→</button>
+  <button id="automatico" aria-pressed="false" title="Apresentação automática (A)" aria-label="Apresentação automática (A)">▶</button>
+  <button id="notas" aria-controls="roteiro" aria-expanded="false" aria-pressed="false" title="Roteiro do apresentador (N)">roteiro</button>
+  <button id="narrar" aria-pressed="false" title="Narração em voz alta (L)">voz</button>
+  <button class="extra" id="inteiro">quadro inteiro</button>
+  <button class="extra" id="tela">tela cheia</button>
+  <button class="extra" id="apresentar" title="Modo apresentação (M)">apresentar</button>
+  <button class="extra" id="configurar" title="Opções da apresentação" aria-controls="opcoes" aria-expanded="false">⚙</button>
+</div>
+<aside class="vidro" id="roteiro" aria-label="Roteiro do apresentador" tabindex="0" hidden>
+  <header>
+    <strong id="contador"></strong>
+    <span id="cronometro" role="timer" aria-label="Tempo decorrido">00:00</span>
+    <button id="zerar" title="Zerar cronômetro">zerar</button>
+    <button id="fecharRoteiro" title="Fechar roteiro (N ou Escape)">✕</button>
+  </header>
+  <h2>Agora</h2>
+  <p id="falaAtual"></p>
+  <h2>A seguir</h2>
+  <p id="proximaFala"></p>
+</aside>
+<div class="vidro" id="avisoVoz" role="status"></div>
+<section class="vidro" id="opcoes" aria-label="Opções da apresentação" hidden>
+  <strong>Manter na apresentação</strong>
+  <label><input type="checkbox" value="ferramentas"> Ferramentas de caneta</label>
+  <label><input type="checkbox" value="passos"> Painel de passos</label>
+  <label><input type="checkbox" value="roteiro" id="manterRoteiro"> Roteiro do apresentador</label>
+  <label><input type="checkbox" value="marca"> Marca</label>
+  <label><input type="checkbox" value="barra"> Barra de navegação</label>
+  <label><input type="checkbox" value="pontos"> Pontinhos</label>
+</section>
+<button class="vidro" id="sair" title="Sair da apresentação (M ou Escape)" hidden>✕ sair</button>
+<section class="vidro" id="biblioteca" aria-label="Biblioteca" hidden>
+  <header><strong>Biblioteca</strong><button id="fechar" title="Fechar biblioteca (Escape)">✕</button></header>
+  <div class="linha">
+    <button data-aba="emojis" aria-pressed="true">Emojis</button>
+    <button data-aba="icones" aria-pressed="false">Ícones</button>
+    <button data-aba="bonecos" aria-pressed="false">Bonecos</button>
+    <button data-aba="efeitos" aria-pressed="false">Animações</button>
+  </div>
+  <input id="busca" type="search" aria-label="Buscar na aba atual" title="Buscar na aba atual" placeholder="Buscar na aba…">
+  <div id="resultados"></div>
+  <strong id="escolha" aria-live="polite"></strong>
+  <textarea id="codigo" aria-label="Código para a cena" title="Código para a cena" rows="3" readonly></textarea>
+  <div class="linha">
+    <button id="copiar" aria-live="polite">Copiar código</button>
+    <button id="carimbar" title="Recolher e clicar no quadro para carimbar">Carimbar</button>
+  </div>
+  <small>Clique no quadro para carimbar. Os carimbos não são salvos.</small>
+</section>
+
+<script>
+// ===== Para um cliente novo, edite só este bloco =====
+// Frases curtas: as caixas não se ajustam ao tamanho do texto.
+const projeto = {
+  marca: "Barreto.dev",
+  nome: "Site da Padaria Exemplo",
+  resumo: "projeto fictício de demonstração · cerca de 4 semanas até o site no ar",
+  // falas e audios são opcionais, na ordem dos passos de cada etapa.
+  etapas: [
+    { titulo: "A CONVERSA", prazo: "2 dias", passos: ["seu pedido", "minhas perguntas", "o escopo"],
+      falas: [
+        "Você quer vender mais. Vamos imaginar o caminho de quem quer encomendar um bolo na sua padaria.",
+        "O que mais sai na padaria? Quem compra de você e como faz o pedido hoje?",
+        "Vamos deixar o combinado por escrito. São três páginas, com pedidos pelo WhatsApp e cerca de quatro semanas até o site ir ao ar."
+      ],
+      pedido: "\"quero vender mais\"",
+      perguntas: ["o que mais sai?", "quem compra de você?", "como pedem hoje?"],
+      escopo: ["3 páginas", "pedido pelo WhatsApp", "4 semanas"] },
+    { titulo: "O CONTEÚDO", prazo: "5 dias", passos: ["o que você manda", "eu organizo", "viram páginas"],
+      falas: [
+        "Para montar o site, preciso das fotos, do logotipo, dos horários e dos preços da padaria.",
+        "Eu reúno esse material numa pasta e separo o que vai em cada página.",
+        "Quem chega pela página inicial pode consultar os preços no Cardápio e encontrar os horários em Contato."
+      ],
+      material: ["fotos", "logotipo", "horários", "preços"],
+      paginas: ["Início", "Cardápio", "Contato"] },
+    { titulo: "O DESIGN", prazo: "5 dias", passos: ["sua marca", "computador", "celular"],
+      falas: [
+        "Como a pessoa vai reconhecer a sua padaria na tela? Começamos pelas cores e pelas letras da marca.",
+        "No computador, veja como o espaço da tela ajuda a mostrar os produtos lado a lado.",
+        "Agora imagine a mesma pessoa no celular. O conteúdo se reorganiza para caber na tela menor."
+      ] },
+    { titulo: "A CONSTRUÇÃO", prazo: "8 dias", passos: ["a base", "os produtos", "a prévia"],
+      falas: [
+        "Primeiro monto a página inicial, com o destaque para o pão quentinho e os links para o cardápio e o contato.",
+        "Aqui entram o pão francês, os bolos e os salgados. Logo abaixo ficam o mapa e os horários.",
+        "Com o botão do WhatsApp no lugar, envio um link para você experimentar o site antes da publicação."
+      ],
+      produtos: ["pão francês", "bolos", "salgados"] },
+    { titulo: "A REVISÃO", prazo: "3 dias", passos: ["eu testo", "vai e volta", "tudo certo"],
+      falas: [
+        "Eu testo o site no computador e no celular, inclusive o caminho até o WhatsApp.",
+        "Você comenta o que precisa mudar, eu ajusto e a gente confere de novo.",
+        "Antes de publicar, vamos conferir os textos, os preços, os horários e como tudo aparece no celular."
+      ],
+      lista: ["textos", "preços", "horários", "no celular"] },
+    { titulo: "NO AR", prazo: "1 dia", passos: ["publicar", "chegam visitas", "chegam pedidos"],
+      falas: [
+        "Com tudo conferido, publico o site no domínio da padaria. O endereço que aparece aqui é fictício.",
+        "Agora quem visita o site pode consultar o cardápio e ver quando a padaria abre.",
+        "Lembra de quem queria um bolo? Agora essa pessoa pode abrir o WhatsApp pelo site e mandar a mensagem que aparece aqui. Quero encomendar um bolo!"
+      ],
+      dominio: "seudominio.com.br",
+      mensagens: ["\"tem pão quentinho?\"", "\"quero encomendar um bolo\"", "\"abre domingo?\""] }
+  ]
+};
+// =====================================================
+
+document.getElementById("marca").textContent = projeto.marca;
+document.title = projeto.nome + " · " + projeto.marca;
+
+const VERDE = "#4ade80", LARANJA = "#f59e42", AZUL = "#60a5fa", BRANCO = "#e8efe9", CINZA = "#3d5448";
+const svg = document.getElementById("quadro");
+let semente = 11;
+const tremor = a => ((semente = (semente * 16807) % 2147483647) / 2147483647 - .5) * a * 2;
+
+function el(tag, attrs, pai) {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (pai) pai.appendChild(n);
+  return n;
+}
+function risco(pai, d, cor, extra = {}) {
+  return el("path", { d, fill: "none", stroke: cor, "stroke-width": 2.2, "stroke-linecap": "round", pathLength: 1, ...extra }, pai);
+}
+// caixa de cantos arredondados, desenhada duas vezes com leve tremor
+function caixa(pai, x, y, w, h, cor, opcoes = {}) {
+  const r = 16;
+  const forma = a => {
+    const j = () => tremor(a);
+    return `M${x + r + j()} ${y + j()}Q${x + w / 2} ${y + j() * 2} ${x + w - r + j()} ${y + j()}Q${x + w} ${y} ${x + w + j()} ${y + r}Q${x + w + j() * 2} ${y + h / 2} ${x + w + j()} ${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h + j()}Q${x + w / 2} ${y + h + j() * 2} ${x + r} ${y + h + j()}Q${x} ${y + h} ${x + j()} ${y + h - r}Q${x + j() * 2} ${y + h / 2} ${x + j()} ${y + r}Q${x} ${y} ${x + r} ${y + j()}`;
+  };
+  const g = el("g", { class: "caixa" }, pai);
+  if (!opcoes.vazia) el("rect", { class: "hachura", x, y, width: w, height: h, rx: r, fill: `url(#h${cor.slice(1)})` }, g);
+  if (opcoes.tracejada) {
+    const contorno = el("rect", { class: "contorno", x, y, width: w, height: h, rx: 6, fill: "none", stroke: cor, "stroke-width": 1.8, "stroke-dasharray": "11 9" }, g);
+    contorno.style.setProperty("--comprimento", 2 * (w + h));
+  } else risco(g, forma(2.5) + forma(2.5), cor, { class: "contorno" });
+}
+function texto(pai, x, y, frase, tam, cor = BRANCO, ancora = "middle") {
+  const t = el("text", { x, y, "font-size": tam, "text-anchor": ancora }, pai);
+  t.style.fill = cor;
+  t.textContent = frase;
+  return t;
+}
+
+const defs = el("defs", {}, svg);
+for (const cor of [VERDE, LARANJA, AZUL, BRANCO]) {
+  const p = el("pattern", { id: "h" + cor.slice(1), width: 8, height: 8, patternUnits: "userSpaceOnUse", patternTransform: "rotate(40)" }, defs);
+  el("line", { x1: 0, y1: 0, x2: 0, y2: 8, stroke: cor, "stroke-width": 3, opacity: .17 }, p);
+}
+
+const LARG = 1400, ALT = 780, VAO = 160, TOPO = 220;
+const mundo = el("g", {}, svg);
+const pecas = [], fluxos = [];
+
+// cada peça aparece a partir de um passo, com um pequeno atraso em relação às outras
+function peca(pai, passo, atraso = 0) {
+  const g = el("g", { class: "peca" }, pai);
+  g.style.setProperty("--inicio", `${250 + atraso}ms`);
+  pecas.push({ g, passo, atraso });
+  return g;
+}
+// seta curva; se tiver cor de bolinha, a bolinha percorre o caminho
+function seta(pai, p, cor, fluxo) {
+  const [x1, y1, cx, cy, x2, y2] = p;
+  const trilho = `M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}`;
+  const a = Math.atan2(y2 - cy, x2 - cx);
+  const ponta = [-.45, .45].map(l => `M${x2} ${y2}L${x2 - 18 * Math.cos(a + l)} ${y2 - 18 * Math.sin(a + l)}`).join("");
+  risco(pai, `M${x1} ${y1}Q${cx + tremor(5)} ${cy + tremor(5)} ${x2} ${y2}` + ponta, cor);
+  if (fluxo) {
+    const guia = el("path", { d: trilho, fill: "none", stroke: "none" }, pai);
+    const pontos = [9, 6, 4, 2].map(r => el("circle", { r, fill: fluxo.cor, opacity: 0 }, pai));
+    fluxos.push({ guia, pontos, comprimento: guia.getTotalLength(), ...fluxo });
+  }
+}
+function boneco(pai, x, y) {
+  const g = el("g", { class: "boneco" }, pai);
+  let vez = 0;
+  const c = d => risco(g, d, BRANCO, { "stroke-width": 3, style: `--vez:${vez++ * 150}ms` });
+  c(`M${x - 30} ${y}a30 30 0 1 0 60 0a30 30 0 1 0 -60 0`);
+  c(`M${x - 13} ${y - 6}h.5M${x + 12} ${y - 6}h.5M${x - 13} ${y + 10}Q${x} ${y + 21} ${x + 13} ${y + 10}`);
+  c(`M${x} ${y + 30}V${y + 112}`);
+  c(`M${x} ${y + 52}L${x - 46} ${y + 82}`);
+  c(`M${x} ${y + 52}L${x + 46} ${y + 82}`);
+  c(`M${x} ${y + 112}L${x - 36} ${y + 172}`);
+  c(`M${x} ${y + 112}L${x + 36} ${y + 172}`);
+}
+
+// ----- biblioteca de cena: traços livres em uma folha de 48 × 48 -----
+const icones = {
+  usuario: "M23 5C10 5 12 24 24 23C37 23 35 4 23 5M6 42Q7 26 23 27Q41 26 42 41Q26 43 7 42",
+  equipe: "M24 12C14 12 15 27 24 27C34 27 33 11 24 12M12 42Q13 30 24 30Q36 30 36 42ZM12 20C3 20 4 6 12 7Q17 7 17 11M31 10C36 1 47 12 39 19L36 20M12 24Q3 24 3 35H9M36 24Q45 24 45 35H39",
+  casa: "M3 24Q13 13 24 5L45 23M9 20L8 42L20 42V29L28 28L29 42L40 41L39 20M33 13V7H39V18",
+  loja: "M5 17L10 6Q25 5 39 6L44 17Q44 28 34 21Q29 28 24 21Q18 28 14 21Q3 28 5 17L43 17M14 20L17 6M34 20L31 6M24 6V21M8 25V42L40 41V25M15 41V29H24V41M29 30H35V35H29Z",
+  celular: "M15 3Q9 3 10 10L11 40Q11 45 16 45L34 44Q38 44 38 39L37 7Q37 2 32 3L15 3M11 11L37 10M12 36L37 35M23 40H25M21 7H26",
+  computador: "M6 6Q23 5 43 6L44 32Q26 33 5 32L4 7ZM20 33L18 41M28 33L30 41M12 42H36M5 26L43 25M11 17L16 11",
+  email: "M4 10Q23 9 44 10L43 38Q23 39 4 38ZM5 11L24 26Q36 18 43 10M5 37L18 22M30 22L42 37",
+  chat: "M8 6Q26 4 39 6Q45 7 44 15L43 29Q42 35 35 34L22 34L11 43L12 34Q3 34 4 27L4 12Q4 7 8 6M12 16L36 15M12 23H28",
+  telefone: "M7 5L15 4L21 15L15 21Q18 29 27 33L33 27L44 33L43 41Q40 46 31 43Q10 36 5 15Q3 8 7 5M29 11Q37 12 37 20M30 5Q43 6 44 20",
+  calendario: "M5 10L42 9L43 42Q25 43 5 42ZM6 18L42 17M14 4L15 13M33 4V13M12 25H15M22 25H25M32 25H35M12 34H15M22 34H25",
+  relogio: "M24 4C-3 4 -2 44 24 44C51 43 50 3 23 4M24 11L23 25L34 30M9 24H11M37 24H39M24 37V39",
+  dinheiro: "M3 11L44 9L45 37L4 39ZM30 18C19 12 14 23 24 24C34 25 29 36 18 30M24 13V35M9 17H13M35 31H39",
+  carrinho: "M3 6L9 7L15 32Q27 33 39 31M11 13L45 12L40 26L14 27M21 14L23 25M34 13L32 25M21 40a3 3 0 1 1 -6 0a3 3 0 1 1 6 0M39 40a3 3 0 1 1 -6 0a3 3 0 1 1 6 0",
+  caixa: "M4 13L24 4L44 13L43 35L24 44L5 35ZM5 13L24 22L43 13M24 22V44M14 9L34 18V26M10 28L17 31",
+  caminhao: "M4 34L3 9L29 8V34H17M4 34H9M30 17H38L45 26V34H41M30 26H44M29 34H33M17 36a4 4 0 1 1 -8 0a4 4 0 1 1 8 0M41 36a4 4 0 1 1 -8 0a4 4 0 1 1 8 0",
+  foguete: "M13 27Q22 5 44 4Q43 25 21 35ZM17 19Q7 17 3 28L13 27M29 31Q31 41 20 45L21 35M35 17a4 4 0 1 1 -8 0a4 4 0 1 1 8 0M11 32Q5 35 5 43Q13 42 16 37",
+  lampada: "M17 34C17 27 9 27 10 16C11 0 36 -1 38 16C39 25 31 27 31 34ZM18 39L30 38M21 44L27 43M24 34V22L19 17M24 22L29 16M3 9L6 11M42 10L45 7",
+  engrenagem: "M20 4H28L29 10L33 12L39 9L44 16L39 21V26L44 31L40 38L33 36L29 38L28 44H20L19 38L14 36L9 39L4 32L9 27L8 21L4 17L8 10L14 12L19 10ZM24 17C14 17 15 32 24 31C34 31 33 16 24 17",
+  lupa: "M20 5C-1 5 0 35 20 35C40 35 40 4 20 5M31 30L44 43L41 45L29 33M11 18Q12 12 18 11",
+  alvo: "M27 5C0 1 -5 43 22 44Q45 44 43 21M25 13C8 10 5 36 22 36Q35 36 35 23M19 24Q19 30 26 27M22 25L42 5M34 13L35 5M35 13L44 12",
+  grafico: "M4 5L5 42L44 41M12 36V26H18V36ZM24 36V20H30V36ZM36 36V14H42V36ZM10 19L21 11L27 14L40 4M33 4H41L40 10",
+  estrela: "M23 4L30 17L45 18L34 28L37 44L24 36L10 43L13 28L3 18L18 16ZM19 21L22 16",
+  coracao: "M24 42Q1 25 4 14C7 3 19 4 24 14C31 1 45 6 44 18Q43 28 24 42M10 18Q9 14 14 12",
+  check: "M4 25Q12 31 18 40Q28 22 44 8L40 9M8 24L17 33",
+  x: "M7 7Q21 20 41 41M41 6Q30 15 6 42M11 7L20 16M32 32L41 38",
+  alerta: "M22 6Q24 2 27 8L45 39Q46 42 41 42L6 43Q2 42 4 38ZM24 17L25 29M25 35V36",
+  cadeado: "M8 20L40 19L41 43L7 44ZM14 19Q12 4 24 4Q36 4 34 19M27 29a3 3 0 1 1 -6 0a3 3 0 1 1 6 0M24 32V37",
+  documento: "M9 4L29 3L40 15L39 44L8 45ZM28 4V16L40 15M15 22L33 21M15 29H32M15 36H26",
+  pasta: "M4 39L3 8L17 7L22 13H41L42 19M5 40L10 20L45 19L40 40Q23 41 5 40",
+  camera: "M5 13H14L18 7H31L35 13H44L43 40L4 41ZM24 17C10 17 12 37 24 36C37 36 38 17 24 17M18 26Q19 22 23 22M36 18H39",
+  pincel: "M15 28Q23 16 40 4Q47 2 43 10L23 34ZM21 22L29 29M15 28C5 28 12 37 3 42Q21 46 23 34",
+  lapis: "M6 33L33 5Q36 2 39 5L44 10L15 40L3 44ZM7 33L15 40M28 11L37 17M12 34L31 15",
+  nuvem: "M12 37C0 37 0 21 11 20C9 7 29 3 33 16C46 12 50 36 37 37ZM16 18Q17 12 24 13",
+  servidor: "M5 6L42 5L43 20L5 21ZM5 28L43 27L42 42L5 43ZM11 13H13M11 35H13M23 13L37 12M23 35H37",
+  banco_de_dados: "M7 11C7 2 41 1 41 11C41 20 7 21 7 11V37C7 46 41 46 41 36V11M7 23C7 32 41 33 41 23M12 22L16 23M12 35L16 36",
+  codigo: "M15 13L4 24L16 35M33 13L44 23L33 35M29 5Q23 22 19 43",
+  globo: "M24 4C-3 4 -2 45 24 44C51 44 50 4 24 4C11 14 11 34 24 44C37 32 37 15 24 4M5 24L43 23M9 12Q23 20 39 11M9 36Q24 28 39 36",
+  pino_de_mapa: "M24 45Q7 28 8 18C9 -1 39 -2 40 18Q40 28 24 45M24 11C14 11 15 26 24 25C34 25 33 11 24 11",
+  trofeu: "M12 5L36 4Q37 30 24 31Q12 30 12 5M12 10H4Q4 24 15 24M36 10H44Q44 23 33 24M24 31V39M14 44L17 39H31L35 44ZM18 10L19 18",
+  bandeira: "M8 44L7 5Q16 1 25 6Q34 11 42 5L41 26Q34 32 25 27Q15 21 8 26M3 44H15",
+  chave: "M19 29C4 37 -3 16 10 10Q25 5 26 21L44 20V31H38V26H33V30H26L24 26ZM15 20a3 3 0 1 1 -6 0a3 3 0 1 1 6 0",
+  livro: "M24 13Q15 6 4 8L5 37Q14 35 24 41Q33 35 43 37L44 8Q33 6 24 13V40M10 16L18 18M30 18L38 16M10 24L18 26",
+  cafe: "M6 17L36 16Q37 37 26 38H16Q6 36 6 17M37 19Q51 23 34 31M4 43L40 42M15 12Q20 9 15 4M25 11Q29 8 25 3",
+  pao: "M6 29C-5 13 24 5 37 12Q49 17 42 32L38 38L9 39ZM12 13Q17 15 18 22M23 10Q28 13 29 19M33 11L38 18",
+  presente: "M7 23L8 43L40 42V22M4 14L44 13V22L4 23ZM21 14V43M28 14V42M24 13C3 12 13 -6 24 13C35 -5 45 12 24 13",
+  musica: "M16 35L15 10L40 4V29M16 17L40 11M16 35C15 27 0 34 5 41Q15 46 16 35M40 29C39 22 25 27 28 34Q38 39 40 29",
+  sol: "M24 12C8 12 8 36 24 36C40 36 40 11 24 12M24 3V7M24 41V45M3 24H7M41 24H45M9 9L12 12M36 36L39 39M9 39L12 36M36 12L39 9",
+  folha: "M7 37Q-1 10 43 5Q43 46 10 39M4 45L34 15M18 30L17 20M24 25L33 26"
+};
+
+function icone(g, x, y, nome, tam = 96, cor = VERDE) {
+  const grupo = el("g", { transform: `translate(${x} ${y}) scale(${tam / 48}) translate(-24 -24)` }, g);
+  risco(grupo, icones[nome], cor, { "stroke-linejoin": "round" });
+  return grupo;
+}
+function emoji(g, x, y, simbolo, tam = 96) {
+  const grupo = el("g", { transform: `translate(${x} ${y})` }, g);
+  texto(grupo, 0, tam * .34, simbolo, tam).setAttribute("class", "emoji");
+  return grupo;
+}
+
+const efeitos = {
+  pulsar: "pulso 1.5s", pular: "salto 1.6s", balancar: "balancar 1.7s",
+  flutuar: "flutuar 2.6s", girar: "girar 5s linear", tremer: "tremer 1.3s",
+  piscar: "piscar 1.8s", crescer: "crescer 2.2s"
+};
+// ----- bonecos articulados: duração do ciclo (ms), pose inicial e termos de busca -----
+const acoes = {
+  escrever: [6500, .61, "quadro giz anotar"],
+  puxar: [3900, .5, "seta força"],
+  apresentar: [4200, .5, "ideia lâmpada apontar"],
+  agachar: [4200, .5, "agachamento barra"],
+  levantar: [4200, .5, "levantamento barra acima da cabeça"],
+  supino: [4400, .5, "banco barra"],
+  rosca: [3600, .45, "halteres bíceps"],
+  correr: [1500, 0, "corrida"],
+  caminhar: [2400, 0, "caminhada andar"],
+  pensar: [4800, .5, "dúvida refletir"],
+  comemorar: [2800, .5, "vitória festa"]
+};
+const atletas = new Map();
+const observadorAtletas = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(entradas => {
+  for (const e of entradas) {
+    const a = atletas.get(e.target);
+    if (a) a.naTela = e.isIntersecting;
+  }
+  atualizarAtletas();
+});
+
+// Dois segmentos de mesmo comprimento. A junta fica na mediatriz entre as pontas.
+// O sinal escolhe de que lado dobra o cotovelo ou joelho.
+function articular(a, b, comprimento, lado) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy);
+  const k = lado * Math.sqrt(Math.max(0, comprimento ** 2 - d ** 2 / 4)) / (d || 1);
+  return [(a[0] + b[0]) / 2 - dy * k, (a[1] + b[1]) / 2 + dx * k];
+}
+function atleta(g, x, y, acao, escala = 1, cor = BRANCO) {
+  const [duracao, fase] = acoes[acao];
+  const grupo = el("g", { class: "atleta", "stroke-linejoin": "round" }, g);
+  const traco = (d, tinta = cor, largura = 3) => risco(grupo, d, tinta, { "stroke-width": largura });
+  const realce = cor === LARANJA ? VERDE : LARANJA;
+  const mover = (no, [x, y], angulo = 0) => no.setAttribute("transform", `translate(${x} ${y}) rotate(${angulo})`);
+  const suave = t => .5 - .5 * Math.cos(Math.PI * Math.max(0, Math.min(1, t)));
+  const ponto = ([x, y]) => `${Math.round(x * 10) / 10} ${Math.round(y * 10) / 10}`;
+  const segmento = (a, b) => `Q${ponto([(a[0] + b[0]) / 2 + 1, (a[1] + b[1]) / 2 - 1])} ${ponto(b)}`;
+  const membro = (a, junta, b) => `M${ponto(a)}${segmento(a, junta)}${segmento(junta, b)}`;
+  const dobrar = (a, b, tam, lado) => membro(a, articular(a, b, tam, lado), b);
+
+  // Cada acessório é criado uma vez. Barra e halteres usam as próprias posições das mãos.
+  const deitado = acao === "supino";
+  if (deitado) traco("M-36 31Q42 29 128 32l-1 9H-35ZM-14 42l-3 48h-9m9 0h10M108 42l3 48h-9m9 0h10", AZUL);
+  if (acao === "escrever") traco("M36 7Q74 5 111 8L110 85Q71 87 35 84ZM32 89h82", AZUL);
+  const corpo = traco(""), bracos = traco("");
+  const rosto = traco("M-30 0C-31 -40 30 -40 30 0C31 39 -29 41 -30 0ZM-13 -6h.5M12 -6h.5" +
+    (acao === "pensar" ? "M-5 13q6 -4 12 -1" : "M-13 10Q0 21 13 10"));
+  const barra = deitado || acao === "agachar" || acao === "levantar"
+    ? traco("M-99 0Q-2 -1 99 0M-87 -18h10v36h-10ZM-92 -12v24M77 -18h10v36H77ZM92 -12v24", realce) : null;
+  if (acao === "levantar") {
+    rosto.setAttribute("fill", "#030806");
+    grupo.appendChild(rosto); // a barra passa atrás da cabeça
+  }
+  const halteres = acao === "rosca" && [-1, 1].map(() =>
+    traco("M-22 0h44M-18 -9h6V9h-6ZM12 -9h6V9h-6Z", realce));
+  const linhas = acao === "escrever" && traco("", realce);
+  const giz = linhas && traco("M-8 7L0 0", BRANCO, 4);
+  const flecha = acao === "puxar" && traco("", realce, 4);
+  const luz = acao === "apresentar" && icone(grupo, 110, -5, "lampada", 53, realce);
+  const brilho = luz && traco("M110 -36v-8M86 -28l-6 -6M134 -28l7 -6M141 -7h8M79 -7h-7", realce);
+  const duvida = acao === "pensar" && traco("M41 -28c0 -18 27 -18 24 -2c-1 8 -13 6 -13 17M52 -5h.5", realce);
+  const festa = acao === "comemorar" && traco("M-45 -29l-9 -10M-26 -43l-3 -10M0 -47v-14M27 -42l4 -12M46 -30l9 -9", realce);
+
+  function pose(tempo) {
+    const t = (fase + tempo / duracao) % 1, u = suave(2 * Math.min(t, 1 - t));
+    const onda = Math.sin(2 * Math.PI * t);
+    let cab = [0, 0], inclinacao = 0, quadril = [0, 112], ombro = [0, 52];
+    let pernas = "", maos = "", base = 36;
+    if (acao === "agachar" || acao === "levantar") {
+      const baixo = acao === "agachar";
+      const h = baixo ? 40 * u : 0, altura = baixo ? 42 + h : 44 - 84 * u;
+      cab = [0, h];
+      quadril = [0, 112 + h];
+      ombro = [0, 46 + h];
+      base = baixo ? 42 : 36;
+      mover(barra, [0, altura]);
+      for (const s of [-1, 1]) {
+        const apoio = [18 * s, ombro[1]], mao = [48 * s, altura];
+        maos += `M${ponto(ombro)}L${ponto(apoio)}` + dobrar(apoio, mao, baixo ? 33 : 46, s);
+      }
+    } else if (deitado) {
+      // Vista oblíqua do banco, com os pés apoiados além da extremidade.
+      quadril = [117, 21];
+      ombro = [71, 14];
+      const altura = -18 - 37 * u;
+      barra.setAttribute("transform", `translate(81 ${altura}) scale(.46 .8)`);
+      for (const s of [-1, 1]) {
+        const mao = [81 + s * 16, altura];
+        maos += dobrar(ombro, mao, 37, s);
+        pernas += dobrar(quadril, [158 + s * 16, 90], 46, -1) + "l12 -1";
+      }
+    } else if (acao === "rosca") {
+      for (const [i, s] of [-1, 1].entries()) {
+        const cotovelo = [s * 31, 79], a = .22 + 2.62 * u;
+        const mao = [s * (31 + 36 * Math.sin(a)), 79 + 36 * Math.cos(a)];
+        maos += membro(ombro, cotovelo, mao);
+        mover(halteres[i], mao, s * (8 - 16 * u));
+      }
+    } else if (acao === "correr" || acao === "caminhar") {
+      const rapido = acao === "correr", passo = rapido ? 38 : 29;
+      const salto = rapido ? 7 * suave(1 - Math.abs(onda) / .58) : 0;
+      const h = rapido ? -5 + 9 * onda ** 2 : -7 * onda ** 2;
+      const avanco = rapido ? 22 : 6;
+      cab = [avanco, h];
+      quadril = [0, 112 + h];
+      ombro = [avanco * .54, 52 + h];
+      for (const s of [-1, 1]) {
+        const frente = s * Math.cos(2 * Math.PI * t), sobe = Math.max(0, -s * onda);
+        // O calcanhar recua antes de o joelho avançar. Os braços vão em oposição.
+        const pe = [passo * frente - (rapido ? 23 : 14) * sobe ** 2, 172 - salto - (rapido ? 34 : 16) * sobe ** 2];
+        pernas += dobrar(quadril, pe, rapido ? 37.5 : 34, -1) + `l10 ${5 * sobe}`;
+        const a = -frente * (rapido ? 1.05 : .65) - (rapido ? .48 : .16);
+        const b = a + (rapido ? 1.65 : .47) + .32 * s * onda;
+        const cotovelo = [ombro[0] + 34 * Math.sin(a), ombro[1] + 34 * Math.cos(a)];
+        maos += membro(ombro, cotovelo, [cotovelo[0] + 33 * Math.sin(b), cotovelo[1] + 33 * Math.cos(b)]);
+      }
+    } else if (acao === "puxar") {
+      cab = [-17 * u, 2 * u];
+      ombro = [-9 * u, 52];
+      const ponta = 66 - 42 * u;
+      flecha.setAttribute("d", `M178 68Q120 66 ${ponta} 68l16 -10M${ponta} 68l16 10`);
+      maos = dobrar(ombro, [ponta, 68], 37, 1) + dobrar(ombro, [ponta + 10, 68], 40, -1);
+    } else if (acao === "pensar") {
+      inclinacao = 6 + 9 * u;
+      const mao = [20 - 6 * u, 23 + 4 * u], cotovelo = articular(ombro, mao, 36, 1);
+      maos = membro(ombro, cotovelo, mao) + membro(ombro, [-20, 79], cotovelo);
+      mover(duvida, [0, -7 * u]);
+    } else if (acao === "comemorar") {
+      cab = [0, -6 * u];
+      ombro = [0, 52 - 4 * u];
+      quadril = [0, 118 - 6 * u];
+      for (const s of [-1, 1]) maos += dobrar(ombro, [s * (64 - 19 * u), 30 - 45 * u], 41, s);
+      festa.setAttribute("opacity", suave((u - .3) / .6));
+    } else {
+      let mao;
+      if (acao === "escrever") {
+        // O giz volta pela esquerda entre as linhas. No fim as três se apagam juntas.
+        const passo = t * 3.6, i = Math.min(2, Math.floor(passo)), f = passo - i;
+        const escreve = suave(f / .7), volta = suave((f - .7) / (i === 2 ? .9 : .3));
+        const px = 49 + (i === 2 ? 30 : 46) * (escreve - volta);
+        const curva = j => j === 1 ? 3 : -3;
+        const py = 24 + 21 * (i + (i === 2 ? -2 : 1) * volta) + 2 * curva(i) * escreve * (1 - escreve);
+        let d = "";
+        for (let j = 0; j <= i; j++) {
+          const parte = j === i ? escreve : 1, w = (j === 2 ? 30 : 46) * parte;
+          d += `M49 ${24 + j * 21}q${w / 2} ${curva(j) * parte} ${w} ${2 * curva(j) * parte * (1 - parte)}`;
+        }
+        linhas.setAttribute("d", d);
+        linhas.setAttribute("opacity", 1 - suave((passo - 2.9) / .6));
+        mover(giz, [px, py]);
+        mao = [px - 8, py + 7];
+        cab = [5 * (escreve - volta), 0];
+        ombro = [cab[0] * .55, 52];
+      } else if (acao === "apresentar") {
+        mao = [61 + 6 * u, 77 - 60 * u];
+        const acesa = suave((u - .6) / .32);
+        luz.setAttribute("opacity", .32 + .68 * acesa);
+        brilho.setAttribute("opacity", acesa);
+      }
+      maos = dobrar(ombro, [-30, 98], 32, 1) + dobrar(ombro, mao, linhas ? 44 : 38, 1);
+    }
+    if (!pernas) {
+      for (const s of [-1, 1]) pernas += dobrar(quadril, [s * base, 172], base === 42 ? 37 : 35, -s) + `h${s * 10}`;
+    }
+    mover(rosto, cab, inclinacao);
+    corpo.setAttribute("d", membro(deitado ? [29, 8] : [cab[0], cab[1] + 30], ombro, quadril) + pernas);
+    bracos.setAttribute("d", maos);
+    return cab;
+  }
+  // A âncora é o centro da cabeça na pose de referência, mesmo agachado ou em corrida.
+  const [cx, cy] = pose(0);
+  grupo.setAttribute("transform", `translate(${x} ${y}) scale(${escala}) translate(${-cx} ${-cy})`);
+  const pai = g.closest(".peca"), carimbo = g.closest(".carimbo");
+  const peca = pai && pecas.find(p => p.g === pai);
+  if (peca || carimbo) {
+    const cena = peca ? pai.closest(".cena") : cenas[carimbo.dataset.cena]?.g;
+    atletas.set(grupo, { pose, peca, carimbo, cena, naTela: !observadorAtletas,
+      pronto: carimbo ? performance.now() + 750 : 0 });
+    observadorAtletas?.observe(grupo);
+  }
+  return grupo;
+}
+
+// O grupo externo conserva a posição e a entrada da peça.
+function efeito(alvo, nome) {
+  let miolo = alvo.querySelector(":scope > .efeito");
+  if (!miolo) {
+    miolo = el("g", { class: "efeito" });
+    miolo.append(...alvo.childNodes);
+    alvo.appendChild(miolo);
+  }
+  miolo.style.setProperty("--efeito", efeitos[nome]);
+  return alvo;
+}
+
+// Cada entrada reúne o símbolo do sistema e um nome para a busca.
+const emojis = {
+  "Expressões": [
+    "😀 sorriso", "😂 rindo com lágrimas", "😊 feliz", "😍 apaixonado", "🥳 festejando",
+    "😎 óculos escuros", "🤔 pensando", "😮 surpresa", "😴 sono", "😬 tensão",
+    "😢 triste", "😭 chorando", "😡 raiva", "😱 susto", "🤯 cabeça explodindo"
+  ],
+  "Pessoas e gestos": [
+    "👤 usuário", "👥 equipe", "👩‍💻 programadora", "👨‍🍳 cozinheiro", "🧑‍🏫 professor",
+    "🙋 pergunta", "👋 aceno", "👍 positivo", "👎 negativo", "👏 aplausos",
+    "🤝 acordo", "🙏 obrigado", "💪 força", "👌 perfeito", "👀 olhos"
+  ],
+  "Projetos e trabalho": [
+    "💡 lâmpada ideia", "🎯 alvo meta", "📊 gráfico de barras", "📈 crescimento", "📉 queda",
+    "📋 lista", "📌 alfinete", "📎 clipe", "📂 pasta aberta", "📄 documento",
+    "🗓️ calendário", "⏰ despertador", "⏳ ampulheta prazo", "💼 trabalho", "🏆 troféu"
+  ],
+  "Tecnologia e comunicação": [
+    "💻 computador", "🖥️ monitor", "📱 celular", "☎️ telefone", "📧 e-mail",
+    "💬 conversa chat", "📢 anúncio", "📷 câmera", "🎥 filmadora", "🎤 microfone",
+    "🎧 fones", "🌐 globo internet", "🤖 robô", "💾 disquete salvar", "📡 antena"
+  ],
+  "Comércio e serviços": [
+    "🏪 loja", "🏦 banco", "🏭 fábrica", "🛒 carrinho", "🛍️ compras",
+    "📦 caixa encomenda", "💰 dinheiro", "💵 notas", "💳 cartão", "🪙 moeda",
+    "🧾 recibo", "🏷️ etiqueta", "🎁 presente", "⭐ estrela avaliação", "🔔 sino aviso"
+  ],
+  "Ferramentas e criação": [
+    "⚙️ engrenagem", "🔧 chave inglesa", "🔨 martelo", "🧰 ferramentas", "🔍 lupa busca",
+    "🔒 cadeado", "🔑 chave", "🛡️ escudo", "🧲 ímã", "✂️ tesoura",
+    "✏️ lápis", "🖌️ pincel", "🎨 paleta de cores", "📐 esquadro", "🧩 quebra-cabeça"
+  ],
+  "Lugares e transporte": [
+    "🏠 casa", "🏢 escritório", "🏫 escola", "🏥 hospital", "📍 pino de mapa",
+    "🗺️ mapa", "🧭 bússola", "🚗 carro", "🚚 caminhão", "🚲 bicicleta",
+    "🚆 trem", "✈️ avião", "🚢 navio", "🚀 foguete", "🏁 bandeira chegada"
+  ],
+  "Alimentos e bebidas": [
+    "🍞 pão", "🥖 baguete", "🥐 croissant", "🥪 sanduíche", "🧀 queijo",
+    "🍕 pizza", "🍔 hambúrguer", "🍎 maçã", "🥗 salada", "🍰 bolo",
+    "🍪 biscoito", "🍩 rosquinha", "☕ café", "🥛 leite", "🧃 suco"
+  ],
+  "Natureza e energia": [
+    "🌱 broto", "🌳 árvore", "🍃 folha", "🌻 girassol", "🐝 abelha",
+    "🦋 borboleta", "🐶 cachorro", "🐱 gato", "🌎 planeta terra", "☀️ sol",
+    "☁️ nuvem", "🌈 arco-íris", "💧 água", "⚡ raio", "🔥 fogo"
+  ],
+  "Sinais e destaques": [
+    "✅ check concluído", "❌ x erro", "⚠️ alerta", "❓ dúvida", "❗ importante",
+    "⛔ proibido", "🟢 verde", "🔴 vermelho", "➡️ direita", "⬅️ esquerda",
+    "🔄 repetir", "♻️ reciclagem", "❤️ coração", "✨ brilho", "🎉 comemoração"
+  ]
+};
+
+const cabeca = el("g", { class: "cena" }, mundo);
+texto(cabeca, 0, 80, projeto.nome, 80, VERDE, "start");
+texto(cabeca, 6, 145, projeto.resumo, 38, "#93a89b", "start");
+
+// ----- uma cena diferente para cada etapa -----
+// q(passo, atraso) cria uma peça que aparece naquele passo; bola(passo, cor, fase) descreve a bolinha de uma seta
+const bola = (de, cor, fase = 0) => ({ cor, de, ate: de, fase });
+function cartao(pai, x, y, w, h, cor, frase, tam = 30) {
+  caixa(pai, x, y, w, h, cor);
+  texto(pai, x + w / 2, y + h / 2 + tam / 3, frase, tam);
+}
+const visto = (pai, x, y) => risco(pai, `M${x} ${y}l12 14l24 -30`, VERDE, { "stroke-width": 5 });
+
+const desenhos = [
+  // 1. conversa: duas pessoas e balões indo e vindo
+  (e, q, [p1, p2, p3]) => {
+    let g = q(p1);
+    boneco(g, 110, 200); texto(g, 110, 420, "você", 30);
+    boneco(g, 1290, 200); texto(g, 1290, 420, "eu", 30);
+    g = q(p1, 500);
+    cartao(g, 220, 110, 370, 100, BRANCO, e.pedido);
+    seta(g, [600, 160, 900, 110, 1220, 190], LARANJA, bola(p1, LARANJA));
+    e.perguntas.forEach((frase, k) => {
+      g = q(p2, k * 600);
+      const y = 230 + k * 105;
+      cartao(g, 500 + (k % 2) * 80, y, 380, 80, AZUL, frase, 27);
+      seta(g, [1230, 290, 1050, y + 40, 970, y + 40], AZUL, bola(p2, AZUL, k * .2));
+    });
+    g = q(p3);
+    caixa(g, 480, 560, 440, 200, VERDE);
+    texto(g, 700, 600, "escopo por escrito", 27, VERDE);
+    e.escopo.forEach((linha, k) => texto(g, 700, 646 + k * 38, linha, 26));
+    seta(g, [1270, 450, 1200, 660, 930, 660], VERDE, bola(p3, VERDE));
+    seta(g, [470, 660, 200, 660, 120, 450], VERDE, bola(p3, VERDE, .3));
+    g = q(p3, 900);
+    visto(g, 940, 590); texto(g, 1040, 605, "aprovado", 28, VERDE);
+  },
+  // 2. conteúdo: tudo entra numa pasta e sai em páginas
+  (e, q, [p1, p2, p3]) => {
+    e.material.forEach((nome, k) => {
+      const g = q(p1, k * 350), y = 110 + k * 150;
+      cartao(g, 30 + (k % 2) * 40, y, 270, 100, LARANJA, nome);
+    });
+    let g = q(p2);
+    risco(g, "M540 300h120l40 45h230v230H540Z", AZUL, { "stroke-width": 4 });
+    caixa(g, 540, 360, 390, 215, AZUL);
+    texto(g, 735, 482, "pasta do site", 36);
+    e.material.forEach((_, k) => {
+      const y = 160 + k * 150;
+      seta(q(p2, 300 + k * 200), [345, y, 450, y, 528, 390 + k * 45], LARANJA, bola(p2, LARANJA, k * .12));
+    });
+    e.paginas.forEach((nome, k) => {
+      g = q(p3, k * 450);
+      const y = 110 + k * 210;
+      caixa(g, 1100, y, 250, 180, VERDE);
+      risco(g, `M1100 ${y + 48}H1350`, VERDE);
+      texto(g, 1225, y + 36, nome, 28);
+      [80, 112, 144].forEach(d => risco(g, `M1130 ${y + d}H${1320 - tremor(40) - 30}`, CINZA, { "stroke-width": 5 }));
+      seta(g, [940, 455, 1010, y + 95, 1088, y + 95], VERDE, bola(p3, VERDE, k * .15));
+    });
+  },
+  // 3. design: cores, depois a tela do computador e a do celular
+  (e, q, [p1, p2, p3]) => {
+    let g = q(p1);
+    texto(g, 160, 140, "sua marca", 32, LARANJA);
+    ["#c2410c", "#f59e0b", "#fde9c8", "#5b3a1e"].forEach((tom, k) => {
+      const bolha = q(p1, 200 + k * 250);
+      el("circle", { cx: 90 + (k % 2) * 140, cy: 230 + Math.floor(k / 2) * 140, r: 55, fill: tom }, bolha);
+      risco(bolha, `M${35 + (k % 2) * 140} ${230 + Math.floor(k / 2) * 140}a55 55 0 1 0 110 0a55 55 0 1 0 -110 0`, BRANCO);
+    });
+    texto(q(p1, 1300), 160, 600, "Aa", 110);
+    g = q(p2);
+    seta(g, [300, 300, 360, 260, 418, 270], LARANJA, bola(p2, LARANJA));
+    caixa(g, 430, 110, 620, 520, BRANCO, { vazia: true });
+    risco(g, "M430 165H1050M455 138h.5M480 138h.5M505 138h.5", BRANCO, { "stroke-width": 4 });
+    cartao(q(p2, 500), 460, 195, 560, 180, LARANJA, "foto grande do pão", 32);
+    [0, 1, 2].forEach(k => caixa(q(p2, 900 + k * 200), 460 + k * 195, 405, 170, 130, VERDE));
+    cartao(q(p2, 1500), 620, 555, 240, 55, VERDE, "fazer pedido", 24);
+    texto(g, 740, 680, "no computador", 28, "#93a89b");
+    g = q(p3);
+    caixa(g, 1130, 150, 230, 470, AZUL, { vazia: true });
+    risco(g, "M1210 172h70", AZUL, { "stroke-width": 5 });
+    seta(g, [1060, 380, 1090, 340, 1122, 370], AZUL, bola(p3, AZUL));
+    caixa(q(p3, 400), 1150, 200, 190, 150, LARANJA);
+    [0, 1, 2].forEach(k => caixa(q(p3, 700 + k * 200), 1150, 370 + k * 70, 190, 55, VERDE));
+    texto(g, 1245, 680, "no celular", 28, "#93a89b");
+    g = q(p3, 1500);
+    visto(g, 1150, 90); texto(g, 1260, 105, "aprovado", 28, VERDE);
+  },
+  // 4. construção: o site sendo montado peça por peça
+  (e, q, [p1, p2, p3]) => {
+    let g = q(p1);
+    caixa(g, 60, 100, 800, 620, BRANCO, { vazia: true });
+    risco(g, "M60 160H860M90 130h.5M118 130h.5M146 130h.5", BRANCO, { "stroke-width": 4 });
+    cartao(q(p1, 500), 90, 185, 740, 70, AZUL, "Padaria Exemplo   ·   início   cardápio   contato", 24);
+    cartao(q(p1, 1100), 90, 280, 740, 150, LARANJA, "pão quentinho todo dia", 40);
+    e.produtos.forEach((nome, k) => {
+      g = q(p2, k * 450);
+      const x = 90 + k * 255;
+      caixa(g, x, 455, 230, 160, VERDE);
+      risco(g, `M${x + 75} 525q40 -55 80 0q10 25 -40 25t-40 -25`, LARANJA, { "stroke-width": 3 });
+      texto(g, x + 115, 595, nome, 25);
+    });
+    cartao(q(p2, 1500), 90, 635, 480, 65, AZUL, "mapa e horários", 25);
+    cartao(q(p3), 600, 635, 230, 65, VERDE, "WhatsApp", 28);
+    g = q(p3, 600);
+    boneco(g, 1200, 260); texto(g, 1200, 480, "você", 30);
+    cartao(g, 960, 110, 360, 90, BRANCO, "\"já dá pra ver!\"", 28);
+    seta(g, [875, 400, 1000, 320, 1140, 340], VERDE, bola(p3, VERDE));
+    texto(g, 1000, 420, "link de prévia", 27, VERDE);
+  },
+  // 5. revisão: um ciclo que só para quando está tudo certo
+  (e, q, [p1, p2, p3]) => {
+    let g = q(p1);
+    cartao(g, 300, 120, 280, 100, VERDE, "eu testo");
+    caixa(q(p1, 400), 40, 300, 200, 140, AZUL); texto(q(p1, 400), 140, 480, "computador", 24, "#93a89b");
+    caixa(q(p1, 700), 100, 540, 80, 140, AZUL); texto(q(p1, 700), 140, 725, "celular", 24, "#93a89b");
+    g = q(p1, 1000);
+    seta(g, [290, 180, 150, 180, 140, 288], AZUL, bola(p1, AZUL));
+    cartao(q(p2), 660, 330, 280, 100, LARANJA, "você comenta");
+    cartao(q(p2, 700), 300, 560, 280, 100, VERDE, "eu ajusto");
+    seta(q(p2, 300), [595, 170, 790, 180, 800, 318], LARANJA, bola(p2, LARANJA));
+    seta(q(p2, 1000), [800, 445, 790, 610, 595, 610], LARANJA, bola(p2, LARANJA, .2));
+    seta(q(p2, 1400), [430, 548, 320, 390, 430, 232], VERDE, bola(p2, VERDE, .4));
+    g = q(p3);
+    caixa(g, 1040, 170, 320, 440, VERDE, { tracejada: true, vazia: true });
+    texto(g, 1200, 215, "conferido", 30, VERDE);
+    e.lista.forEach((item, k) => {
+      const linha = q(p3, 400 + k * 450), y = 300 + k * 85;
+      visto(linha, 1080, y - 8);
+      texto(linha, 1145, y, item, 30, BRANCO, "start");
+    });
+    seta(g, [950, 380, 990, 350, 1030, 380], VERDE, bola(p3, VERDE));
+  },
+  // 6. no ar: visitas chegando e pedidos saindo
+  (e, q, [p1, p2, p3]) => {
+    let g = q(p1);
+    cartao(g, 560, 110, 300, 90, LARANJA, "PUBLICAR", 36);
+    risco(g, "M590 440a120 120 0 1 0 240 0a120 120 0 1 0 -240 0M590 440h240M710 320q-120 120 0 240q120 -120 0 -240", AZUL, { "stroke-width": 3 });
+    texto(g, 710, 610, e.dominio, 34, VERDE);
+    seta(q(p1, 500), [710, 205, 690, 260, 710, 308], LARANJA, bola(p1, LARANJA));
+    [110, 340, 570].forEach((y, k) => {
+      g = q(p2, k * 500);
+      el("g", { transform: `translate(${40 + (k % 2) * 90} ${y}) scale(.75)` }, g).setAttribute("data-boneco", k);
+      boneco(g.lastChild, 40, 40);
+      seta(g, [190, y + 80, 380, y + 80, 578, 410 + k * 30], AZUL, bola(p2, AZUL, k * .18));
+    });
+    e.mensagens.forEach((frase, k) => {
+      g = q(p3, k * 600);
+      const y = 170 + k * 190;
+      cartao(g, 960, y, 420, 100, VERDE, frase, 26);
+      seta(g, [842, 440, 890, y + 50, 948, y + 50], VERDE, bola(p3, VERDE, k * .2));
+    });
+  }
+];
+
+const cenas = projeto.etapas.map((e, i) => {
+  const linha = Math.floor(i / 3), col = linha ? 2 - (i % 3) : i % 3;
+  const x = col * (LARG + VAO), y = TOPO + linha * (ALT + VAO);
+  const g = el("g", { class: "cena", transform: `translate(${x} ${y})` }, mundo);
+  const passos = [i * 3 + 1, i * 3 + 2, i * 3 + 3];
+  const q = (passo, atraso = 0) => peca(g, passo, atraso);
+  const c = q(passos[0]);
+  el("rect", { width: 58, height: 58, rx: 10, fill: "#22c55e" }, c);
+  texto(c, 29, 42, i + 1, 32, "#03130a");
+  texto(c, 78, 42, e.titulo, 46, BRANCO, "start");
+  risco(c, `M78 62Q300 ${58 + tremor(6)} 520 62`, VERDE);
+  texto(c, LARG - 10, 42, e.prazo, 36, LARANJA, "end");
+  desenhos[i](e, q, passos);
+  return { g, x, y };
+});
+
+const ligacoes = el("g", { class: "cena" }, mundo);
+cenas.slice(1).forEach((b, i) => {
+  const a = cenas[i], q = peca(ligacoes, i * 3 + 4);
+  if (a.y !== b.y) seta(q, [a.x + 1135, a.y + 730, a.x + 1220, a.y + ALT + 80, b.x + 1135, b.y - 14], VERDE);
+  else if (b.x > a.x) seta(q, [a.x + 1385, a.y + 390, a.x + 1480, a.y + 340, b.x - 10, b.y + 390], VERDE);
+  else seta(q, [a.x - 10, a.y + 390, a.x - 90, a.y + 340, b.x + LARG + 10, b.y + 390], VERDE);
+});
+const rabiscos = el("g", {}, mundo);
+
+// ----- câmera e passos -----
+const TOTAL = cenas.length * 3;
+const tudo = [0, 0, Math.min(cenas.length, 3) * (LARG + VAO) - VAO, TOPO + Math.ceil(cenas.length / 3) * (ALT + VAO) - VAO];
+const reduzir = matchMedia("(prefers-reduced-motion:reduce)");
+const automatico = document.getElementById("automatico");
+let vista = tudo.slice(), atual = 0, destaque = true, voo, quadro, timer;
+let ativos = [], inicioFluxo = 0;
+const atrasoFinal = passo => Math.max(0, ...pecas.filter(p => p.passo === passo).map(p => p.atraso));
+
+const confetes = el("g", { "pointer-events": "none", "aria-hidden": "true" }, cenas[cenas.length - 1].g);
+confetes.style.setProperty("--inicio", `${atrasoFinal(TOTAL) + 1250}ms`);
+for (let i = 0; i < 18; i++) {
+  el("rect", { class: "confete", x: 60 + i * 75, y: 85 + i * 37 % 80, width: 7, height: 14, rx: 2,
+    fill: [VERDE, AZUL, LARANJA][i % 3], style: `--vez:${i * 137 % 400}ms` }, confetes);
+}
+
+function mostrar(v) { vista = v; svg.setAttribute("viewBox", v.join(" ")); }
+function enquadrar([x, y, w, h]) {
+  const W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return vista;
+  const ferramentas = document.querySelector(".ferramentas"), painel = document.querySelector(".painel");
+  const barra = document.querySelector(".barra"), marca = document.getElementById("marca");
+  const estreita = W <= 860;
+  const base = barra.offsetHeight ? barra.offsetHeight + 22 : 12;
+  document.body.style.setProperty("--base", base + "px");
+  const lateral = Math.max(painel.offsetWidth, roteiro.offsetWidth);
+  const m = {
+    e: ferramentas.offsetWidth ? ferramentas.offsetWidth + (estreita ? 14 : 22) : 12,
+    d: !estreita && lateral ? lateral + 34 : 12,
+    c: Math.max(12, marca.offsetHeight ? marca.offsetHeight + 24 : 0, estreita && painel.offsetHeight ? painel.offsetHeight + 16 : 0),
+    b: base + (estreita && roteiro.offsetHeight ? roteiro.offsetHeight + 10 : 0)
+  };
+  const s = Math.max(.001, Math.min((W - m.e - m.d) / w, (H - m.c - m.b) / h));
+  return [x - (m.e + (W - m.e - m.d - w * s) / 2) / s, y - (m.c + (H - m.c - m.b - h * s) / 2) / s, W / s, H / s];
+}
+const nomeCena = () => atual ? Math.floor((atual - 1) / 3) : -1;
+function destino() {
+  const c = cenas[nomeCena()];
+  return enquadrar(c ? [c.x, c.y, LARG, ALT] : tudo);
+}
+
+// A câmera, os rastros e os bonecos dividem um único ciclo.
+let emAcao = [];
+function agendarQuadro() {
+  const precisa = voo || ativos.length || emAcao.length;
+  if (precisa && quadro == null) quadro = requestAnimationFrame(animar);
+  if (!precisa && quadro != null) {
+    cancelAnimationFrame(quadro);
+    quadro = null;
+  }
+}
+function atualizarAtletas() {
+  emAcao = [];
+  const cena = cenas[nomeCena()]?.g;
+  for (const a of atletas.values()) {
+    const visivel = a.peca ? a.peca.g.classList.contains("visivel") : true;
+    if (cena && a.cena === cena && visivel && a.naTela && !document.hidden && !reduzir.matches) {
+      if (a.inicio == null) a.inicio = Math.max(performance.now(), a.peca?.pronto || a.pronto || 0);
+      emAcao.push(a);
+    } else if (a.inicio != null) {
+      a.inicio = null;
+      a.pose(0);
+    }
+  }
+  agendarQuadro();
+}
+document.addEventListener("visibilitychange", atualizarAtletas);
+
+function retirarCarimbos(alvo) {
+  for (const [grupo, a] of atletas) {
+    if (!a.carimbo || (alvo && alvo !== a.carimbo)) continue;
+    observadorAtletas?.unobserve(grupo);
+    atletas.delete(grupo);
+  }
+  atualizarAtletas();
+}
+function animar(agora) {
+  quadro = null;
+  for (const a of emAcao) {
+    if (agora < a.inicio || agora - (a.ultimo ?? -Infinity) < 1000 / 30 - 1) continue;
+    a.pose(agora - a.inicio);
+    a.ultimo = agora;
+  }
+  if (voo) {
+    const p = Math.max(0, Math.min((agora - voo.inicio) / 900, 1));
+    const s = p < .5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2;
+    mostrar(voo.de.map((v, i) => v + (voo.para[i] - v) * s));
+    if (p === 1) voo = null;
+  }
+  for (const f of ativos) {
+    const t = (agora - inicioFluxo) / 2400 - f.fase;
+    if (t < 0) continue;
+    f.pontos.forEach((bola, i) => {
+      const u = (t % 1 - i * .025) / .65;
+      if (u < 0 || u > 1) { bola.setAttribute("opacity", 0); return; }
+      const ponto = f.guia.getPointAtLength(f.comprimento * u);
+      bola.setAttribute("cx", ponto.x);
+      bola.setAttribute("cy", ponto.y);
+      bola.setAttribute("opacity", [1, .5, .3, .15][i]);
+    });
+  }
+  agendarQuadro();
+}
+
+function destacar() {
+  const c = nomeCena();
+  cenas.forEach((o, i) => o.g.classList.toggle("apagada", destaque && c >= 0 && i !== c));
+  cabeca.classList.toggle("apagada", destaque && c >= 0);
+  ligacoes.classList.toggle("apagada", destaque && c >= 0);
+}
+function aplicar(anterior) {
+  const entrar = !reduzir.matches && atual > anterior;
+  pecas.forEach(p => {
+    p.g.classList.toggle("visivel", !atual || p.passo <= atual);
+    const desenha = entrar && p.passo === atual;
+    p.g.classList.toggle("desenha", desenha);
+    p.pronto = desenha ? performance.now() + p.atraso + 1000 : 0;
+  });
+  confetes.classList.toggle("festa", entrar && atual === TOTAL);
+  destacar();
+  return entrar;
+}
+
+// só reenquadra: não reinicia entradas nem bolinhas
+function reenquadrar(suave) {
+  if (suave && !reduzir.matches) {
+    voo = { de: vista, para: destino(), inicio: performance.now() };
+    agendarQuadro();
+  } else if (voo) voo.para = destino();
+  else mostrar(destino());
+}
+
+function posicionar(animarCamera, entrando) {
+  voo = null;
+  ativos.forEach(f => f.pontos.forEach(b => b.setAttribute("opacity", 0)));
+  ativos = [];
+  const agora = performance.now();
+  if (!reduzir.matches) {
+    if (animarCamera) voo = { de: vista, para: destino(), inicio: agora };
+    ativos = fluxos.filter(f => atual >= f.de && atual <= f.ate);
+    inicioFluxo = agora + (entrando ? atrasoFinal(atual) + 1100 : 0);
+  }
+  if (!voo) mostrar(destino());
+  atualizarAtletas();
+}
+
+function parar() {
+  clearTimeout(timer);
+  timer = null;
+  automatico.setAttribute("aria-pressed", "false");
+  automatico.textContent = "▶";
+}
+function agendar() {
+  automatico.setAttribute("aria-pressed", "true");
+  automatico.textContent = "Ⅱ";
+  // Mesmo a última peça tem tempo para entrar e mostrar o percurso da bolinha.
+  timer = setTimeout(function avancar() {
+    // A leitura tem seu próprio limite, inclusive se o navegador não emitir "end".
+    if (leitura) timer = setTimeout(avancar, 150);
+    else ir(atual + 1, true);
+  }, atrasoFinal(atual) + 4500);
+}
+function alternar() {
+  if (timer != null) parar();
+  else if (!atual || atual === TOTAL) ir(1, true);
+  else agendar();
+}
+let iniciado = false;
+function ir(n, automaticamente = false) {
+  parar();
+  const anterior = automaticamente && atual === TOTAL ? 0 : atual;
+  const novo = Math.max(0, Math.min(n, TOTAL));
+  if (iniciado && novo === atual) reenquadrar(true);
+  else {
+    cancelarLeitura();
+    atual = novo;
+    atualizarRoteiro();
+    if (narrando && audios[atual]) lerPasso();
+    posicionar(true, aplicar(anterior));
+    iniciado = true;
+  }
+  if (automaticamente && atual < TOTAL) agendar();
+  for (const lista of [botoes, pontos]) {
+    lista.forEach((b, i) => i === atual ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"));
+  }
+  botoes[atual].scrollIntoView({ block: "nearest" });
+}
+
+const nomes = ["quadro inteiro", ...projeto.etapas.flatMap((e, i) => {
+  const t = e.titulo.toLowerCase();
+  return e.passos.map(passo => `${t}: ${passo}`);
+})];
+const botoes = nomes.map((rotulo, i) => {
+  const b = document.createElement("button");
+  b.textContent = i ? `${i}  ${rotulo}` : rotulo;
+  b.onclick = () => ir(i);
+  document.getElementById("passos").appendChild(b);
+  return b;
+});
+const pontos = nomes.map((rotulo, i) => {
+  const p = document.createElement("button");
+  p.title = rotulo;
+  p.onclick = () => ir(i);
+  document.getElementById("pontos").appendChild(p);
+  return p;
+});
+
+// ----- roteiro e narração -----
+const porId = id => document.getElementById(id);
+const roteiro = porId("roteiro"), notas = porId("notas"), narrar = porId("narrar");
+const falas = ["", ...projeto.etapas.flatMap(e => e.passos.map((_, i) =>
+  Array.isArray(e.falas) && typeof e.falas[i] === "string" ? e.falas[i].trim() : ""
+))];
+const audios = ["", ...projeto.etapas.flatMap(e => e.passos.map((_, i) => {
+  const src = Array.isArray(e.audios) && e.audios[i];
+  if (typeof src !== "string") return "";
+  const caminho = src.trim();
+  // Somente caminhos relativos e áudio embutido. Não buscar URLs externas.
+  if (/^data:audio\//i.test(caminho)) return caminho;
+  return /^(?:[a-z][\w+.-]*:|[/\\])|[\x00-\x1f]/i.test(caminho) ? "" : caminho;
+}))];
+const temAudio = audios.some(Boolean);
+let roteiroAnterior = false, inicioRelogio, relogio;
+function atualizarRoteiro() {
+  porId("contador").textContent = `Passo ${atual} de ${TOTAL}`;
+  porId("falaAtual").textContent = falas[atual] || nomes[atual];
+  porId("proximaFala").textContent = atual === TOTAL ? "Fim da apresentação" : falas[atual + 1] || nomes[atual + 1];
+  roteiro.scrollTop = 0;
+}
+function contarTempo() {
+  const segundos = Math.floor((performance.now() - inicioRelogio) / 1000);
+  porId("cronometro").textContent = [Math.floor(segundos / 60), segundos % 60]
+    .map(n => String(n).padStart(2, "0")).join(":");
+}
+function mostrarRoteiro(visivel) {
+  roteiro.hidden = !visivel;
+  document.body.classList.toggle("com-roteiro", visivel);
+  notas.setAttribute("aria-pressed", visivel);
+  notas.setAttribute("aria-expanded", visivel);
+  clearInterval(relogio);
+  if (visivel) {
+    inicioRelogio ??= performance.now();
+    roteiro.scrollTop = 0;
+    contarTempo();
+    relogio = setInterval(contarTempo, 1000);
+  }
+}
+function alternarRoteiro() {
+  mostrarRoteiro(roteiro.hidden);
+  reenquadrar(false);
+  botoes[atual].scrollIntoView({ block: "nearest" });
+}
+notas.onclick = porId("fecharRoteiro").onclick = alternarRoteiro;
+porId("zerar").onclick = () => {
+  inicioRelogio = performance.now();
+  contarTempo();
+};
+
+let narrando = false, leitura = null, aviso;
+function cancelarLeitura() {
+  if (!leitura) return;
+  const anterior = leitura;
+  leitura = null; // Ignora eventos atrasados do áudio anterior.
+  clearTimeout(anterior.limite);
+  if (anterior.audio) {
+    anterior.audio.onended = anterior.audio.onerror = anterior.audio.onplaying = null;
+    anterior.audio.pause();
+  }
+}
+function desligarVoz(mensagem) {
+  cancelarLeitura();
+  narrando = false;
+  narrar.setAttribute("aria-pressed", "false");
+  if (mensagem) avisarVoz(mensagem);
+}
+function avisarVoz(mensagem) {
+  clearTimeout(aviso);
+  porId("avisoVoz").textContent = mensagem;
+  aviso = setTimeout(() => { porId("avisoVoz").textContent = ""; }, 5000);
+}
+// A voz só toca arquivos gerados por um serviço ou gravados pela pessoa.
+function lerPasso() {
+  const src = audios[atual];
+  if (!src) return;
+  const vez = {};
+  leitura = vez;
+  function falhou() {
+    if (leitura !== vez) return;
+    cancelarLeitura();
+    avisarVoz("Não foi possível tocar o áudio deste passo.");
+  }
+  try {
+    const audio = vez.audio = new Audio(src);
+    audio.onended = () => {
+      if (leitura === vez) cancelarLeitura();
+    };
+    audio.onerror = falhou;
+    // Limita a espera pelo início e, depois, por um "ended" que pode nunca chegar.
+    vez.limite = setTimeout(falhou, 8000);
+    audio.onplaying = () => {
+      if (leitura !== vez) return;
+      audio.onplaying = null;
+      clearTimeout(vez.limite);
+      const segundos = Number.isFinite(audio.duration) ? audio.duration : 120;
+      vez.limite = setTimeout(() => {
+        if (leitura === vez) cancelarLeitura();
+      }, Math.min(600000, segundos * 1000 + 10000));
+    };
+    audio.play()?.catch(falhou);
+  } catch { falhou(); }
+}
+function alternarVoz() {
+  clearTimeout(aviso);
+  porId("avisoVoz").textContent = "";
+  if (narrando) return desligarVoz();
+  if (!temAudio) return desligarVoz("Voz: peça ao seu agente para gerar o áudio (ElevenLabs ou outro app) ou envie a sua gravação.");
+  narrando = true;
+  narrar.setAttribute("aria-pressed", "true");
+  lerPasso();
+}
+narrar.onclick = alternarVoz;
+
+// ----- biblioteca e carimbos -----
+const biblioteca = porId("biblioteca"), busca = porId("busca"), codigo = porId("codigo");
+const resultados = porId("resultados"), copiar = porId("copiar"), abrir = porId("abrir");
+const opcoes = porId("opcoes"), configurar = porId("configurar");
+const normalizar = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[-_ ]/g, "");
+const rotulos = {
+  usuario: "usuário", email: "e-mail", calendario: "calendário", relogio: "relógio",
+  caminhao: "caminhão", lampada: "lâmpada", grafico: "gráfico", coracao: "coração",
+  camera: "câmera", lapis: "lápis", banco_de_dados: "banco de dados", codigo: "código",
+  pino_de_mapa: "pino de mapa", trofeu: "troféu", cafe: "café", pao: "pão", balancar: "balançar"
+};
+let aba = "emojis", item = "🚀", legenda = "foguete", movimento = "";
+
+function rotular(b, nome) {
+  b.title = nome;
+  b.setAttribute("aria-label", nome);
+}
+document.querySelectorAll("button").forEach(b => rotular(b, b.title || b.getAttribute("aria-label") || b.textContent));
+function atualizarEscolha() {
+  const nomeCor = { [VERDE]: "VERDE", [LARANJA]: "LARANJA", [AZUL]: "AZUL" }[cor] || JSON.stringify(cor);
+  const chamada = Object.hasOwn(acoes, item) ? `atleta(g, 700, 390, "${item}", 1, ${nomeCor})`
+    : Object.hasOwn(icones, item) ? `icone(g, 700, 390, "${item}", 96, ${nomeCor})` : `emoji(g, 700, 390, "${item}", 96)`;
+  codigo.value = movimento ? `efeito(${chamada}, "${movimento}");` : chamada + ";";
+  porId("escolha").textContent = legenda + (movimento ? " · " + (rotulos[movimento] || movimento) : "");
+  copiar.textContent = "Copiar código";
+}
+
+function listar() {
+  resultados.replaceChildren();
+  if (aba === "efeitos" && Object.hasOwn(acoes, item)) {
+    resultados.textContent = "O boneco já tem movimento próprio. Escolha um emoji ou ícone para aplicar uma animação.";
+    return;
+  }
+  const filtro = normalizar(busca.value);
+  const grupos = aba === "emojis" ? emojis : aba === "icones" ? { "Ícones": Object.keys(icones) }
+    : aba === "bonecos" ? { "Bonecos": Object.keys(acoes) }
+    : { "Animar a seleção": ["", ...Object.keys(efeitos)] };
+  for (const [categoria, entradas] of Object.entries(grupos)) {
+    const grade = document.createElement("div");
+    grade.className = aba === "efeitos" ? "grade movimentos" : aba === "bonecos" ? "grade bonecos" : "grade";
+    for (const entrada of entradas) {
+      const simbolo = aba === "emojis" ? entrada.split(" ")[0] : entrada;
+      const nome = aba === "emojis" ? entrada.slice(simbolo.length + 1) : rotulos[entrada] || entrada || "sem efeito";
+      const termos = aba === "bonecos" ? acoes[simbolo][2] : "";
+      if (!normalizar([categoria, nome, simbolo, termos].join(" ")).includes(filtro)) continue;
+      const b = document.createElement("button");
+      rotular(b, nome);
+      b.setAttribute("aria-pressed", (aba === "efeitos" ? movimento : item) === simbolo);
+      if (aba === "emojis") {
+        b.className = "emoji";
+        b.textContent = simbolo;
+      } else {
+        const mini = el("svg", { viewBox: "0 0 48 48", "aria-hidden": "true" }, b);
+        if (aba === "icones") icone(mini, 24, 24, simbolo, 44, cor);
+        else if (aba === "bonecos") {
+          mini.setAttribute("viewBox", simbolo === "supino" ? "-50 -98 260 214" :
+            ["escrever", "puxar", "apresentar"].includes(simbolo) ? "-70 -64 280 250" : "-116 -70 232 258");
+          atleta(mini, 0, 0, simbolo, 1, cor);
+          b.append(nome);
+        } else {
+          const exemplo = icone(mini, 24, 24, "estrela", 32, LARANJA);
+          if (simbolo) efeito(exemplo, simbolo);
+          b.append(nome);
+        }
+      }
+      b.onclick = () => {
+        if (aba === "efeitos") movimento = simbolo;
+        else {
+          item = simbolo;
+          legenda = nome;
+          if (aba === "bonecos") movimento = "";
+        }
+        marcar("#resultados button", b);
+        atualizarEscolha();
+      };
+      grade.appendChild(b);
+    }
+    if (!grade.childElementCount) continue;
+    const titulo = document.createElement("h3");
+    titulo.textContent = categoria;
+    resultados.append(titulo, grade);
+  }
+  if (!resultados.childElementCount) resultados.textContent = "Nenhum resultado nesta aba.";
+  resultados.scrollTop = 0;
+}
+document.querySelectorAll("[data-aba]").forEach(b => b.onclick = () => {
+  aba = b.dataset.aba;
+  marcar("[data-aba]", b);
+  busca.value = "";
+  listar();
+});
+busca.oninput = listar;
+copiar.onclick = async () => {
+  const linha = codigo.value;
+  try {
+    await navigator.clipboard.writeText(linha);
+  } catch {
+    if (biblioteca.hidden || codigo.value !== linha) return;
+    codigo.focus();
+    codigo.select();
+    try {
+      if (!document.execCommand("copy")) throw new Error();
+    } catch {
+      copiar.textContent = "Use Ctrl/Cmd+C";
+      return;
+    }
+  }
+  if (codigo.value === linha) copiar.textContent = "Copiado!";
+};
+
+function mostrarOpcoes(abrirMenu) {
+  opcoes.hidden = !abrirMenu;
+  configurar.setAttribute("aria-expanded", abrirMenu);
+}
+function fecharBiblioteca(recolher = false) {
+  biblioteca.hidden = true;
+  abrir.setAttribute("aria-expanded", "false");
+  if (!recolher && ferramenta === "carimbo") usar("mover");
+}
+function alternarBiblioteca() {
+  if (apresentando) return;
+  if (!biblioteca.hidden) return fecharBiblioteca();
+  mostrarOpcoes(false);
+  usar("carimbo");
+  biblioteca.hidden = false;
+  abrir.setAttribute("aria-expanded", "true");
+  busca.value = "";
+  atualizarEscolha();
+  listar();
+}
+abrir.onclick = alternarBiblioteca;
+porId("fechar").onclick = () => fecharBiblioteca();
+porId("carimbar").onclick = () => fecharBiblioteca(true);
+configurar.onclick = () => {
+  fecharBiblioteca();
+  mostrarOpcoes(opcoes.hidden);
+};
+
+function carimbar(e) {
+  const [x, y] = aoMundo(e), tam = 56 * vista[2] / svg.clientWidth;
+  const g = el("g", { class: "carimbo", transform: `translate(${x} ${y})` }, rabiscos);
+  if (!reduzir.matches) g.classList.add("desenha");
+  g.style.setProperty("--inicio", "0ms");
+  // A borracha também pega o espaço entre os traços.
+  if (Object.hasOwn(acoes, item)) {
+    const i = cenas.findIndex(c => x >= c.x && x <= c.x + LARG && y >= c.y && y <= c.y + ALT);
+    g.dataset.cena = i < 0 ? nomeCena() : i;
+    const escala = tam / 100;
+    const [esq, topo, w, h] = item === "supino" ? [-40, -78, 232, 176] : [-62, -38, 124, 216];
+    el("rect", { x: esq * escala, y: topo * escala, width: w * escala, height: h * escala, fill: "transparent" }, g);
+    atleta(g, 0, 0, item, escala, cor);
+    atualizarAtletas();
+  } else {
+    el("rect", { x: -tam / 2, y: -tam / 2, width: tam, height: tam, fill: "transparent" }, g);
+    const desenho = Object.hasOwn(icones, item) ? icone(g, 0, 0, item, tam, cor) : emoji(g, 0, 0, item, tam);
+    if (movimento) efeito(desenho, movimento);
+  }
+  fecharBiblioteca();
+}
+function apagar(e) {
+  let alvo = document.elementFromPoint(e.clientX, e.clientY);
+  while (alvo && alvo.parentNode !== rabiscos) alvo = alvo.parentNode;
+  if (alvo) {
+    if (alvo.classList.contains("carimbo")) retirarCarimbos(alvo);
+    alvo.remove();
+  }
+}
+
+// ----- apresentação: as preferências são independentes da tela cheia -----
+const preferencias = Array.from(document.querySelectorAll("#opcoes input"));
+const chave = "livechalk.apresentacao";
+let apresentando = false, telaDaApresentacao = false, esperaCursor;
+try {
+  const salvas = JSON.parse(localStorage.getItem(chave));
+  if (Array.isArray(salvas)) preferencias.forEach(c => c.checked = salvas.includes(c.value));
+} catch {}
+opcoes.onchange = () => {
+  try { localStorage.setItem(chave, JSON.stringify(preferencias.filter(c => c.checked).map(c => c.value))); }
+  catch {}
+};
+function acordar() {
+  clearTimeout(esperaCursor);
+  document.body.classList.remove("parado");
+  if (apresentando) esperaCursor = setTimeout(() => document.body.classList.add("parado"), 2700);
+}
+addEventListener("pointermove", () => { if (apresentando) acordar(); });
+addEventListener("pointerdown", () => { if (apresentando) acordar(); });
+async function telaCheia(ligar) {
+  try {
+    if (ligar) await document.documentElement.requestFullscreen();
+    else await document.exitFullscreen();
+  } catch {} // O navegador pode negar a tela cheia, inclusive ao abrir um arquivo local.
+}
+function apresentar(ligar) {
+  fecharBiblioteca();
+  mostrarOpcoes(false);
+  gesto = null;
+  apresentando = ligar;
+  document.body.classList.toggle("apresentando", ligar);
+  preferencias.forEach(c => document.body.classList.toggle("com-" + c.value, ligar && c.checked));
+  if (ligar) roteiroAnterior = !roteiro.hidden;
+  mostrarRoteiro(ligar ? porId("manterRoteiro").checked : roteiroAnterior);
+  porId("sair").hidden = !ligar;
+  svg.setAttribute("class", ferramentaAtiva());
+  acordar();
+  reenquadrar(false);
+  botoes[atual].scrollIntoView({ block: "nearest" });
+  if (ligar) {
+    telaDaApresentacao = !document.fullscreenElement;
+    if (telaDaApresentacao) telaCheia(true).then(() => {
+      if (!apresentando && document.fullscreenElement) telaCheia(false);
+    });
+  } else if (telaDaApresentacao && document.fullscreenElement) telaCheia(false);
+}
+document.addEventListener("fullscreenchange", () => {
+  if (apresentando && !document.fullscreenElement) apresentar(false);
+});
+porId("tela").onclick = () => telaCheia(!document.fullscreenElement);
+porId("apresentar").onclick = () => apresentar(true);
+porId("sair").onclick = () => apresentar(false);
+function ferramentasOcultas() {
+  return apresentando && !document.body.classList.contains("com-ferramentas");
+}
+function ferramentaAtiva() {
+  return ferramentasOcultas() ? "mover" : ferramenta;
+}
+
+// ----- ferramentas: mover, caneta, borracha -----
+let ferramenta = "mover", cor = VERDE, gesto = null, moveu = false;
+const aoMundo = e => [vista[0] + e.clientX / svg.clientWidth * vista[2], vista[1] + e.clientY / svg.clientHeight * vista[3]];
+function marcar(seletor, ativo) {
+  document.querySelectorAll(seletor).forEach(b => b.setAttribute("aria-pressed", b === ativo));
+}
+function usar(f) {
+  if (ferramentasOcultas()) return;
+  gesto = null;
+  ferramenta = f;
+  if (f !== "carimbo" && !biblioteca.hidden) fecharBiblioteca();
+  marcar("[data-f]", document.querySelector(`[data-f="${f}"]`));
+  abrir.setAttribute("aria-pressed", f === "carimbo");
+  svg.setAttribute("class", f);
+}
+document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => usar(b.dataset.f));
+document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { cor = b.dataset.c; marcar("[data-c]", b); usar("caneta"); });
+document.getElementById("limpar").onclick = () => {
+  retirarCarimbos();
+  rabiscos.replaceChildren();
+};
+
+svg.addEventListener("click", parar);
+svg.addEventListener("pointerdown", e => {
+  if (e.button !== 0 || gesto) return;
+  mostrarOpcoes(false);
+  parar();
+  voo = null;
+  moveu = false;
+  svg.setPointerCapture(e.pointerId);
+  gesto = { x: e.clientX, y: e.clientY, id: e.pointerId, modo: ferramentaAtiva() };
+  if (gesto.modo === "borracha") apagar(e);
+  if (gesto.modo === "caneta") {
+    const [x, y] = aoMundo(e);
+    gesto.linha = el("path", { d: `M${x} ${y}h.1`, fill: "none", stroke: cor, "stroke-width": 4 * vista[2] / svg.clientWidth, "stroke-linecap": "round", "stroke-linejoin": "round" }, rabiscos);
+  }
+});
+svg.addEventListener("pointermove", e => {
+  if (!gesto || gesto.id !== e.pointerId) return;
+  if (gesto.modo === "caneta") {
+    const [x, y] = aoMundo(e);
+    gesto.linha.setAttribute("d", gesto.linha.getAttribute("d") + `L${x} ${y}`);
+  } else if (gesto.modo === "borracha") apagar(e);
+  else {
+    const dx = e.clientX - gesto.x, dy = e.clientY - gesto.y;
+    if (!moveu && Math.hypot(dx, dy) < 6) return;
+    moveu = true;
+    voo = null;
+    const s = vista[2] / svg.clientWidth;
+    mostrar([vista[0] - dx * s, vista[1] - dy * s, vista[2], vista[3]]);
+    gesto.x = e.clientX;
+    gesto.y = e.clientY;
+  }
+});
+svg.addEventListener("pointerup", e => {
+  if (!gesto || gesto.id !== e.pointerId) return;
+  const { modo, x, y } = gesto;
+  gesto = null;
+  if (moveu || Math.hypot(e.clientX - x, e.clientY - y) >= 6) return;
+  if (modo === "carimbo") carimbar(e);
+  else if (modo === "mover" && apresentando) ir(atual + 1);
+  else if (modo === "mover" && !atual) {
+    const [px, py] = aoMundo(e);
+    const i = cenas.findIndex(c => px >= c.x && px <= c.x + LARG && py >= c.y && py <= c.y + ALT);
+    if (i >= 0) ir(i * 3 + 1);
+  }
+});
+svg.addEventListener("pointercancel", e => {
+  if (gesto && gesto.id === e.pointerId) gesto = null;
+});
+svg.addEventListener("wheel", e => {
+  e.preventDefault();
+  parar();
+  voo = null;
+  const f = e.deltaY > 0 ? 1.12 : 1 / 1.12;
+  if (vista[2] * f < 400 || vista[2] * f > 14000) return;
+  const [px, py] = aoMundo(e);
+  mostrar([px - (px - vista[0]) * f, py - (py - vista[1]) * f, vista[2] * f, vista[3] * f]);
+}, { passive: false });
+
+automatico.onclick = alternar;
+document.getElementById("voltar").onclick = () => ir(atual - 1);
+document.getElementById("avancar").onclick = () => ir(atual + 1);
+document.getElementById("inteiro").onclick = () => ir(0);
+document.getElementById("destaque").onclick = e => {
+  destaque = !destaque;
+  e.target.setAttribute("aria-pressed", destaque);
+  destacar();
+};
+addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    e.preventDefault();
+    if (e.repeat) return;
+    if (!biblioteca.hidden || ferramenta === "carimbo") fecharBiblioteca();
+    else if (!opcoes.hidden) mostrarOpcoes(false);
+    else if (!roteiro.hidden) alternarRoteiro();
+    else if (apresentando) apresentar(false);
+    else ir(0);
+    return;
+  }
+  if (e.target === busca || e.target === codigo || e.target.isContentEditable || e.isComposing) return;
+  const tecla = e.key.toLowerCase();
+  if (["ArrowRight", "PageDown"].includes(e.key)) ir(atual + 1);
+  else if (["ArrowLeft", "PageUp"].includes(e.key)) ir(atual - 1);
+  else if (e.key === "Home") ir(0);
+  else if (e.ctrlKey || e.metaKey || e.altKey) return;
+  else if (tecla === "a" && !e.repeat) alternar();
+  else if (tecla === "n" && !e.repeat) alternarRoteiro();
+  else if (tecla === "l" && !e.repeat) alternarVoz();
+  else if (tecla === "m" && !e.repeat) apresentar(!apresentando);
+  else if (tecla === "b" && !e.repeat) alternarBiblioteca();
+  else if (tecla === "v") usar("mover");
+  else if (tecla === "p") usar("caneta");
+  else if (tecla === "e") usar("borracha");
+  else return;
+  e.preventDefault();
+});
+const tamanho = new ResizeObserver(() => reenquadrar(false));
+tamanho.observe(svg);
+tamanho.observe(document.querySelector(".barra"));
+reduzir.addEventListener("change", () => {
+  aplicar(atual);
+  posicionar(false);
+});
+ir(0);
+</script>
+</body>
+</html>
