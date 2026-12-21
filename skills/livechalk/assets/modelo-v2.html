@@ -1,0 +1,3313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quadro do projeto</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Segoe Print","Ink Free","Comic Sans MS",cursive; background:#030806; color:#e8efe9; height:100vh; height:100dvh; overflow:hidden; }
+  #quadro { display:block; width:100%; height:100%; cursor:grab; touch-action:none; user-select:none; }
+  #quadro.caneta { cursor:crosshair; }
+  #quadro.borracha { cursor:cell; }
+  text { fill:#e8efe9; }
+  button { font:inherit; font-size:13px; color:#93a89b; background:none; border:1.5px solid transparent; border-radius:8px; cursor:pointer; padding:5px 9px; }
+  button:hover { color:#fff; }
+  button:focus-visible { outline:2px solid #4ade80; }
+  .vidro { position:fixed; background:#08100c; border:1.5px solid #1d3227; border-radius:12px; }
+  .marca { top:14px; left:14px; padding:5px 14px; font-weight:700; }
+  .marca span { color:#4ade80; }
+  .painel { top:14px; right:14px; width:210px; max-height:calc(100% - 90px); overflow:auto; padding:8px; }
+  .painel header { display:flex; justify-content:space-between; align-items:center; padding:2px 6px 8px; font-weight:700; }
+  #destaque { font-size:11px; }
+  #destaque[aria-pressed="true"], .barra button[aria-pressed="true"] { background:#22c55e; color:#03130a; }
+  #passos button { display:block; width:100%; text-align:left; font-size:12px; padding:2px 8px; }
+  #passos button[aria-current="step"] { background:#10281b; color:#4ade80; }
+  .ferramentas { left:14px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px;
+    max-height:calc(100% - 152px); overflow:auto; scrollbar-width:thin; }
+  .ferramentas button { flex:none; width:36px; height:34px; font-size:16px; padding:0; }
+  .ferramentas button[aria-pressed="true"] { border-color:#4ade80; color:#4ade80; }
+  .ferramentas .cor { width:16px; height:16px; border-radius:50%; margin:2px; }
+  .ferramentas .cor[aria-pressed="true"] { outline:2px solid #fff; outline-offset:2px; }
+  .barra { bottom:12px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:4px; padding:4px 8px; white-space:nowrap;
+    width:max-content; max-width:calc(100% - 12px); justify-content:center; flex-wrap:wrap; }
+  #pontos { display:flex; gap:5px; max-width:100%; overflow:auto; padding:5px 6px; }
+  #pontos button { flex:none; width:6px; height:6px; padding:0; border:none; border-radius:50%; background:#2b4035; }
+  #pontos button[aria-current="step"] { background:#4ade80; transform:scale(1.4); }
+  [hidden] { display:none !important; }
+  #quadro.carimbo { cursor:copy; }
+  #apresentar { border-color:#3d5448; color:#4ade80; }
+  body { --base:72px; --altura-roteiro:min(300px, 48%); }
+  #roteiro { right:14px; bottom:var(--base); width:292px; height:var(--altura-roteiro);
+    overflow:auto; overflow-wrap:anywhere; padding:0 12px 12px; font:16px/1.45 system-ui,sans-serif; }
+  #roteiro header { display:flex; flex-wrap:wrap; align-items:center; gap:4px; padding:6px 0;
+    font-size:13px; border-bottom:1px solid #1d3227; }
+  #roteiro button { padding:4px; }
+  #cronometro { margin-left:auto; font-variant-numeric:tabular-nums; }
+  #roteiro h2 { margin:8px 0 2px; color:#4ade80; font-size:13px; }
+  #proximaFala { color:#b1c7b9; font-size:14px; }
+  #avisoVoz { left:50%; transform:translateX(-50%); bottom:var(--base); width:max-content;
+    max-width:94vw; padding:10px 14px; font:14px/1.5 system-ui,sans-serif; pointer-events:none; }
+  #avisoVoz:empty { display:none; }
+  @media (min-width:861px) {
+    .com-roteiro .painel { width:292px; max-height:calc(100% - var(--base) - var(--altura-roteiro) - 24px); }
+  }
+  #opcoes { bottom:var(--base); left:50%; transform:translateX(-50%); padding:12px 16px; font-size:14px;
+    width:min(260px,96vw); max-height:calc(100% - var(--base) - 12px); overflow:auto; }
+  #opcoes label { display:block; padding:4px 0; cursor:pointer; }
+  #opcoes input { accent-color:#4ade80; }
+  #sair { top:10px; left:50%; transform:translateX(-50%); opacity:.72; }
+  #sair:hover, #sair:focus-visible { opacity:1; }
+  .parado, .parado * { cursor:none !important; }
+  .parado #sair:not(:focus-visible) { opacity:0; pointer-events:none; }
+  .apresentando .extra, .apresentando:not(.com-ferramentas) .ferramentas,
+  .apresentando:not(.com-passos) .painel, .apresentando:not(.com-marca) .marca,
+  .apresentando:not(.com-pontos) #pontos, .apresentando:not(.com-barra) .barra > button,
+  .apresentando:not(.com-barra):not(.com-pontos) .barra { display:none; }
+
+  .emoji { font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; }
+  #biblioteca { left:82px; top:12px; width:min(316px,100vw - 90px); height:min(630px,100% - 84px);
+    padding:10px; display:flex; flex-direction:column; gap:7px; font:14px/1.4 system-ui,sans-serif;
+    box-shadow:0 8px 32px #0008; overflow:auto; }
+  #biblioteca header, .linha { display:flex; align-items:center; justify-content:space-between; gap:4px; }
+  #biblioteca header { font-size:16px; }
+  #biblioteca button { padding:5px; font-size:13px; }
+  #biblioteca button[aria-pressed="true"], #carimbar { background:#10281b; border-color:#4ade80; color:#4ade80; }
+  #biblioteca input, #codigo { width:100%; padding:7px; background:#030806; color:#e8efe9; border:1px solid #3d5448; border-radius:6px; }
+  #biblioteca input:focus, #codigo:focus { outline:1px solid #4ade80; }
+  #resultados { flex:1 0 94px; overflow:auto; scrollbar-width:thin; }
+  #resultados h3 { font-size:12px; color:#93a89b; margin:6px 2px; }
+  .grade { display:grid; grid-template-columns:repeat(auto-fill,minmax(42px,1fr)); gap:3px; }
+  .grade.movimentos { grid-template-columns:repeat(auto-fit,minmax(75px,1fr)); }
+  .grade.bonecos { grid-template-columns:repeat(auto-fit,minmax(85px,1fr)); }
+  .grade.bonecos svg { width:72px; height:68px; }
+  .grade.bonecos .atleta path { stroke-width:4; }
+  .grade button { border-color:#1d3227; }
+  .grade button:hover { background:#13271c; }
+  #biblioteca .emoji { font-size:23px; }
+  .grade svg { width:30px; height:30px; display:block; margin:auto; overflow:visible; }
+  #escolha { color:#4ade80; font-size:13px; overflow-wrap:anywhere; }
+  #codigo { font:12px/1.4 monospace; resize:none; flex:none; }
+  #biblioteca small { color:#b1c7b9; }
+  @media (max-width:860px) {
+    body { --altura-roteiro:min(220px, 32%); }
+    #roteiro { right:6px; width:min(440px, 100% - 72px); font-size:15px; }
+    .apresentando:not(.com-ferramentas) #roteiro { width:min(440px, 100% - 12px); }
+    body:not(.apresentando) :is(.painel,.marca,#pontos) { display:none; }
+    .apresentando .painel { max-height:26vh; max-width:55vw; right:6px; top:6px; }
+    .apresentando .marca { max-width:36vw; top:6px; left:6px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+    .apresentando.com-passos .ferramentas { top:30%; transform:none; max-height:calc(70% - max(96px, var(--base))); }
+    .apresentando.com-passos #sair { left:8px; top:54px; transform:none; }
+    .ferramentas { left:5px; }
+    #biblioteca { left:66px; width:min(316px,100vw - 72px); height:min(630px, 100% - var(--base) - 12px); }
+  }
+  @media (max-width:520px) {
+    .barra { gap:0; padding:4px; }
+    .barra button { font-size:12px; padding:5px; }
+    #biblioteca { top:6px; height:calc(100% - var(--base) - 6px); }
+    .linha { flex-wrap:wrap; }
+    #biblioteca button { font-size:12px; padding:4px; }
+    .ferramentas { max-height:calc(100% - max(190px, 2 * var(--base))); }
+  }
+  .peca, .confete { opacity:0; }
+  .peca.visivel { opacity:1; }
+  .apagada { opacity:.13; }
+  /* Só a entrada usa recorte e traços temporários. Ao terminar, vale o SVG original. */
+  @media (prefers-reduced-motion:no-preference) {
+    .cena { transition:opacity .5s; }
+    .desenha { animation:aparecer .5s cubic-bezier(.22,.8,.35,1) var(--inicio) backwards; }
+    .desenha text { animation:escrever 1.1s linear calc(var(--inicio) + .2s) backwards; }
+    .desenha path[pathLength] { animation:desenhar .75s cubic-bezier(.45,0,.55,1) var(--inicio) backwards; }
+    .desenha .caixa, .desenha .boneco, .festa .confete { transform-box:fill-box; transform-origin:center; }
+    .desenha .caixa { animation:pop .72s ease-out var(--inicio) backwards; }
+    .desenha .caixa .contorno {
+      animation:desenhar .6s ease var(--inicio) backwards, pulsar .8s ease calc(var(--inicio) + .6s);
+    }
+    .desenha .hachura { animation:revelar .35s ease calc(var(--inicio) + .6s) backwards; }
+    .desenha .boneco { transform-origin:center bottom; animation:balancar .7s ease calc(var(--inicio) + 1.05s); }
+    .desenha .boneco path { animation:desenhar .15s linear calc(var(--inicio) + var(--vez)) backwards; }
+    .festa .confete { animation:cair 1.65s linear calc(var(--inicio) + var(--vez)); }
+    .efeito { transform-box:fill-box; transform-origin:center; animation:var(--efeito) infinite; }
+    .desenha .efeito { animation-delay:calc(var(--inicio) + .75s); }
+    .peca:not(.visivel) .efeito { animation:none; }
+  }
+  /* Ênfase em ciclos, com tempo de repouso entre os gestos. */
+  @keyframes pulso {
+    0%,6%,23%,43%,100% { transform:scale(1); }
+    14% { transform:scale(1.16); }
+    32% { transform:scale(1.09); }
+  }
+  @keyframes salto {
+    0%,50%,62%,78%,100% { transform:none; }
+    12% { transform:scale(1.14,.82); animation-timing-function:ease-out; }
+    31% { transform:translateY(-48%) scale(.91,1.12); animation-timing-function:ease-in; }
+    55% { transform:scale(1.14,.83); }
+    70% { transform:translateY(-11%); }
+  }
+  @keyframes balancar {
+    6% { transform:rotate(-4deg); }
+    24% { transform:rotate(1.9deg); }
+    42% { transform:rotate(-.9deg); }
+    60% { transform:rotate(.4deg); }
+    78% { transform:rotate(-.2deg); }
+  }
+  @keyframes flutuar {
+    0%,100% { transform:rotate(-2deg); }
+    25% { transform:translateY(-11%) rotate(2deg); }
+    50% { transform:rotate(2deg); }
+    75% { transform:translateY(11%) rotate(-2deg); }
+  }
+  @keyframes girar {
+    0% { transform:rotate(0deg); }
+    15% { transform:rotate(-22deg); }
+    48% { transform:rotate(372deg); }
+    55% { transform:rotate(357deg); }
+    62% { transform:rotate(361deg); }
+    70%,100% { transform:rotate(360deg); }
+  }
+  @keyframes tremer {
+    3% { transform:translateX(-7%) rotate(-4deg); }
+    6% { transform:translateX(6%) rotate(3deg); }
+    10% { transform:translateX(-5%) rotate(-3deg); }
+    14% { transform:translateX(4%) rotate(2deg); }
+    19% { transform:translateX(-3%) rotate(-1deg); }
+    25% { transform:translateX(2%) rotate(.7deg); }
+    31% { transform:translateX(-1%) rotate(-.4deg); }
+    40%,100% { transform:none; }
+  }
+  @keyframes piscar {
+    0%,7%,13%,19%,25%,46%,70%,100% { opacity:1; }
+    10% { opacity:.2; }
+    16%,58% { opacity:.5; }
+    22% { opacity:.15; }
+  }
+  @keyframes crescer {
+    0%,100% { transform:scale(.82); }
+    11% { transform:scale(1.05); }
+    23% { transform:scale(.989); }
+    34% { transform:scale(1.003); }
+    40%,82% { transform:scale(1); }
+  }
+  /* Entradas de uma única passagem. Não deslocar a câmera nem a âncora do desenho. */
+  @keyframes revelar { from { opacity:0; } to { opacity:1; } }
+  @keyframes aparecer {
+    from { opacity:0; translate:0 8px; }
+    to { opacity:1; translate:0 0; }
+  }
+  @keyframes escrever {
+    from { clip-path:inset(-50% 105% -50% -5%) fill-box; }
+    32% { clip-path:inset(-50% 71% -50% -5%) fill-box; }
+    68% { clip-path:inset(-50% 34% -50% -5%) fill-box; }
+    to { clip-path:inset(-50% -5% -50% -5%) fill-box; }
+  }
+  @keyframes desenhar {
+    from { stroke-dasharray:var(--comprimento, 1); stroke-dashoffset:var(--comprimento, 1); }
+    to { stroke-dasharray:var(--comprimento, 1); stroke-dashoffset:0; }
+  }
+  @keyframes pop {
+    from { transform:scale(.88) rotate(-1deg); }
+    28% { transform:scale(1.015) rotate(.2deg); }
+    55% { transform:scale(.992); }
+    83% { transform:scale(1.003); }
+  }
+  @keyframes pulsar { 30% { stroke-width:4.5; } 55% { stroke-width:2.2; } 74% { stroke-width:3.4; } }
+  @keyframes cair {
+    from { opacity:0; transform:translate(0,8px); animation-timing-function:ease-out; }
+    12% { opacity:.9; }
+    33% { transform:translate(var(--vento),-4px) rotate(125deg); animation-timing-function:ease-in; }
+    70% { opacity:.8; }
+    to { opacity:0; transform:translate(calc(2 * var(--vento)),22px) rotate(340deg); }
+  }
+  /* ----- efeitos extras: giz, metamorfose e cenas-kit ----- */
+  .po-giz path { opacity:0; }
+  .mao-com-giz:not(.ciclo) .giz-mao { opacity:0; }
+  @media (prefers-reduced-motion:no-preference) {
+    .po-giz path.grao { animation:po_de_giz var(--volta) linear var(--vez) infinite backwards; }
+    .desenha .po-giz path.grao { animation-delay:calc(var(--inicio) + .75s + var(--vez)); }
+    .mao-com-giz .po-giz path.grao { animation:none; }
+    .mao-com-giz.ciclo path.giz-traco, .desenha .mao-com-giz path.giz-traco {
+      animation:var(--traco) var(--volta) linear calc(var(--inicio, 0ms) + var(--espera)) var(--vezes) backwards; }
+    .mao-com-giz.ciclo .giz-mao, .desenha .mao-com-giz .giz-mao {
+      animation:var(--rota) var(--volta) linear calc(var(--inicio, 0ms) + var(--espera)) var(--vezes) backwards; }
+    .mao-com-giz.ciclo .po-giz path.grao, .desenha .mao-com-giz .po-giz path.grao {
+      animation:po_de_giz var(--volta) linear calc(var(--inicio, 0ms) + var(--espera) + var(--vez)) var(--vezes) backwards; }
+    .desenha .mao-com-giz .giz-mao path { animation:none; }
+    .anima-kit { transform-box:fill-box; transform-origin:var(--eixo, center); animation:var(--anima) infinite; }
+    .peca:not(.visivel) :is(.anima-kit, .giz-mao, path.giz-traco, .po-giz path.grao) { animation:none !important; }
+  }
+  @keyframes giz {
+    0%,10% { opacity:1; clip-path:inset(-8% -8% -8% -8%) fill-box; }
+    16% { opacity:0; clip-path:inset(-8% -8% -8% -8%) fill-box; }
+    16.1% { opacity:0; clip-path:inset(-8% 108% -8% -8%) fill-box; }
+    17% { opacity:1; clip-path:inset(-8% 108% -8% -8%) fill-box; }
+    60%,100% { opacity:1; clip-path:inset(-8% -8% -8% -8%) fill-box; }
+  }
+  @keyframes apagar_giz {
+    0%,25% { opacity:1; clip-path:inset(-8% -8% -8% -8%) fill-box; }
+    60% { opacity:.8; clip-path:inset(-8% -8% -8% 108%) fill-box; }
+    78% { opacity:0; clip-path:inset(-8% -8% -8% 108%) fill-box; }
+    78.1% { opacity:0; clip-path:inset(-8% -8% -8% -8%) fill-box; }
+    92%,100% { opacity:1; clip-path:inset(-8% -8% -8% -8%) fill-box; }
+  }
+  @keyframes po_de_giz {
+    0% { opacity:0; transform:none; }
+    2% { opacity:.85; transform:none; animation-timing-function:ease-in; }
+    24%,100% { opacity:0; transform:translate(var(--vento), var(--queda)); }
+  }
+  @keyframes giz_traco {
+    0% { stroke-dasharray:1; stroke-dashoffset:1; }
+    70%,100% { stroke-dasharray:1; stroke-dashoffset:0; }
+  }
+  @keyframes giz_traco_ciclo {
+    0% { stroke-dasharray:1; stroke-dashoffset:1; opacity:1; }
+    70% { stroke-dasharray:1; stroke-dashoffset:0; }
+    90% { stroke-dasharray:1; stroke-dashoffset:0; opacity:1; }
+    98%,100% { stroke-dasharray:1; stroke-dashoffset:0; opacity:0; }
+  }
+  @keyframes kit_fumaca {
+    0% { opacity:0; transform:translate(0, 10px) scale(.6); }
+    30% { opacity:.9; }
+    100% { opacity:0; transform:translate(9px, -16px) scale(1.12); }
+  }
+  @keyframes kit_esteira { to { transform:translateX(150px); } }
+  @keyframes kit_esteira_entra { 0% { opacity:0; } 25%,100% { opacity:1; } 100% { transform:translateX(150px); } }
+  @keyframes kit_esteira_sai { 0%,70% { opacity:1; } 100% { opacity:0; transform:translateX(150px); } }
+  @keyframes kit_girar { to { transform:rotate(360deg); } }
+  @keyframes kit_girar_volta { to { transform:rotate(-360deg); } }
+  @keyframes kit_vaivem { 0%,100% { transform:rotate(-4deg); } 50% { transform:rotate(5deg); } }
+  @keyframes kit_flutuar { 0%,100% { transform:translateY(5px); } 50% { transform:translateY(-6px); } }
+  @keyframes kit_deriva { 0%,100% { transform:translateX(-12px); } 50% { transform:translateX(12px); } }
+  @keyframes kit_chama { 0%,100% { transform:scale(1); } 22% { transform:scale(.94,.84); } 47% { transform:scale(1.03,1.06); } 71% { transform:scale(.97,.9); } }
+  @keyframes kit_brilho { 0%,100% { opacity:1; } 50% { opacity:.25; } }
+  @keyframes kit_janela { 0%,46%,96%,100% { opacity:1; } 50%,92% { opacity:.18; } }
+  @keyframes kit_passeio { 0% { opacity:0; transform:none; } 6%,92% { opacity:1; } 100% { opacity:0; transform:translateX(1110px); } }
+</style>
+</head>
+<body>
+<svg id="quadro" role="img" aria-label="Quadro animado com as etapas do projeto"></svg>
+<div class="vidro marca" id="marca"></div>
+<nav class="vidro painel">
+  <header>passos <button id="destaque" aria-pressed="true">destaque</button></header>
+  <div id="passos"></div>
+</nav>
+<div class="vidro ferramentas">
+  <button data-f="mover" aria-pressed="true" title="Mover (V)">✥</button>
+  <button data-f="caneta" aria-pressed="false" title="Caneta (P)">✎</button>
+  <button data-f="borracha" aria-pressed="false" title="Borracha (E)">⌫</button>
+  <button class="cor" data-c="#4ade80" aria-pressed="true" aria-label="Verde" style="background:#4ade80"></button>
+  <button class="cor" data-c="#f59e42" aria-pressed="false" aria-label="Laranja" style="background:#f59e42"></button>
+  <button class="cor" data-c="#60a5fa" aria-pressed="false" aria-label="Azul" style="background:#60a5fa"></button>
+  <button class="cor" data-c="#f87171" aria-pressed="false" aria-label="Vermelho" style="background:#f87171"></button>
+  <button id="abrir" class="extra" title="Biblioteca (B)" aria-controls="biblioteca" aria-expanded="false" aria-pressed="false">✧</button>
+  <button id="limpar" title="Apagar os rabiscos e carimbos">🗑</button>
+</div>
+<div class="vidro barra">
+  <button id="voltar" aria-label="Passo anterior">←</button>
+  <span id="pontos"></span>
+  <button id="avancar" aria-label="Próximo passo">→</button>
+  <button id="automatico" aria-pressed="false" title="Apresentação automática (A)" aria-label="Apresentação automática (A)">▶</button>
+  <button id="notas" aria-controls="roteiro" aria-expanded="false" aria-pressed="false" title="Roteiro do apresentador (N)">roteiro</button>
+  <button id="narrar" aria-pressed="false" title="Narração em voz alta (L)">voz</button>
+  <button class="extra" id="inteiro">quadro inteiro</button>
+  <button class="extra" id="tela">tela cheia</button>
+  <button class="extra" id="apresentar" title="Modo apresentação (M)">apresentar</button>
+  <button class="extra" id="configurar" title="Opções da apresentação" aria-controls="opcoes" aria-expanded="false">⚙</button>
+</div>
+<aside class="vidro" id="roteiro" aria-label="Roteiro do apresentador" tabindex="0" hidden>
+  <header>
+    <strong id="contador"></strong>
+    <span id="cronometro" role="timer" aria-label="Tempo decorrido">00:00</span>
+    <button id="zerar" title="Zerar cronômetro">zerar</button>
+    <button id="fecharRoteiro" title="Fechar roteiro (N ou Escape)">✕</button>
+  </header>
+  <h2>Agora</h2>
+  <p id="falaAtual"></p>
+  <h2>A seguir</h2>
+  <p id="proximaFala"></p>
+</aside>
+<div class="vidro" id="avisoVoz" role="status"></div>
+<section class="vidro" id="opcoes" aria-label="Opções da apresentação" hidden>
+  <strong>Manter na apresentação</strong>
+  <label><input type="checkbox" value="ferramentas"> Ferramentas de caneta</label>
+  <label><input type="checkbox" value="passos"> Painel de passos</label>
+  <label><input type="checkbox" value="roteiro" id="manterRoteiro"> Roteiro do apresentador</label>
+  <label><input type="checkbox" value="marca"> Marca</label>
+  <label><input type="checkbox" value="barra"> Barra de navegação</label>
+  <label><input type="checkbox" value="pontos"> Pontinhos</label>
+</section>
+<button class="vidro" id="sair" title="Sair da apresentação (M ou Escape)" hidden>✕ sair</button>
+<section class="vidro" id="biblioteca" aria-label="Biblioteca" hidden>
+  <header><strong>Biblioteca</strong><button id="fechar" title="Fechar biblioteca (Escape)">✕</button></header>
+  <div class="linha">
+    <button data-aba="emojis" aria-pressed="true">Emojis</button>
+    <button data-aba="icones" aria-pressed="false">Ícones</button>
+    <button data-aba="bonecos" aria-pressed="false">Bonecos</button>
+    <button data-aba="efeitos" aria-pressed="false">Animações</button>
+  </div>
+  <input id="busca" type="search" aria-label="Buscar na aba atual" title="Buscar na aba atual" placeholder="Buscar na aba…">
+  <div id="resultados"></div>
+  <strong id="escolha" aria-live="polite"></strong>
+  <textarea id="codigo" aria-label="Código para a cena" title="Código para a cena" rows="3" readonly></textarea>
+  <div class="linha">
+    <button id="copiar" aria-live="polite">Copiar código</button>
+    <button id="carimbar" title="Recolher e clicar no quadro para carimbar">Carimbar</button>
+  </div>
+  <small>Clique no quadro para carimbar. Os carimbos não são salvos.</small>
+</section>
+
+<script>
+// ===== BLOCO 1: DADOS (troque tudo pelo projeto real) =====
+// Até 6 etapas, sempre com 3 passos cada. Frases curtas.
+const projeto = {
+  marca: "Sua Marca",
+  nome: "Nome do projeto",
+  resumo: "uma frase com o objetivo e o prazo total",
+  // falas e audios são opcionais, na ordem dos passos de cada etapa.
+  etapas: [
+    { titulo: "A CONVERSA", prazo: "2 dias", passos: ["o pedido", "as perguntas", "o combinado"],
+      falas: [
+        "O que você gostaria de conseguir com este projeto? Vamos começar por aí.",
+        "Quem vai usar o resultado? O que precisa funcionar bem desde o primeiro dia?",
+        "Com essas respostas, podemos registrar o que entra no projeto e aprovar o escopo."
+      ],
+      pedido: "\"o que o cliente pede\"", perguntas: ["pergunta 1?", "pergunta 2?", "pergunta 3?"], combinado: "escopo aprovado" },
+    { titulo: "A CONSTRUÇÃO", prazo: "8 dias", passos: ["o que chega", "o trabalho", "o resultado"],
+      falas: [
+        "Antes de começar, vamos reunir os materiais que combinamos.",
+        "Agora usamos esses materiais para montar a primeira versão.",
+        "Aqui está o primeiro resultado. O que você gostaria de conferir de perto?"
+      ],
+      entradas: ["material 1", "material 2", "material 3"], centro: "produção", saida: "primeira versão" },
+    { titulo: "A ENTREGA", prazo: "2 dias", passos: ["testar", "ajustar", "conferido"],
+      falas: [
+        "Vamos testar a primeira versão nas situações em que você pretende usá-la.",
+        "Se algo sair diferente do esperado, ajustamos e repetimos o teste.",
+        "Para encerrar, vamos conferir juntos cada item do combinado."
+      ],
+      lista: ["item 1", "item 2", "item 3"] }
+  ]
+};
+// ===== fim do bloco 1 =====
+
+document.getElementById("marca").textContent = projeto.marca;
+document.title = projeto.nome + " · " + projeto.marca;
+
+const VERDE = "#4ade80", LARANJA = "#f59e42", AZUL = "#60a5fa", BRANCO = "#e8efe9", CINZA = "#3d5448";
+const svg = document.getElementById("quadro");
+let semente = 11;
+const tremor = a => ((semente = (semente * 16807) % 2147483647) / 2147483647 - .5) * a * 2;
+
+function el(tag, attrs, pai) {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (pai) pai.appendChild(n);
+  return n;
+}
+// ----- traço à mão: nada sai 100% reto nem 100% redondo -----
+// A mesma semente dá sempre o mesmo desenho. Sem semente, ela vem do próprio caminho,
+// então o traço não muda entre quadros nem quando a ordem das peças muda.
+function misturar(texto) {
+  let h = 2166136261;
+  for (const c of String(texto)) h = Math.imul(h ^ c.codePointAt(0), 16777619);
+  return h >>> 0;
+}
+function sorteio(s) {
+  let a = s >>> 0 || 1;
+  return () => { // de -1 a 1
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), a | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 2147483648 - 1;
+  };
+}
+const fmt = v => Math.round(v * 10) / 10;
+const distancia = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+
+// Arco SVG em curvas C (conversão padrão do SVG, em partes de até 90°).
+function arco([x1, y1], rx, ry, graus, grande, horario, [x2, y2]) {
+  rx = Math.abs(rx); ry = Math.abs(ry);
+  if (!rx || !ry || (x1 === x2 && y1 === y2)) return [{ c1: [x1, y1], c2: [x2, y2], p: [x2, y2] }];
+  const f = graus * Math.PI / 180, cos = Math.cos(f), sin = Math.sin(f);
+  const mx = (x1 - x2) / 2, my = (y1 - y2) / 2;
+  const xp = cos * mx + sin * my, yp = -sin * mx + cos * my;
+  const l = xp * xp / (rx * rx) + yp * yp / (ry * ry);
+  if (l > 1) { rx *= Math.sqrt(l); ry *= Math.sqrt(l); }
+  const sinal = (grande ? 1 : 0) === (horario ? 1 : 0) ? -1 : 1;
+  const k = sinal * Math.sqrt(Math.max(0, (rx * rx * ry * ry - rx * rx * yp * yp - ry * ry * xp * xp) / (rx * rx * yp * yp + ry * ry * xp * xp)));
+  const cxp = k * rx * yp / ry, cyp = -k * ry * xp / rx;
+  const cx = cos * cxp - sin * cyp + (x1 + x2) / 2, cy = sin * cxp + cos * cyp + (y1 + y2) / 2;
+  const angulo = (ux, uy, vx, vy) => Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
+  const ux = (xp - cxp) / rx, uy = (yp - cyp) / ry;
+  const t1 = angulo(1, 0, ux, uy);
+  let dt = angulo(ux, uy, (-xp - cxp) / rx, (-yp - cyp) / ry);
+  if (!horario && dt > 0) dt -= 2 * Math.PI;
+  else if (horario && dt < 0) dt += 2 * Math.PI;
+  const n = Math.max(1, Math.ceil(Math.abs(dt) / (Math.PI / 2) - 1e-9)), passo = dt / n;
+  const kk = 4 / 3 * Math.tan(passo / 4);
+  const ponto = a => [cx + rx * Math.cos(a) * cos - ry * Math.sin(a) * sin, cy + rx * Math.cos(a) * sin + ry * Math.sin(a) * cos];
+  const derivada = a => [-rx * Math.sin(a) * cos - ry * Math.cos(a) * sin, -rx * Math.sin(a) * sin + ry * Math.cos(a) * cos];
+  const partes = [];
+  for (let j = 0; j < n; j++) {
+    const a0 = t1 + j * passo, a1 = a0 + passo, p0 = ponto(a0), p1 = j === n - 1 ? [x2, y2] : ponto(a1);
+    const d0 = derivada(a0), d1 = derivada(a1);
+    partes.push({ c1: [p0[0] + kk * d0[0], p0[1] + kk * d0[1]], c2: [p1[0] - kk * d1[0], p1[1] - kk * d1[1]], p: p1 });
+  }
+  return partes;
+}
+// Lê um caminho SVG (absoluto ou relativo) e devolve trechos absolutos L, Q e C.
+function lerCaminho(d) {
+  const partes = String(d).match(/[a-df-z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) || [];
+  const subs = [];
+  let i = 0, cmd = "", x = 0, y = 0, sx = 0, sy = 0, atual = null, ctrl = null;
+  const num = () => +partes[i++];
+  const ehNumero = () => i < partes.length && !/^[a-z]$/i.test(partes[i]);
+  const novo = () => { atual = { inicio: [x, y], trechos: [], fechado: false }; subs.push(atual); };
+  const ir = (t, extra) => { if (!atual) novo(); atual.trechos.push({ t, p: [x, y], ...extra }); };
+  while (i < partes.length) {
+    if (!ehNumero()) cmd = partes[i++];
+    else if (!cmd) { i++; continue; }
+    const C = cmd.toUpperCase(), rel = cmd !== C, ox = rel ? x : 0, oy = rel ? y : 0;
+    if (C === "Z") {
+      if (atual) {
+        atual.fechado = true;
+        if (x !== sx || y !== sy) { x = sx; y = sy; ir("L"); }
+      }
+      x = sx; y = sy; atual = null; ctrl = null; cmd = "";
+    } else if (C === "M") {
+      x = ox + num(); y = oy + num(); sx = x; sy = y; novo(); ctrl = null; cmd = rel ? "l" : "L";
+    } else if (C === "L") { x = ox + num(); y = oy + num(); ir("L"); ctrl = null; }
+    else if (C === "H") { x = ox + num(); ir("L"); ctrl = null; }
+    else if (C === "V") { y = oy + num(); ir("L"); ctrl = null; }
+    else if (C === "Q" || C === "T") {
+      const c = C === "Q" ? [ox + num(), oy + num()] : ctrl?.t === "Q" ? [2 * x - ctrl.c[0], 2 * y - ctrl.c[1]] : [x, y];
+      x = ox + num(); y = oy + num(); ir("Q", { c }); ctrl = { t: "Q", c };
+    } else if (C === "C" || C === "S") {
+      const c1 = C === "C" ? [ox + num(), oy + num()] : ctrl?.t === "C" ? [2 * x - ctrl.c[0], 2 * y - ctrl.c[1]] : [x, y];
+      const c2 = [ox + num(), oy + num()];
+      x = ox + num(); y = oy + num(); ir("C", { c1, c2 }); ctrl = { t: "C", c: c2 };
+    } else if (C === "A") {
+      const rx = num(), ry = num(), graus = num(), grande = num(), horario = num(), inicio = [x, y];
+      x = ox + num(); y = oy + num();
+      for (const parte of arco(inicio, rx, ry, graus, grande, horario, [x, y])) {
+        if (!atual) novo();
+        atual.trechos.push({ t: "C", ...parte });
+      }
+      ctrl = null;
+    } else i++;
+  }
+  return subs;
+}
+// Redesenha os trechos como à mão: cada vértice sai um pouco do lugar, as retas envergam,
+// as pontas passam um pouco e as formas fechadas terminam por cima do começo.
+// Em partes móveis com os mesmos comandos L/Q/C, o sorteio mantém a sequência.
+const meioDe = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+// Trecho longo vira dois (ou mais): a mão não faz uma curva perfeita de ponta a ponta.
+function partir(a, t, limite) {
+  const corda = distancia(a, t.p);
+  if (!Number.isFinite(corda) || corda <= limite) return [t];
+  let x, y;
+  if (t.t === "L") { const m = meioDe(a, t.p); x = { t: "L", p: m }; y = { t: "L", p: t.p }; }
+  else if (t.t === "Q") {
+    const q0 = meioDe(a, t.c), q1 = meioDe(t.c, t.p), m = meioDe(q0, q1);
+    x = { t: "Q", c: q0, p: m }; y = { t: "Q", c: q1, p: t.p };
+  } else {
+    const ab = meioDe(a, t.c1), bc = meioDe(t.c1, t.c2), cd = meioDe(t.c2, t.p), abc = meioDe(ab, bc), bcd = meioDe(bc, cd), m = meioDe(abc, bcd);
+    x = { t: "C", c1: ab, c2: abc, p: m }; y = { t: "C", c1: bcd, c2: cd, p: t.p };
+  }
+  return [...partir(a, x, limite), ...partir(x.p, y, limite)];
+}
+function tracarAMao(subs, r, A, fechar, dividir = true) {
+  let s = "";
+  const P = ([x, y]) => `${fmt(x)} ${fmt(y)}`;
+  const mexer = (p, a) => [p[0] + r() * a, p[1] + r() * a];
+  for (const original of subs) {
+    let ponta = original.inicio;
+    const sub = !dividir ? original : { ...original, trechos: original.trechos.flatMap(t => {
+      const partes = partir(ponta, t, 170);
+      ponta = t.p;
+      return partes;
+    }) };
+    const n = sub.trechos.length;
+    if (!n) continue;
+    const pts = [sub.inicio, ...sub.trechos.map(t => t.p)];
+    const tam = sub.trechos.map((t, k) => {
+      const a = pts[k], corda = distancia(a, t.p);
+      if (t.t === "L") return corda;
+      const linha = t.t === "Q" ? distancia(a, t.c) + distancia(t.c, t.p) : distancia(a, t.c1) + distancia(t.c1, t.c2) + distancia(t.c2, t.p);
+      return (corda + linha) / 2;
+    });
+    const volta = sub.fechado && distancia(pts[0], pts[n]) < 1e-6;
+    const q = pts.map((p, k) => {
+      const viz = [tam[k - 1] ?? (volta ? tam[n - 1] : tam[k]), tam[k] ?? tam[k - 1]];
+      return mexer(p, Math.min(A, .08 * Math.min(...viz)));
+    });
+    if (volta) q[n] = q[0];
+    const rumoInicio = t => t.t === "L" ? q[1] : t.t === "Q" ? t.c : t.c1;
+    const rumoFim = (t, k) => t.t === "L" ? q[k] : t.t === "Q" ? t.c : t.c2;
+    const passar = (a, b, tamanho) => {
+      const L = distancia(a, b) || 1, e = Math.min(A * 1.4, tamanho * .08) * (.55 + .45 * Math.abs(r()));
+      return [a[0] + (a[0] - b[0]) / L * e, a[1] + (a[1] - b[1]) / L * e];
+    };
+    const aberto = !sub.fechado;
+    const comeco = passar(q[0], rumoInicio(sub.trechos[0]), tam[0]);
+    const fimPassado = passar(q[n], rumoFim(sub.trechos[n - 1], n - 1), tam[n - 1]);
+    s += "M" + P(aberto ? comeco : q[0]);
+    sub.trechos.forEach((t, k) => {
+      const a = q[k], b = k === n - 1 && aberto ? fimPassado : q[k + 1], L = tam[k];
+      if (t.t === "L") {
+        const curva = r() * Math.min(A * 1.6, L * .03);
+        const nx = -(b[1] - a[1]) / (L || 1), ny = (b[0] - a[0]) / (L || 1);
+        s += `Q${P([(a[0] + b[0]) / 2 + nx * curva * 2, (a[1] + b[1]) / 2 + ny * curva * 2])} ${P(b)}`;
+      } else {
+        const m = Math.min(A, .06 * L);
+        s += t.t === "Q" ? `Q${P(mexer(t.c, m))} ${P(b)}` : `C${P(mexer(t.c1, m))} ${P(mexer(t.c2, m))} ${P(b)}`;
+      }
+    });
+    // Forma fechada: a caneta passa um pouco do ponto de partida. Com preenchimento, fecha certinho.
+    const t0 = sub.trechos[0], alvo = t0.t === "L" ? q[1] : t0.t === "Q" ? t0.c : t0.c1;
+    const L0 = distancia(q[0], alvo) || 1, e = Math.min(A * 3, tam[0] * .18), sobra = r() * A * .7;
+    if (sub.fechado && fechar) s += "Z";
+    else if (sub.fechado) s += "L" + P([q[0][0] + (alvo[0] - q[0][0]) / L0 * e - (alvo[1] - q[0][1]) / L0 * sobra, q[0][1] + (alvo[1] - q[0][1]) / L0 * e + (alvo[0] - q[0][0]) / L0 * sobra]);
+  }
+  return s;
+}
+// amao("M0 0H100") devolve o mesmo desenho feito à mão. amplitude regula o tremor, em unidades do caminho.
+// movel: true para traços que mudam a cada quadro (não divide trechos longos, então o tremor não salta).
+function amao(d, { semente, amplitude = 2.2, fechar = false, duplo = false, movel = false } = {}) {
+  try {
+    const subs = lerCaminho(d), r = sorteio(semente ?? misturar(d));
+    let s = tracarAMao(subs, r, amplitude, fechar, !movel);
+    if (duplo) s += tracarAMao(subs, r, amplitude * .7, fechar, !movel);
+    return /NaN|Infinity/.test(s) ? String(d) : s;
+  } catch { return String(d); }
+}
+// risco já sai à mão. { reto: true } desliga; { duplo: true } passa a caneta duas vezes.
+function risco(pai, d, cor, extra = {}) {
+  const { reto, duplo, amplitude, semente, ...attrs } = extra;
+  const preenchido = attrs.fill && attrs.fill !== "none";
+  const traco = reto ? d : amao(d, { duplo, amplitude, semente, fechar: preenchido });
+  return el("path", { d: traco, fill: "none", stroke: cor, "stroke-width": 2.2, "stroke-linecap": "round", pathLength: 1, ...attrs }, pai);
+}
+const retangulo = (x, y, w, h, r) => `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
+// caixa de cantos arredondados, contorno passado duas vezes; a hachura segue o mesmo contorno torto
+function caixa(pai, x, y, w, h, cor, opcoes = {}) {
+  const base = retangulo(x, y, w, h, Math.min(opcoes.tracejada ? 8 : 16, w / 2, h / 2)), semente = misturar(base + cor);
+  const g = el("g", { class: "caixa" }, pai);
+  if (!opcoes.vazia) el("path", { class: "hachura", d: amao(base, { semente, amplitude: 3, fechar: true }), fill: `url(#h${cor.slice(1)})` }, g);
+  if (opcoes.tracejada) {
+    const contorno = el("path", { class: "contorno", d: amao(base, { semente, amplitude: 3 }), fill: "none", stroke: cor,
+      "stroke-width": 1.8, "stroke-dasharray": "11 9", "stroke-linecap": "round" }, g);
+    contorno.style.setProperty("--comprimento", Math.round(2 * (w + h) + 40));
+  } else risco(g, base, cor, { class: "contorno", duplo: true, semente, amplitude: 3 });
+  return g;
+}
+// Letra à mão: cada letra sai um pouco fora da linha, inclinada, com espaço e tamanho que variam.
+// Os trechos preservam o conteúdo original do texto, inclusive os acentos.
+// Sequências de emoji e acentos combinados não se separam: nelas só a palavra e a linha variam.
+function escrever(t, frase, tam, x, y) {
+  const r = sorteio(misturar(`${frase}|${x}|${y}|${tam}`));
+  for (const parte of frase.split(/(\s+)/)) {
+    if (!parte) continue;
+    if (/^\s+$/.test(parte)) t.append(parte);
+    else el("tspan", { "font-size": fmt(tam * (1 + r() * .07)) }, t).textContent = parte;
+  }
+  t.setAttribute("transform", `rotate(${fmt(r() * 1.4)} ${x} ${y})`);
+  if (/\p{Extended_Pictographic}|[\u{10000}-\u{10FFFF}\u200D\uFE0E\uFE0F]|\p{M}/u.test(frase)) return;
+  const giro = [], dx = [], dy = [];
+  let ox = 0, oy = 0;
+  for (const c of frase.trim().replace(/\s+/g, " ")) {
+    const espaco = /\s/.test(c), nx = r() * tam * .025, ny = r() * tam * .05, g = r() * 6.5;
+    giro.push(espaco ? 0 : fmt(g));
+    dx.push(fmt((espaco ? ox : nx) - ox));
+    dy.push(fmt((espaco ? oy : ny) - oy));
+    if (!espaco) { ox = nx; oy = ny; }
+  }
+  t.setAttribute("rotate", giro.join(" "));
+  t.setAttribute("dx", dx.join(" "));
+  t.setAttribute("dy", dy.join(" "));
+}
+function texto(pai, x, y, frase, tam, cor = BRANCO, ancora = "middle", opcoes = {}) {
+  const t = el("text", { x, y, "font-size": tam, "text-anchor": ancora }, pai);
+  t.style.fill = cor;
+  frase = String(frase);
+  if (opcoes.reto) t.textContent = frase;
+  else escrever(t, frase, tam, x, y);
+  return t;
+}
+
+const defs = el("defs", {}, svg);
+for (const cor of [VERDE, LARANJA, AZUL, BRANCO]) {
+  // hachura de giz: riscos levemente ondulados, nunca réguas perfeitas
+  const p = el("pattern", { id: "h" + cor.slice(1), width: 8, height: 26, patternUnits: "userSpaceOnUse", patternTransform: "rotate(40)" }, defs);
+  el("path", { d: "M0 -1Q1.3 6 .2 13T0 27", fill: "none", stroke: cor, "stroke-width": 3, opacity: .17 }, p);
+}
+
+const LARG = 1400, ALT = 780, VAO = 160, TOPO = 220;
+const mundo = el("g", {}, svg);
+const pecas = [], fluxos = [];
+
+// cada peça aparece a partir de um passo, com um pequeno atraso em relação às outras
+function peca(pai, passo, atraso = 0) {
+  const g = el("g", { class: "peca" }, pai);
+  g.style.setProperty("--inicio", `${250 + atraso}ms`);
+  pecas.push({ g, passo, atraso });
+  return g;
+}
+// seta curva; se tiver cor de bolinha, a bolinha percorre o caminho
+function seta(pai, p, cor, fluxo) {
+  const [x1, y1, cx, cy, x2, y2] = p;
+  const a = Math.atan2(y2 - cy, x2 - cx);
+  // A haste é desenhada à mão e a bolinha corre por ela. As duas pernas da ponta têm tamanhos diferentes.
+  const haste = amao(`M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}`, { amplitude: 2.4 });
+  const ponta = [-.45, .45].map((l, k) => `M${x2} ${y2}L${x2 - (k ? 19 : 16) * Math.cos(a + l)} ${y2 - (k ? 19 : 16) * Math.sin(a + l)}`).join("");
+  risco(pai, haste + amao(ponta, { amplitude: 1.4 }), cor, { reto: true });
+  const guia = el("path", { class: "seta", d: haste, fill: "none", stroke: "none" }, pai);
+  if (fluxo) {
+    const pontos = [9, 6, 4, 2].map(r => {
+      const d = amao(`M-${r} 0a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 -${2 * r} 0Z`, { amplitude: r * .12, fechar: true });
+      return el("path", { d, fill: fluxo.cor, opacity: 0 }, pai);
+    });
+    fluxos.push({ guia, pontos, comprimento: guia.getTotalLength(), ...fluxo });
+  }
+}
+function boneco(pai, x, y) {
+  const g = el("g", { class: "boneco" }, pai);
+  let vez = 0;
+  const c = d => risco(g, d, BRANCO, { "stroke-width": 3, style: `--vez:${vez++ * 150}ms` });
+  c(`M${x - 30} ${y}a30 30 0 1 0 60 0a30 30 0 1 0 -60 0`);
+  c(`M${x - 13} ${y - 6}h.5M${x + 12} ${y - 6}h.5M${x - 13} ${y + 10}Q${x} ${y + 21} ${x + 13} ${y + 10}`);
+  c(`M${x} ${y + 30}V${y + 112}`);
+  c(`M${x} ${y + 52}L${x - 46} ${y + 82}`);
+  c(`M${x} ${y + 52}L${x + 46} ${y + 82}`);
+  c(`M${x} ${y + 112}L${x - 36} ${y + 172}`);
+  c(`M${x} ${y + 112}L${x + 36} ${y + 172}`);
+}
+
+// ----- biblioteca de cena: traços livres em uma folha de 48 × 48 -----
+const icones = {
+  usuario: "M23 5C10 5 12 24 24 23C37 23 35 4 23 5M6 42Q7 26 23 27Q41 26 42 41Q26 43 7 42",
+  equipe: "M24 12C14 12 15 27 24 27C34 27 33 11 24 12M12 42Q13 30 24 30Q36 30 36 42ZM12 20C3 20 4 6 12 7Q17 7 17 11M31 10C36 1 47 12 39 19L36 20M12 24Q3 24 3 35H9M36 24Q45 24 45 35H39",
+  casa: "M3 24Q13 13 24 5L45 23M9 20L8 42L20 42V29L28 28L29 42L40 41L39 20M33 13V7H39V18",
+  loja: "M5 17L10 6Q25 5 39 6L44 17Q44 28 34 21Q29 28 24 21Q18 28 14 21Q3 28 5 17L43 17M14 20L17 6M34 20L31 6M24 6V21M8 25V42L40 41V25M15 41V29H24V41M29 30H35V35H29Z",
+  celular: "M15 3Q9 3 10 10L11 40Q11 45 16 45L34 44Q38 44 38 39L37 7Q37 2 32 3L15 3M11 11L37 10M12 36L37 35M23 40H25M21 7H26",
+  computador: "M6 6Q23 5 43 6L44 32Q26 33 5 32L4 7ZM20 33L18 41M28 33L30 41M12 42H36M5 26L43 25M11 17L16 11",
+  email: "M4 10Q23 9 44 10L43 38Q23 39 4 38ZM5 11L24 26Q36 18 43 10M5 37L18 22M30 22L42 37",
+  chat: "M8 6Q26 4 39 6Q45 7 44 15L43 29Q42 35 35 34L22 34L11 43L12 34Q3 34 4 27L4 12Q4 7 8 6M12 16L36 15M12 23H28",
+  telefone: "M7 5L15 4L21 15L15 21Q18 29 27 33L33 27L44 33L43 41Q40 46 31 43Q10 36 5 15Q3 8 7 5M29 11Q37 12 37 20M30 5Q43 6 44 20",
+  calendario: "M5 10L42 9L43 42Q25 43 5 42ZM6 18L42 17M14 4L15 13M33 4V13M12 25H15M22 25H25M32 25H35M12 34H15M22 34H25",
+  relogio: "M24 4C-3 4 -2 44 24 44C51 43 50 3 23 4M24 11L23 25L34 30M9 24H11M37 24H39M24 37V39",
+  dinheiro: "M3 11L44 9L45 37L4 39ZM30 18C19 12 14 23 24 24C34 25 29 36 18 30M24 13V35M9 17H13M35 31H39",
+  carrinho: "M3 6L9 7L15 32Q27 33 39 31M11 13L45 12L40 26L14 27M21 14L23 25M34 13L32 25M21 40a3 3 0 1 1 -6 0a3 3 0 1 1 6 0M39 40a3 3 0 1 1 -6 0a3 3 0 1 1 6 0",
+  caixa: "M4 13L24 4L44 13L43 35L24 44L5 35ZM5 13L24 22L43 13M24 22V44M14 9L34 18V26M10 28L17 31",
+  caminhao: "M4 34L3 9L29 8V34H17M4 34H9M30 17H38L45 26V34H41M30 26H44M29 34H33M17 36a4 4 0 1 1 -8 0a4 4 0 1 1 8 0M41 36a4 4 0 1 1 -8 0a4 4 0 1 1 8 0",
+  foguete: "M13 27Q22 5 44 4Q43 25 21 35ZM17 19Q7 17 3 28L13 27M29 31Q31 41 20 45L21 35M35 17a4 4 0 1 1 -8 0a4 4 0 1 1 8 0M11 32Q5 35 5 43Q13 42 16 37",
+  lampada: "M17 34C17 27 9 27 10 16C11 0 36 -1 38 16C39 25 31 27 31 34ZM18 39L30 38M21 44L27 43M24 34V22L19 17M24 22L29 16M3 9L6 11M42 10L45 7",
+  engrenagem: "M20 4H28L29 10L33 12L39 9L44 16L39 21V26L44 31L40 38L33 36L29 38L28 44H20L19 38L14 36L9 39L4 32L9 27L8 21L4 17L8 10L14 12L19 10ZM24 17C14 17 15 32 24 31C34 31 33 16 24 17",
+  lupa: "M20 5C-1 5 0 35 20 35C40 35 40 4 20 5M31 30L44 43L41 45L29 33M11 18Q12 12 18 11",
+  alvo: "M27 5C0 1 -5 43 22 44Q45 44 43 21M25 13C8 10 5 36 22 36Q35 36 35 23M19 24Q19 30 26 27M22 25L42 5M34 13L35 5M35 13L44 12",
+  grafico: "M4 5L5 42L44 41M12 36V26H18V36ZM24 36V20H30V36ZM36 36V14H42V36ZM10 19L21 11L27 14L40 4M33 4H41L40 10",
+  estrela: "M23 4L30 17L45 18L34 28L37 44L24 36L10 43L13 28L3 18L18 16ZM19 21L22 16",
+  coracao: "M24 42Q1 25 4 14C7 3 19 4 24 14C31 1 45 6 44 18Q43 28 24 42M10 18Q9 14 14 12",
+  check: "M4 25Q12 31 18 40Q28 22 44 8L40 9M8 24L17 33",
+  x: "M7 7Q21 20 41 41M41 6Q30 15 6 42M11 7L20 16M32 32L41 38",
+  alerta: "M22 6Q24 2 27 8L45 39Q46 42 41 42L6 43Q2 42 4 38ZM24 17L25 29M25 35V36",
+  cadeado: "M8 20L40 19L41 43L7 44ZM14 19Q12 4 24 4Q36 4 34 19M27 29a3 3 0 1 1 -6 0a3 3 0 1 1 6 0M24 32V37",
+  documento: "M9 4L29 3L40 15L39 44L8 45ZM28 4V16L40 15M15 22L33 21M15 29H32M15 36H26",
+  pasta: "M4 39L3 8L17 7L22 13H41L42 19M5 40L10 20L45 19L40 40Q23 41 5 40",
+  camera: "M5 13H14L18 7H31L35 13H44L43 40L4 41ZM24 17C10 17 12 37 24 36C37 36 38 17 24 17M18 26Q19 22 23 22M36 18H39",
+  pincel: "M15 28Q23 16 40 4Q47 2 43 10L23 34ZM21 22L29 29M15 28C5 28 12 37 3 42Q21 46 23 34",
+  lapis: "M6 33L33 5Q36 2 39 5L44 10L15 40L3 44ZM7 33L15 40M28 11L37 17M12 34L31 15",
+  nuvem: "M12 37C0 37 0 21 11 20C9 7 29 3 33 16C46 12 50 36 37 37ZM16 18Q17 12 24 13",
+  servidor: "M5 6L42 5L43 20L5 21ZM5 28L43 27L42 42L5 43ZM11 13H13M11 35H13M23 13L37 12M23 35H37",
+  banco_de_dados: "M7 11C7 2 41 1 41 11C41 20 7 21 7 11V37C7 46 41 46 41 36V11M7 23C7 32 41 33 41 23M12 22L16 23M12 35L16 36",
+  codigo: "M15 13L4 24L16 35M33 13L44 23L33 35M29 5Q23 22 19 43",
+  globo: "M24 4C-3 4 -2 45 24 44C51 44 50 4 24 4C11 14 11 34 24 44C37 32 37 15 24 4M5 24L43 23M9 12Q23 20 39 11M9 36Q24 28 39 36",
+  pino_de_mapa: "M24 45Q7 28 8 18C9 -1 39 -2 40 18Q40 28 24 45M24 11C14 11 15 26 24 25C34 25 33 11 24 11",
+  trofeu: "M12 5L36 4Q37 30 24 31Q12 30 12 5M12 10H4Q4 24 15 24M36 10H44Q44 23 33 24M24 31V39M14 44L17 39H31L35 44ZM18 10L19 18",
+  bandeira: "M8 44L7 5Q16 1 25 6Q34 11 42 5L41 26Q34 32 25 27Q15 21 8 26M3 44H15",
+  chave: "M19 29C4 37 -3 16 10 10Q25 5 26 21L44 20V31H38V26H33V30H26L24 26ZM15 20a3 3 0 1 1 -6 0a3 3 0 1 1 6 0",
+  livro: "M24 13Q15 6 4 8L5 37Q14 35 24 41Q33 35 43 37L44 8Q33 6 24 13V40M10 16L18 18M30 18L38 16M10 24L18 26",
+  cafe: "M6 17L36 16Q37 37 26 38H16Q6 36 6 17M37 19Q51 23 34 31M4 43L40 42M15 12Q20 9 15 4M25 11Q29 8 25 3",
+  pao: "M6 29C-5 13 24 5 37 12Q49 17 42 32L38 38L9 39ZM12 13Q17 15 18 22M23 10Q28 13 29 19M33 11L38 18",
+  presente: "M7 23L8 43L40 42V22M4 14L44 13V22L4 23ZM21 14V43M28 14V42M24 13C3 12 13 -6 24 13C35 -5 45 12 24 13",
+  musica: "M16 35L15 10L40 4V29M16 17L40 11M16 35C15 27 0 34 5 41Q15 46 16 35M40 29C39 22 25 27 28 34Q38 39 40 29",
+  sol: "M24 12C8 12 8 36 24 36C40 36 40 11 24 12M24 3V7M24 41V45M3 24H7M41 24H45M9 9L12 12M36 36L39 39M9 39L12 36M36 12L39 9",
+  folha: "M7 37Q-1 10 43 5Q43 46 10 39M4 45L34 15M18 30L17 20M24 25L33 26"
+};
+
+function icone(g, x, y, nome, tam = 96, cor = VERDE) {
+  const grupo = el("g", { class: "icone", transform: `translate(${x} ${y}) scale(${tam / 48}) translate(-24 -24)` }, g);
+  // O tremor fica em unidades da folha de 48: parecido em qualquer tamanho.
+  risco(grupo, icones[nome], cor, { "stroke-linejoin": "round", amplitude: Math.min(1.3, 2.2 * 48 / tam) });
+  return grupo;
+}
+function emoji(g, x, y, simbolo, tam = 96) {
+  const grupo = el("g", { transform: `translate(${x} ${y})` }, g);
+  texto(grupo, 0, tam * .34, simbolo, tam, BRANCO, "middle", { reto: true }).setAttribute("class", "emoji");
+  return grupo;
+}
+
+const efeitos = {
+  pulsar: "pulso 1.5s", pular: "salto 1.7s", balancar: "balancar 1.8s",
+  flutuar: "flutuar 2.8s", girar: "girar 2.4s ease-in-out", tremer: "tremer 1.6s linear",
+  piscar: "piscar 2.2s", crescer: "crescer 2.4s"
+};
+
+// ----- Bonecos articulados. Coordenadas locais com o chão em y = 0. -----
+const FUNDO = "#030806";
+const TAU = Math.PI * 2, GRAU = Math.PI / 180;
+const frac = t => t - Math.floor(t);
+const limitar = (v, a, b) => v < a ? a : v > b ? b : v;
+const mistura = (a, b, u) => typeof a === "number" ? a + (b - a) * u : a.map((v, i) => v + (b[i] - v) * u);
+const soma = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const menos = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const vezes = (a, k) => [a[0] * k, a[1] * k];
+const unidade = v => { const d = Math.hypot(v[0], v[1]) || 1; return [v[0] / d, v[1] / d]; };
+const girarV = (v, a) => [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)];
+const direcao = a => [Math.sin(a), -Math.cos(a)];   // 0 = para cima; + inclina para x+
+const pendente = a => [Math.sin(a), Math.cos(a)];   // 0 = para baixo; + vai para x+
+const p1 = v => (Math.round(v[0] * 10) / 10) + " " + (Math.round(v[1] * 10) / 10);
+// máximo suave (sem quina), para a altura do quadril
+const maxSuave = (a, b, k = 4) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.max(a, b) + h * h * k * .25; };
+// oscilação amortecida que começa em dt = 0 (acompanhamento / sobreposição)
+const amort = (dt, decai, freq) => dt <= 0 ? 0 : Math.exp(-decai * dt) * Math.sin(freq * dt);
+// pseudo-aleatório determinístico (o tremor do traço nunca muda entre quadros)
+function sorteioPose(semente) { let s = (semente * 9301 + 49297) % 233280 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+const EASE = {
+  lin: u => u,
+  io: u => u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2,
+  io2: u => u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2,
+  entra: u => u * u * u, entra2: u => u * u,
+  sai: u => 1 - (1 - u) ** 3, sai2: u => 1 - (1 - u) ** 2,
+  passa: u => { const c = 1.7; return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2; },
+  recua: u => { const c = 1.4; return (c + 1) * u ** 3 - c * u * u; },
+  mola: u => { const f = x => 1 - Math.exp(-5 * x) * Math.cos(11 * x); return f(u) / f(1); }
+};
+// trilha de poses-chave: [[t, valor, easing do trecho que termina nesta chave], ...]
+function trilha(chaves) {
+  return t => {
+    if (t <= chaves[0][0]) return chaves[0][1];
+    for (let i = 1; i < chaves.length; i++) {
+      const [t1, v1, e = "io"] = chaves[i];
+      if (t <= t1) {
+        const [t0, v0] = chaves[i - 1];
+        return mistura(v0, v1, EASE[e](t1 > t0 ? (t - t0) / (t1 - t0) : 1));
+      }
+    }
+    return chaves[chaves.length - 1][1];
+  };
+}
+// curva de Hermite com tempos não uniformes; m = velocidade (opcional) na chave
+function spline(pts) {
+  const n = pts.length, dim = Array.isArray(pts[0].v) ? pts[0].v.length : 0;
+  const V = p => dim ? p.v : [p.v];
+  const ms = pts.map((p, i) => p.m !== undefined ? (dim ? p.m : [p.m])
+    : (i === 0 || i === n - 1) ? V(p).map(() => 0)
+    : V(pts[i + 1]).map((v, k) => (v - V(pts[i - 1])[k]) / (pts[i + 1].t - pts[i - 1].t)));
+  return t => {
+    let i = 0;
+    while (i < n - 2 && t > pts[i + 1].t) i++;
+    const a = pts[i], b = pts[i + 1], h = b.t - a.t, u = limitar((t - a.t) / h, 0, 1);
+    const h00 = 2 * u ** 3 - 3 * u * u + 1, h10 = u ** 3 - 2 * u * u + u, h01 = -2 * u ** 3 + 3 * u * u, h11 = u ** 3 - u * u;
+    const r = V(a).map((v, k) => h00 * v + h10 * h * ms[i][k] + h01 * V(b)[k] + h11 * h * ms[i + 1][k]);
+    return dim ? r : r[0];
+  };
+}
+const curva = chaves => spline(chaves.map(([t, v, m]) => ({ t, v, m })));
+const janelas = (t, lista, h) => lista.reduce((s, [a, b]) => s + (t > a && t < b ? h * Math.sin(Math.PI * (t - a) / (b - a)) : 0), 0);
+
+// ----- esqueleto -----
+const OSSO = { cabeca: 22, pescoco: 8, tronco: 56, ombro: 50, braco: 33, antebraco: 31, coxa: 42, canela: 40, largOmbro: 13, largQuadril: 7 };
+const PE_CALC = [-4, 4], PE_PONTA = [11, 4];
+const EM_PE = -84;
+
+// dois ossos; s = +1 dobra no sentido horário (tela), -1 anti-horário, entre os dois = cotovelo passando "pela frente"
+function ik(a, b, l1, l2, s) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy);
+  const dc = limitar(d, Math.abs(l1 - l2) + 1e-3, l1 + l2 - 1e-3);
+  const base = Math.atan2(dy, dx);
+  const A = Math.acos(limitar((l1 * l1 + dc * dc - l2 * l2) / (2 * l1 * dc), -1, 1));
+  const ang = base + s * A;
+  const C = Math.acos(limitar((l2 * l2 + dc * dc - l1 * l1) / (2 * l2 * dc), -1, 1));
+  const junta = [a[0] + l1 * Math.cos(ang), a[1] + l1 * Math.sin(ang)];
+  const fim = [junta[0] + l2 * Math.cos(base - s * C), junta[1] + l2 * Math.sin(base - s * C)];
+  return { junta, fim, erro: distancia(fim, b) };
+}
+// pé apoiado: calcanhar no chão (theta <= 0, gira no calcanhar) ou ponta no chão (theta > 0, gira na ponta)
+function pisada(calcX, theta, esp = 1) {
+  const lx = calcX * esp;
+  const a = theta <= 0 ? menos([lx, 0], girarV(PE_CALC, theta)) : menos([lx + 15, 0], girarV(PE_PONTA, theta));
+  return [a[0] * esp, a[1]];
+}
+const ombroDe = (q, tr, s = 0) => soma(soma(q, vezes(direcao(tr), OSSO.ombro)), vezes([Math.cos(tr), Math.sin(tr)], s * OSSO.largOmbro));
+const cabecaDe = (q, tr, cab = 0) => soma(soma(q, vezes(direcao(tr), OSSO.tronco)), vezes(direcao(tr + cab), OSSO.pescoco + OSSO.cabeca));
+// abaixa o quadril o necessário para as pernas alcançarem os pés (transferência de peso sem esticar osso)
+function quadrilAltura(base, qx, tornozelos, frente) {
+  let y = base;
+  tornozelos.forEach((a, i) => {
+    const dx = qx + (frente ? (i ? 1 : -1) * OSSO.largQuadril : 0) - a[0];
+    y = maxSuave(y, a[1] - Math.sqrt(Math.max(0, 80.6 ** 2 - dx * dx)), 4);
+  });
+  return y;
+}
+
+function resolver(p, vista) {
+  const frente = vista === "frente", tr = p.tronco || 0, cima = direcao(tr), lado = [Math.cos(tr), Math.sin(tr)];
+  const j = { quadril: p.quadril, tronco: tr };
+  j.pescoco = soma(p.quadril, vezes(cima, OSSO.tronco));
+  j.angCabeca = tr + (p.cabeca || 0);
+  j.queixo = soma(j.pescoco, vezes(direcao(j.angCabeca), OSSO.pescoco));
+  j.cabeca = soma(j.pescoco, vezes(direcao(j.angCabeca), OSSO.pescoco + OSSO.cabeca));
+  const centro = soma(p.quadril, vezes(cima, OSSO.ombro + (p.encolher || 0)));
+  const largura = frente ? OSSO.largOmbro : (p.abertura || 0);
+  j.ombros = [-1, 1].map(s => soma(centro, vezes(lado, s * largura)));
+  j.quadris = [-1, 1].map(s => frente ? soma(p.quadril, girarV([s * OSSO.largQuadril, 0], p.pelve || 0)) : p.quadril);
+  j.bracos = p.bracos.map((b, i) => {
+    const o = j.ombros[i];
+    if (b.alvo) {
+      const r = ik(o, b.alvo, OSSO.braco, OSSO.antebraco, b.lado ?? 1);
+      return { ombro: o, cotovelo: r.junta, mao: r.fim, erro: r.erro, preso: !!b.preso };
+    }
+    const c = soma(o, vezes(pendente(b.a1), OSSO.braco));
+    return { ombro: o, cotovelo: c, mao: soma(c, vezes(pendente(b.a1 + b.a2), OSSO.antebraco)), erro: 0 };
+  });
+  j.pernas = p.pernas.map((l, i) => {
+    const q = j.quadris[i];
+    const r = ik(q, l.tornozelo, OSSO.coxa, OSSO.canela, l.lado ?? (frente ? (i ? -1 : 1) : -1));
+    const esp = l.esp ?? (frente ? (i ? 1 : -1) : 1), th = l.theta || 0;
+    const [oc, op] = frente ? [[-1, 4], [8, 4]] : [PE_CALC, PE_PONTA];
+    const m = v => { const g = girarV(v, th); return [g[0] * esp, g[1]]; };
+    return { quadril: q, joelho: r.junta, tornozelo: r.fim, calcanhar: soma(r.fim, m(oc)), ponta: soma(r.fim, m(op)), erro: r.erro };
+  });
+  return j;
+}
+
+// ----- traços de giz (determinísticos) -----
+function poli(pts) {
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + distancia(pts[i], pts[i - 1]));
+  const total = cum[cum.length - 1];
+  const em = u => {
+    const alvo = limitar(u, 0, 1) * total;
+    let i = 1;
+    while (i < cum.length - 1 && cum[i] < alvo) i++;
+    return mistura(pts[i - 1], pts[i], (alvo - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1));
+  };
+  const fatia = u => {
+    if (u <= 0) return "";
+    const alvo = u * total;
+    let d = "M" + p1(pts[0]), i = 1;
+    for (; i < pts.length && cum[i] <= alvo; i++) d += "L" + p1(pts[i]);
+    if (i < pts.length) d += "L" + p1(em(u));
+    return d;
+  };
+  return { pts, total, em, fatia };
+}
+function densificar(pts, passo, semente = 1, tremor = .5) {
+  const r = sorteioPose(semente), out = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const n = Math.max(1, Math.ceil(distancia(pts[i], pts[i - 1]) / passo));
+    for (let k = 1; k <= n; k++) {
+      const q = mistura(pts[i - 1], pts[i], k / n);
+      out.push(k === n ? q : [q[0] + (r() - .5) * tremor, q[1] + (r() - .5) * tremor]);
+    }
+  }
+  return out;
+}
+// letra cursiva "eeee": trocoide com alturas que variam como escrita de mão
+function cursiva(x0, w, base, n, r, fase) {
+  const pts = [], N = n * 16;
+  for (let i = 0; i <= N; i++) {
+    const s = i / N, a = TAU * n * s, rr = r * (1 + .3 * Math.sin(s * 7.3 + fase) + .12 * Math.sin(s * 23 + fase));
+    pts.push([x0 + w * s - rr * .85 * Math.sin(a), base - rr * (1 - Math.cos(a)) + Math.sin(s * 3 + fase) * .8]);
+  }
+  return pts;
+}
+// osso desenhado à mão: barriga fixa por osso (não treme a cada quadro)
+function membroMao(a, j, b, k1, k2) {
+  const q = (u, v, k) => { const m = mistura(u, v, .5), d = unidade(menos(v, u)); return p1(soma(m, [-d[1] * k, d[0] * k])); };
+  return `M${p1(a)}Q${q(a, j, k1)} ${p1(j)}Q${q(j, b, k2)} ${p1(b)}`;
+}
+
+// =====================================================================
+//  AÇÕES. Cada uma: pose(t) pura, t em [0,1). Índice 0 = braço/perna da
+//  frente (vista de lado) ou da esquerda (vista de frente).
+// =====================================================================
+const acoes = {};
+
+// ---------- escrever no quadro (frente) ----------
+acoes.escrever = (() => {
+  // o boneco fica ao lado do quadro: o corpo nunca cobre o que foi escrito
+  const tracos = [
+    poli(cursiva(47, 20, -152, 4, 3.0, 0)),
+    poli(cursiva(47, 20, -137, 5, 2.6, 2)),
+    poli(densificar([[73, -140], [76.5, -133.5], [84.5, -149.5]], 1.2, 4)),
+    poli(densificar([[47, -122], [58, -123.3], [70, -121.8], [83, -123]], 1.2, 5))
+  ];
+  const borracha = poli([[83, -155], [77, -120], [70, -155], [63, -120], [56, -155], [50, -121], [46, -138]]);
+  const jan = [[.10, .27], [.31, .46], [.63, .69], [.71, .78]];
+  const PONTA = [4, -3];
+  const qx = trilha([[0, 0], [.08, 0], [.14, 3], [.46, 3], [.50, 1], [.58, 6], [.82, 6], [.92, 0], [1, 0]]);
+  const peD = () => 13, peE = () => -13;
+  const ladoD = trilha([[0, -1], [.06, -1], [.09, 1], [.465, 1], [.49, -1], [.605, -1], [.625, 1], [.875, 1], [.90, -1], [1, -1]]);
+  const naCintura = trilha([[0, 0], [.04, 0], [.10, 1], [.90, 1], [.96, 0], [1, 0]]);
+  const foco = trilha([[0, 0], [.06, 0], [.11, 1], [.46, 1], [.50, .3], [.60, .3], [.63, 1], [.87, 1], [.92, 0], [1, 0]]);
+  const prog = (i, t) => limitar((t - jan[i][0]) / (jan[i][1] - jan[i][0]), 0, 1);
+  const mao = p => menos(p, PONTA);
+  const ir = (a, b, u, arco = 0, e = "io") => { const r = mistura(a, b, EASE[e](limitar(u, 0, 1))); r[1] -= arco * Math.sin(Math.PI * limitar(u, 0, 1)); return r; };
+  function alvoMao(t, oD) {
+    const rep = soma(oD, [-3, 62]), pei = soma(oD, [-5, 34]), s = tracos, e = borracha;
+    if (t < .05) return { alvo: rep };
+    if (t < .10) return { alvo: ir(rep, mao(s[0].em(0)), (t - .05) / .05) };
+    if (t < .27) return { alvo: mao(s[0].em(prog(0, t))), giz: true };
+    if (t < .31) return { alvo: ir(mao(s[0].em(1)), mao(s[1].em(0)), (t - .27) / .04, 5) };
+    if (t < .46) return { alvo: mao(s[1].em(prog(1, t))), giz: true };
+    if (t < .50) return { alvo: ir(mao(s[1].em(1)), pei, (t - .46) / .04) };
+    if (t < .60) return { alvo: pei };
+    if (t < .63) return { alvo: ir(pei, mao(s[2].em(0)), (t - .60) / .03) };
+    if (t < .69) return { alvo: mao(s[2].em(EASE.io2(prog(2, t)))), giz: true };
+    if (t < .71) return { alvo: ir(mao(s[2].em(1)), mao(s[3].em(0)), (t - .69) / .02, 7) };
+    if (t < .78) return { alvo: mao(s[3].em(prog(3, t))), giz: true };
+    if (t < .80) return { alvo: ir(mao(s[3].em(1)), mao(e.em(0)), (t - .78) / .02, 6) };
+    if (t < .87) return { alvo: mao(e.em(EASE.io2((t - .80) / .07))), apagando: true };
+    if (t < .93) return { alvo: ir(mao(e.em(1)), rep, (t - .87) / .06) };
+    return { alvo: rep };
+  }
+  return {
+    nome: "Escrever no quadro", busca: "quadro giz anotar", duracao: 8000, parada: .40, vista: "frente",
+    caixa: [-110, -224, 288, 240], tracos,
+    pose(t) {
+      const x = qx(t), tornoz = [[peE(t), -4], [peD(t), -4]];
+      const y = quadrilAltura(EM_PE + Math.sin(TAU * 2 * t) * .5, x, tornoz, true);
+      const tronco = .045 * foco(t) + .02 * Math.sin(TAU * 2 * t) * foco(t), q = [x, y];
+      const oD = ombroDe(q, tronco, 1), oE = ombroDe(q, tronco, -1);
+      const m = alvoMao(t, oD);
+      const w = naCintura(t);
+      const maoE = mistura(soma(oE, [3, 62]), [x - 14, y - 6], w);
+      const ponta = soma(m.alvo, PONTA);
+      const revela = jan.map((_, i) => t < .87 ? prog(i, t) : 0);
+      const borda = t < .80 ? 999 : t < .87 ? ponta[0] - 4 : -999;
+      return {
+        quadril: q, tronco, cabeca: -.03 * foco(t), pelve: -.04 * x / 6, boca: m.giz ? "reto" : "sorriso",
+        bracos: [{ alvo: maoE, lado: 1, preso: w > .999 }, { alvo: m.alvo, lado: ladoD(t), preso: !!(m.giz || m.apagando) }],
+        pernas: tornoz.map(a => ({ tornozelo: a })),
+        cena: { revela, borda, giz: !!m.giz, t }
+      };
+    },
+    cena: "escrever"
+  };
+})();
+
+// ---------- puxar a seta até o alvo (lado) ----------
+acoes.puxar = (() => {
+  const Y = -112, PONTA_X = 110;
+  const cauda = trilha([[0, 52], [.24, 52], [.38, 36], [.48, 36], [.60, 8], [.86, 8], [.94, 52, "entra"], [1, 52]]);
+  const qx = trilha([[0, 0], [.08, 0], [.11, -3], [.20, 9], [.24, 8], [.38, 0], [.46, 4], [.50, 4], [.60, -18], [.645, -25, "sai"], [.74, -15], [.85, -15], [.87, -20], [.91, -20], [.94, 6], [.98, 4], [1, 0]]);
+  const tr = trilha([[0, 0], [.08, 0], [.11, -.06], [.20, .40], [.24, .38], [.38, .02], [.46, .12], [.50, .10], [.60, -.15], [.645, -.26, "sai"], [.70, -.04], [.74, .03], [.86, .03], [.90, -.03], [.95, .05], [1, 0]]);
+  const dobra = trilha([[0, 0], [.20, 6], [.38, 3], [.46, 4], [.60, 7], [.645, 9], [.74, 4], [.86, 3], [.95, 1], [1, 0]]);
+  const peP = trilha([[0, 12], [.61, 12], [.66, 0], [.87, 0], [.91, 12], [1, 12]]);
+  const peL = trilha([[0, -16], [.445, -16], [.50, -34], [.935, -34], [.98, -16], [1, -16]]);
+  const pega = trilha([[0, 0], [.10, 0], [.20, 1], [1, 1]]);
+  function corpo(t) {
+    const tornoz = [[peP(t), -4 - janelas(t, [[.61, .66], [.87, .91]], 7)], [peL(t), -4 - janelas(t, [[.445, .50], [.935, .98]], 7)]];
+    const x = qx(t), q = [x, quadrilAltura(EM_PE + dobra(t), x, tornoz, false)];
+    return { q, tronco: tr(t), tornoz };
+  }
+  const garra = c => [[c + 3, Y], [c + 12, Y]];
+  const c60 = corpo(.60), o60 = ombroDe(c60.q, c60.tronco), g60 = garra(cauda(.60));
+  const relP = trilha([[.60, menos(g60[0], o60)], [.645, [30, -16], "sai"], [.70, [6, 58]], [.76, [46, 6]], [.84, [46, 3]], [.89, [3, 61]], [1, [3, 61]]]);
+  const relL = trilha([[.60, menos(g60[1], o60)], [.65, [22, -8], "sai"], [.72, [-4, 61]], [1, [-4, 61]]]);
+  return {
+    nome: "Puxar a seta", busca: "seta força conectar", duracao: 4800, parada: .56, vista: "lado",
+    caixa: [-100, -224, 288, 240],
+    pose(t) {
+      const { q, tronco, tornoz } = corpo(t), o = ombroDe(q, tronco), c = cauda(t);
+      let vibra = 7 * amort(t - .60, 9, 95) + 3 * amort(t - .94, 60, 180);
+      let maos;
+      if (t < .60) {
+        const g = garra(c), w = pega(t);
+        maos = [mistura(soma(o, [3, 61]), g[0], w), mistura(soma(o, [-4, 61]), g[1], w)];
+      } else {
+        maos = [soma(o, relP(t)), soma(o, relL(t))];
+        if (t > .76 && t < .84) maos[0][1] += Math.sin((t - .76) / .08 * TAU * 2) * 2;
+      }
+      const presa = t > .20 && t < .60;
+      const boca = t > .20 && t < .60 ? "esforco" : t > .60 && t < .67 ? "aberto" : "sorriso";
+      return {
+        quadril: q, tronco, cabeca: -tronco * .5 + (t > .76 && t < .84 ? .06 * Math.sin((t - .76) / .08 * TAU * 2) : 0), boca,
+        bracos: maos.map(m => ({ alvo: m, lado: 1, preso: presa })),
+        pernas: tornoz.map(a => ({ tornozelo: a })),
+        cena: { cauda: c, vibra, Y, PONTA_X }
+      };
+    },
+    cena: "puxar"
+  };
+})();
+
+// ---------- apresentar uma ideia com lâmpada (lado) ----------
+acoes.apresentar = (() => {
+  const L = [102, -183];
+  const qx = trilha([[0, 0], [.14, 0], [.20, -2], [.26, 3, "sai"], [.45, 2], [.58, 4], [.80, 4], [.92, 0], [1, 0]]);
+  const dob = trilha([[0, 0], [.12, 0], [.20, 7], [.25, -2, "sai"], [.32, 0], [1, 0]]);
+  const calc = trilha([[0, 0], [.20, 0], [.25, 24, "sai"], [.30, 24], [.37, 0], [1, 0]]);
+  const tr = trilha([[0, 0], [.06, .06], [.14, .06], [.20, .18], [.25, -.10, "sai"], [.32, -.05], [.45, -.05], [.58, 0], [1, 0]]);
+  const cab = trilha([[0, 0], [.06, .14], [.14, .14], [.20, .25], [.25, -.30, "sai"], [.32, -.25], [.45, -.22], [.58, -.04], [.92, 0], [1, 0]]);
+  const lamp = trilha([[0, 0], [.22, 0], [.27, 1.15, "sai"], [.31, 1], [.80, 1], [.88, 0, "entra"], [1, 0]]);
+  return {
+    nome: "Apresentar uma ideia", busca: "ideia lâmpada apontar", duracao: 4600, parada: .36, vista: "lado",
+    caixa: [-112, -244, 312, 260],
+    pose(t) {
+      const th = calc(t) * GRAU;
+      const tornoz = [pisada(4, th), pisada(-14, th)];
+      const x = qx(t), q = [x, quadrilAltura(EM_PE + dob(t), x, tornoz, false)];
+      const tronco = tr(t), cabeca = cab(t), o = ombroDe(q, tronco), hc = cabecaDe(q, tronco, cabeca);
+      const solto = soma(o, [3, 61]), queixo = soma(hc, [15, 20.5]), peito = soma(o, [16, 20]);
+      const aponta = soma(o, vezes(unidade(menos(L, o)), 62.5)), mostra = soma(o, [48, 22 + Math.sin(TAU * 3 * t) * 1.5]);
+      let mP;
+      if (t < .03) mP = solto;
+      else if (t < .10) mP = mistura(solto, queixo, EASE.io((t - .03) / .07));
+      else if (t < .14) mP = queixo;
+      else if (t < .20) mP = mistura(queixo, peito, EASE.io((t - .14) / .06));
+      else if (t < .25) mP = mistura(peito, aponta, EASE.passa((t - .20) / .05));
+      else if (t < .45) mP = aponta;
+      else if (t < .58) mP = mistura(aponta, mostra, EASE.io((t - .45) / .13));
+      else if (t < .80) mP = mostra;
+      else if (t < .90) mP = mistura(mostra, solto, EASE.io((t - .80) / .10));
+      else mP = solto;
+      const relL = trilha([[0, [-4, 61]], [.20, [-4, 61]], [.25, [-16, 57], "sai"], [.40, [-6, 61]], [.48, [-6, 61]], [.58, [-28, 48]], [.80, [-28, 48]], [.90, [-4, 61]], [1, [-4, 61]]])(t);
+      const boca = t < .18 ? "reto" : t < .32 ? "aberto" : "sorriso";
+      return {
+        quadril: q, tronco, cabeca, boca,
+        bracos: [{ alvo: mP, lado: 1 }, { alvo: soma(o, relL), lado: 1 }],
+        pernas: tornoz.map(a => ({ tornozelo: a, theta: th })),
+        cena: { lamp: lamp(t), L, dedo: t > .22 && t < .47, t }
+      };
+    },
+    cena: "apresentar"
+  };
+})();
+
+// ---------- agachamento com barra (lado) ----------
+acoes.agachar = (() => {
+  const BX = .5; // barra sempre em cima do meio do pé
+  const prof = curva([[0, 0, 0], [.10, 0, 0], [.48, 1, 0], [.52, 1, 0], [.60, .74, -4], [.68, .5, -2.6], [.80, 0, 0], [1, 0, 0]]);
+  function corpo(t) {
+    const d = limitar(prof(t), 0, 1.02);
+    const phi = (2 + 93 * d) * GRAU, th = 34 * Math.pow(d, .85) * GRAU + Math.sin(TAU * 2 * t) * .006;
+    // barra 46 no tronco e 13 para trás; resolve o ângulo da canela para a barra ficar sobre o pé
+    const sa = limitar((BX - 46 * Math.sin(th) + 13 * Math.cos(th) + OSSO.coxa * Math.sin(phi)) / OSSO.canela, -1, 1);
+    const al = Math.asin(sa);
+    const joelho = [OSSO.canela * Math.sin(al), -4 - OSSO.canela * Math.cos(al)];
+    const q = soma(joelho, [-OSSO.coxa * Math.sin(phi), -OSSO.coxa * Math.cos(phi)]);
+    const barra = soma(soma(q, vezes(direcao(th), 46)), vezes([Math.cos(th), Math.sin(th)], -13));
+    return { d, th, q, barra };
+  }
+  return {
+    nome: "Agachamento com barra", busca: "agachamento barra", duracao: 4200, parada: .47, vista: "lado",
+    caixa: [-144, -224, 288, 240],
+    pose(t) {
+      const c = corpo(t), cl = corpo(frac(t - .03));
+      const balanco = 2.2 * amort(t - .50, 22, 90) + 2.8 * amort(t - .80, 20, 85);
+      const boca = t > .03 && t < .11 ? "o" : t > .52 && t < .82 ? "esforco" : "reto";
+      return {
+        quadril: c.q, tronco: c.th, cabeca: -.62 * cl.th, boca,
+        bracos: [{ alvo: c.barra, lado: -1, preso: true }, { alvo: c.barra, lado: -1, preso: true }],
+        pernas: [{ tornozelo: [0, -4] }, { tornozelo: [-3, -4] }],
+        cena: { barra: c.barra, balanco }
+      };
+    },
+    cena: "agachar"
+  };
+})();
+
+// ---------- levantar a barra acima da cabeça (frente) ----------
+acoes.levantar = (() => {
+  const GRIP = 38;
+  const rel = curva([[0, -2, 0], [.18, -2, 0], [.24, -14, -330], [.36, -57, 0], [.56, -57, 0], [.76, -2, 0], [1, -2, 0]]);
+  const dip = trilha([[0, 0], [.08, 0], [.18, 8, "io2"], [.24, -1, "sai"], [.30, 0], [.76, 0], [.80, 4, "sai"], [.86, 0], [1, 0]]);
+  const encolhe = trilha([[0, 0], [.30, 0], [.36, 10], [.56, 10], [.64, 0], [1, 0]]);
+  return {
+    nome: "Levantar a barra", busca: "levantamento desenvolvimento barra acima da cabeça", duracao: 4600, parada: .46, vista: "frente",
+    caixa: [-144, -228, 288, 240],
+    pose(t) {
+      const tornoz = [[-15, -4], [15, -4]];
+      const q = [0, quadrilAltura(EM_PE + dip(t) + Math.sin(TAU * 2 * t) * .4, 0, tornoz, true)];
+      const enc = encolhe(t), oy = ombroDe(q, 0)[1] - enc;
+      const barraY = oy + rel(t);
+      const whip = -5 * amort(t - .34, 16, 70) + 3 * amort(t - .78, 22, 70) + .6 * Math.sin(TAU * 9 * t) * (t > .38 && t < .56 ? 1 : 0);
+      const yEm = x => barraY + whip * (x / 74) ** 2;
+      const boca = (t > .17 && t < .40) || (t > .60 && t < .78) ? "esforco" : "reto";
+      return {
+        quadril: q, tronco: 0, encolher: enc, boca,
+        bracos: [{ alvo: [-GRIP, yEm(-GRIP)], lado: -1, preso: true }, { alvo: [GRIP, yEm(GRIP)], lado: 1, preso: true }],
+        pernas: tornoz.map(a => ({ tornozelo: a })),
+        cena: { barraY, whip }
+      };
+    },
+    cena: "levantar"
+  };
+})();
+
+// ---------- supino (lado, deitado) ----------
+acoes.supino = (() => {
+  const prof = curva([[0, 0, 0], [.10, 0, 0], [.42, 1, 0], [.47, 1, 0], [.56, .70, -4.5], [.645, .45, -2.4], [.75, 0, 0], [1, 0, 0]]);
+  return {
+    nome: "Supino", busca: "banco barra peito", duracao: 4400, parada: .44, vista: "lado",
+    caixa: [-128, -170, 240, 200],
+    pose(t) {
+      const d = limitar(prof(t), 0, 1.02);
+      const tronco = Math.PI / 2 - .07 - .015 * Math.sin(TAU * t);
+      const q = [-36, -56];
+      const barra = [14 - 11 * Math.pow(d, 1.4), -121 + 43 * d];
+      const balanco = 2 * amort(t - .73, 20, 80);
+      return {
+        quadril: q, tronco, cabeca: -.2, olhar: -1, boca: t > .46 && t < .74 ? "esforco" : "reto",
+        bracos: [{ alvo: barra, lado: -1, preso: true }, { alvo: barra, lado: -1, preso: true }],
+        pernas: [{ tornozelo: [-80, -4], lado: 1, esp: -1 }, { tornozelo: [-72, -4], lado: 1, esp: -1 }],
+        cena: { barra, balanco }
+      };
+    },
+    cena: "supino"
+  };
+})();
+
+// ---------- rosca com halteres (lado) ----------
+acoes.rosca = (() => {
+  const flex = curva([[0, 0, 0], [.04, 0, 0], [.20, 1, 0], [.26, 1, 0], [.46, 0, 0], [1, 0, 0]]);
+  return {
+    nome: "Rosca com halteres", busca: "halteres bíceps", duracao: 4000, parada: .22, vista: "lado",
+    caixa: [-144, -224, 288, 240],
+    pose(t) {
+      const f = [limitar(flex(t), 0, 1), limitar(flex(frac(t - .5)), 0, 1)];
+      const fl = [limitar(flex(frac(t - .03)), 0, 1), limitar(flex(frac(t - .53)), 0, 1)];
+      const tronco = -.05 * (f[0] + f[1]) + Math.sin(TAU * 2 * t) * .008;
+      const q = [-.8 * (f[0] + f[1]), EM_PE + 1];
+      const bracos = f.map((v, i) => ({ a1: .05 + .22 * v * v - tronco + (i ? .44 : -.26) * (1 - v), a2: .12 + 2.33 * v }));
+      return {
+        quadril: q, tronco, abertura: 12, cabeca: .06 * (fl[0] + fl[1]) - tronco, boca: f[0] > .8 || f[1] > .8 ? "esforco" : "reto",
+        bracos, pernas: [{ tornozelo: [5, -4] }, { tornozelo: [-5, -4] }],
+        cena: {}
+      };
+    },
+    cena: "rosca"
+  };
+})();
+
+// ---------- ciclos de passada (correr, caminhar) ----------
+function passada({ v, apoio, x0, thetaApoio, voo }) {
+  const noApoio = p => { const th = thetaApoio(p / apoio) * GRAU; return { a: pisada(x0 - v * p, th), th }; };
+  const dp = 1e-4, ini = noApoio(0), fim = noApoio(apoio), i2 = noApoio(dp), f2 = noApoio(apoio - dp);
+  const s = spline([
+    { t: apoio, v: [...fim.a, fim.th], m: [(fim.a[0] - f2.a[0]) / dp, (fim.a[1] - f2.a[1]) / dp, (fim.th - f2.th) / dp] },
+    ...voo.map(([p, a, th]) => ({ t: p, v: [a[0], a[1], th * GRAU] })),
+    { t: 1, v: [...ini.a, ini.th], m: [(i2.a[0] - ini.a[0]) / dp, (i2.a[1] - ini.a[1]) / dp, (i2.th - ini.th) / dp] }
+  ]);
+  return p => {
+    p = frac(p);
+    if (p <= apoio) { const r = noApoio(p); return { tornozelo: r.a, theta: r.th }; }
+    const r = s(p);
+    return { tornozelo: [r[0], r[1]], theta: r[2] };
+  };
+}
+function marcasChao(p, v, esp) {
+  let d = "";
+  for (let k = 0; k < 6; k++) {
+    const x = frac((k * esp - v * p) / (esp * 6) + .5) * esp * 6 - esp * 3;
+    if (Math.abs(x) < 92) d += `M${p1([x, 7 + (k & 1)])}h${k & 1 ? 9 : 13}`;
+  }
+  return d;
+}
+acoes.correr = (() => {
+  const V = 150;
+  const pe = passada({ v: V, apoio: .34, x0: 12, thetaApoio: trilha([[0, 0], [.45, 0], [1, 38, "entra2"]]),
+    voo: [[.46, [-40, -34], 70], [.58, [-14, -58], 45], [.73, [20, -46], 8], [.87, [30, -20], -8]] });
+  return {
+    nome: "Correr", busca: "corrida", duracao: 820, parada: .08, vista: "lado", chaoVel: -V,
+    caixa: [-144, -224, 288, 240],
+    pose(p) {
+      const pernas = [pe(p), pe(p + .5)];
+      const x = 0, base = -79 + 3 * Math.cos(2 * TAU * (p - .17));
+      const q = [x, quadrilAltura(base, x, pernas.filter(l => l.tornozelo[1] > -4.5).map(l => l.tornozelo), false)];
+      const tronco = .17 + .025 * Math.cos(2 * TAU * (p - .25));
+      const braco = s => { const a1 = s * .75 * Math.cos(TAU * (p - .03)); return { a1: a1 - tronco * .3, a2: 1.5 + .25 * (a1 / .75) }; };
+      return {
+        quadril: q, tronco, cabeca: -.14 - .03 * Math.cos(2 * TAU * (p - .3)), boca: "aberto",
+        bracos: [braco(-1), braco(1)], pernas,
+        cena: { marcas: marcasChao(p, V, 50) }
+      };
+    },
+    cena: "chao"
+  };
+})();
+acoes.caminhar = (() => {
+  const V = 112;
+  const pe = passada({ v: V, apoio: .62, x0: 26, thetaApoio: trilha([[0, -14], [.16, 0, "sai2"], [.62, 0], [1, 45, "entra2"]]),
+    voo: [[.72, [-22, -16], 32], [.82, [2, -15], 8], [.92, [24, -10], -14]] });
+  return {
+    nome: "Caminhar", busca: "caminhada andar", duracao: 1150, parada: .30, vista: "lado", chaoVel: -V,
+    caixa: [-144, -224, 288, 240],
+    pose(p) {
+      const pernas = [pe(p), pe(p + .5)];
+      const base = -81 - 1.5 * Math.cos(2 * TAU * (p - .31));
+      const apoiadas = pernas.filter(l => l.tornozelo[1] > -11).map(l => l.tornozelo);
+      const q = [0, quadrilAltura(base, 0, apoiadas, false)];
+      const tronco = .05 + .012 * Math.cos(2 * TAU * (p - .3));
+      const braco = s => { const a1 = s * .36 * Math.cos(TAU * (p - .04)); return { a1, a2: .28 + .16 * (a1 / .36) }; };
+      return {
+        quadril: q, tronco, cabeca: -.05, boca: "sorriso",
+        bracos: [braco(-1), braco(1)], pernas,
+        cena: { marcas: marcasChao(p, V, 56) }
+      };
+    },
+    cena: "chao"
+  };
+})();
+
+// ---------- pensar (lado) ----------
+acoes.pensar = (() => {
+  const qx = trilha([[0, 0], [.10, 0], [.18, -3], [.44, -3], [.52, 2], [.70, 2], [.80, 0], [1, 0]]);
+  const tr = trilha([[0, 0], [.10, 0], [.18, .05], [.44, .05], [.52, -.04], [.66, -.04], [.74, 0], [1, 0]]);
+  const cab = trilha([[0, 0], [.10, 0], [.18, .12], [.44, .12], [.52, -.26], [.66, -.22], [.72, .02], [.80, .08], [.88, 0], [1, 0]]);
+  const enc = trilha([[0, 0], [.45, 0], [.50, 12], [.66, 12], [.72, 0], [.75, 5, "sai"], [.82, 5], [.88, 0], [1, 0]]);
+  const duvida = trilha([[0, 0], [.20, 0], [.28, 1, "lin"], [.84, 1], [.92, 0], [1, 0]]);
+  return {
+    nome: "Pensar", busca: "dúvida refletir", duracao: 5200, parada: .32, vista: "lado",
+    caixa: [-156, -247, 312, 260],
+    pose(t) {
+      const toque = t > .18 && t < .42 ? Math.max(0, Math.sin((t - .18) / .24 * TAU * 4)) : 0;
+      const thP = -15 * toque * GRAU;
+      const tornoz = [pisada(4, thP), pisada(-12, 0)];
+      const x = qx(t), q = [x, quadrilAltura(EM_PE, x, tornoz, false)];
+      const tronco = tr(t), cabeca = cab(t), o = ombroDe(q, tronco), hc = cabecaDe(q, tronco, cabeca);
+      const solto = soma(o, [3, 61]), queixo = soma(hc, [16, 21 - (t > .2 && t < .42 ? 2 * Math.max(0, Math.sin((t - .2) / .22 * TAU * 3)) : 0)]);
+      const coca = soma(hc, [17 + (t > .52 && t < .66 ? 3 * Math.sin((t - .52) / .14 * TAU * 4) : 0), -21.5]);
+      const ombroE = soma(o, [0, -enc(t)]);
+      const ergue = soma(ombroE, [30, 30]);
+      let mP;
+      if (t < .08) mP = solto;
+      else if (t < .16) mP = mistura(solto, queixo, EASE.io((t - .08) / .08));
+      else if (t < .45) mP = queixo;
+      else if (t < .52) { const u = (t - .45) / .07; mP = soma(mistura(queixo, coca, EASE.io(u)), [17 * Math.sin(Math.PI * u), 0]); }
+      else if (t < .66) mP = coca;
+      else if (t < .74) { const u = (t - .66) / .08; mP = soma(mistura(coca, ergue, EASE.io(u)), [18 * Math.sin(Math.PI * u), 0]); }
+      else if (t < .82) mP = ergue;
+      else if (t < .92) mP = mistura(ergue, solto, EASE.io((t - .82) / .10));
+      else mP = solto;
+      const relL = trilha([[0, [-4, 61]], [.08, [-4, 61]], [.16, [18, 38]], [.66, [18, 38]], [.74, [24, 33]], [.82, [24, 33]], [.92, [-4, 61]], [1, [-4, 61]]])(t);
+      const boca = t > .48 && t < .66 ? "o" : t > .72 && t < .84 ? "hmm" : "reto";
+      return {
+        quadril: q, tronco, cabeca, encolher: enc(t), boca,
+        bracos: [{ alvo: mP, lado: 1 }, { alvo: soma(ombroE, relL), lado: 1 }],
+        pernas: [{ tornozelo: tornoz[0], theta: thP }, { tornozelo: tornoz[1] }],
+        cena: { duvida: duvida(t), t }
+      };
+    },
+    cena: "pensar"
+  };
+})();
+
+// ---------- comemorar (frente) ----------
+acoes.comemorar = (() => {
+  const H = 30, A0 = .29, A1 = .47;
+  const quad = trilha([[0, 0], [.10, 0], [.22, 15], [A0, -1, "entra"], [A1, -1], [.51, 12, "sai"], [.58, -1], [.62, 0], [.66, 3], [.71, 0], [.76, 3], [.81, 0], [1, 0]]);
+  const arcoE = trilha([[0, [-.06, 62]], [.10, [-.06, 62]], [.22, [-.25, 61]], [A0, [-2.68, 62.5], "sai"], [A1, [-2.68, 62.5]], [.52, [-2.4, 58], "sai"], [.58, [-2.68, 62.5]], [.62, [-2.68, 62.5]], [.72, [-.06, 62]], [1, [-.06, 62]]]);
+  const arcoD = trilha([[0, [.06, 62]], [.10, [.06, 62]], [.22, [.25, 61]], [A0, [2.68, 62.5], "sai"], [A1, [2.68, 62.5]], [.52, [2.4, 58], "sai"], [.58, [2.68, 62.5]], [.62, [2.68, 62.5]], [.66, [2.15, 26]], [.71, [2.68, 63]], [.76, [2.15, 26]], [.81, [2.68, 63]], [.88, [2.68, 62.5]], [.96, [.06, 62]], [1, [.06, 62]]]);
+  const ladoE = trilha([[0, 1], [.225, 1], [.255, -1], [.65, -1], [.69, 1], [1, 1]]);
+  const ladoD = trilha([[0, -1], [.225, -1], [.255, 1], [.90, 1], [.94, -1], [1, -1]]);
+  const r = sorteioPose(7), confete = Array.from({ length: 22 }, (_, i) => ({ lado: i & 1 ? 1 : -1, faixa: i >> 1, vy: -(r() * 5 + 77), giro: (r() - .5) * 900, dl: (i >> 1) * .005 }));
+  return {
+    nome: "Comemorar", busca: "vitória festa", duracao: 3000, parada: .38, vista: "frente",
+    caixa: [-168, -264, 336, 280],
+    pose(t) {
+      const s = (t - A0) / (A1 - A0), noAr = s > 0 && s < 1;
+      const ar = noAr ? -H * 4 * s * (1 - s) : 0, encolhe = noAr ? 11 * Math.sin(Math.PI * s) : 0;
+      const tornoz = [[-14 - (noAr ? 3 * Math.sin(Math.PI * s) : 0), -4 + ar - encolhe], [14 + (noAr ? 3 * Math.sin(Math.PI * s) : 0), -4 + ar - encolhe]];
+      const base = EM_PE + quad(t) + ar;
+      const q = [0, quadrilAltura(base, 0, tornoz, true)];
+      const oE = ombroDe(q, 0, -1), oD = ombroDe(q, 0, 1);
+      const [aE, rE] = arcoE(t), [aD, rD] = arcoD(t);
+      const pecas = [];
+      if (t > .30 && t < .97) for (const c of confete) {
+        const dt = (t - .30 - c.dl) * 3; if (dt < 0) continue;
+        pecas.push({ x: c.lado * (64 + 6 * c.faixa + (11 + .5 * c.faixa) * dt), y: -198 - 24 * (c.faixa % 2) + c.vy * dt + (73 + c.faixa * .45) * dt * dt, rot: c.giro * dt, o: limitar((.97 - t) / .12, 0, 1) });
+      }
+      return {
+        quadril: q, tronco: 0, cabeca: 0, boca: t > .2 && t < .6 ? "aberto" : "sorriso",
+        bracos: [{ alvo: soma(oE, vezes(pendente(aE), rE)), lado: ladoE(t) }, { alvo: soma(oD, vezes(pendente(aD), rD)), lado: ladoD(t) }],
+        pernas: tornoz.map(a => ({ tornozelo: a })),
+        cena: { pecas, sombra: ar }
+      };
+    },
+    cena: "comemorar"
+  };
+})();
+
+
+// Formas fixas passam por risco. Nas móveis, a semente acompanha a parte,
+// mesmo quando o caminho cresce ou a posição das juntas muda.
+const caminho = (pai, d, cor, extra = {}) => risco(pai, d, cor, { amplitude: .75, "stroke-width": 3, ...extra });
+function parte(no, nome) {
+  no.dataset.parte = nome;
+  return no;
+}
+function tracar(no, d) {
+  const semente = misturar(no.dataset.parte || "acessorio");
+  no.setAttribute("d", amao(d, { semente, amplitude: .75, movel: true, fechar: no.getAttribute("fill") !== "none" }));
+}
+const circulo = r => `M${-r} 0a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+function disco(pai, cor, raio, furo) {
+  const g = el("g", {}, pai);
+  caminho(g, circulo(raio), cor, { fill: FUNDO, "stroke-width": 2.6 });
+  caminho(g, circulo(furo), cor, { "stroke-width": 2, amplitude: .25 });
+  return g;
+}
+
+const BOCAS = {
+  frente: { sorriso: "M-8 7Q0 14.5 8.5 6.5", reto: "M-6 9.5Q0 8.6 6.5 9.8", aberto: "M-7.5 6Q0 18 7.5 5.6Q0 7.5 -7.5 6", esforco: "M-8 9.5q2 -2 4 0t4 0t4 0t4 0", o: "M-2.5 9.5a2.6 3 0 1 0 5.2 0a2.6 3 0 1 0 -5.4 .4", hmm: "M-6 9q3 -2.5 6 0t6 0" },
+  lado: { sorriso: "M6 8Q11 12 16.5 6.5", reto: "M8 9.6Q12 9 16 9.8", aberto: "M7 6.5Q12 16 17 5.5Q12 7.5 7 6.5", esforco: "M7 9.5q2 -2 3 0t3 0t3 0", o: "M11 9.5a2.4 2.8 0 1 0 4.8 0a2.4 2.8 0 1 0 -5 .4", hmm: "M8 9q2.5 -2 5 0t4 0" }
+};
+
+// ----- acessórios por ação: montam uma vez, atualizam por quadro -----
+const CENAS = {
+  escrever(L, cor, realce, uid, def) {
+    caminho(L.fundo, retangulo(41, -170, 61, 58, 2), AZUL, { "stroke-width": 2.4 });
+    caminho(L.fundo, "M33 -106L106 -106.6", AZUL, { "stroke-width": 2.4 });
+    const clip = el("clipPath", { id: uid + "c" }, L.fundo);
+    const r = el("rect", { x: 10, y: -175, width: 0, height: 70 }, clip);
+    const g = el("g", { "clip-path": `url(#${uid}c)` }, L.fundo);
+    const ps = def.tracos.map((_, i) => parte(caminho(g, "", realce, { "stroke-width": 2.2 }), "linha" + i));
+    const giz = caminho(L.frente, "", BRANCO, { "stroke-width": 3.4 });
+    const po = [0, 1, 2].map(() => caminho(L.frente, "M0 0h.2", BRANCO, { opacity: 0, "stroke-width": 1.7 }));
+    return (c, j) => {
+      ps.forEach((p, i) => tracar(p, def.tracos[i].fatia(c.revela[i])));
+      r.setAttribute("width", Math.max(0, Math.min(200, c.borda - 10)));
+      const a = soma(j.bracos[1].mao, [4, -3]);
+      tracar(giz, `M${p1([a[0] - 3.6, a[1] + 2.8])}L${p1(a)}`);
+      po.forEach((d, k) => {
+        const idade = frac(c.t * 37 + k / 3);
+        d.setAttribute("transform", `translate(${a[0] + (k - 1) * 1.6} ${a[1] + idade * 18})`);
+        d.setAttribute("opacity", c.giz ? .55 * (1 - idade) : 0);
+      });
+    };
+  },
+  puxar(L, cor, realce) {
+    caminho(L.fundo, retangulo(121, -132, 34, 40, 2), AZUL, { "stroke-width": 2.4 });
+    icone(L.fundo, 138, -112, "alvo", 24, realce);
+    const haste = caminho(L.frente, "", realce, { "stroke-width": 3.2 });
+    return c => {
+      let d = "";
+      for (let i = 0; i <= 14; i++) {
+        const s = i / 14, x = c.cauda + (c.PONTA_X - c.cauda) * s;
+        const y = c.Y + c.vibra * Math.sin(Math.PI * s) + Math.sin(s * 9) * .5;
+        d += (i ? "L" : "M") + p1([x, y]);
+      }
+      d += `M${p1([c.PONTA_X - 13, c.Y - 8.5])}L${p1([c.PONTA_X + 1, c.Y + .3])}L${p1([c.PONTA_X - 12.5, c.Y + 9])}`;
+      tracar(haste, d);
+    };
+  },
+  apresentar(L, cor, realce) {
+    const g = el("g", {}, L.fundo);
+    icone(g, 0, 0, "lampada", 44, realce);
+    const raios = caminho(g, "", realce, { "stroke-width": 2.2 });
+    const dedo = caminho(L.frente, "", cor, { "stroke-width": 3 });
+    return (c, j) => {
+      const s = c.lamp;
+      g.setAttribute("transform", `translate(${c.L[0]} ${c.L[1]}) scale(${Math.max(.001, s)})`);
+      g.setAttribute("opacity", Math.min(1, s * 1.5));
+      const rr = 30 + 3 * Math.sin(c.t * TAU * 5);
+      let d = "";
+      for (let k = 0; k < 7; k++) { const a = -Math.PI + k * Math.PI / 6 + .05 * Math.sin(k * 3); d += `M${p1([Math.cos(a) * rr, Math.sin(a) * rr])}L${p1([Math.cos(a) * (rr + 7 + (k % 2) * 2), Math.sin(a) * (rr + 7 + (k % 2) * 2)])}`; }
+      tracar(raios, d);
+      const b = j.bracos[0];
+      if (c.dedo) { const u = unidade(menos(b.mao, b.cotovelo)); tracar(dedo, `M${p1(b.mao)}L${p1(soma(b.mao, vezes(u, 6)))}`); }
+      else tracar(dedo, "");
+    };
+  },
+  agachar(L, cor, realce) {
+    const anilha = disco(L.frente, realce, 8, 2.7);
+    return c => anilha.setAttribute("transform", `translate(${p1([c.barra[0], c.barra[1] + c.balanco])})`);
+  },
+  levantar(L, cor, realce) {
+    const barra = caminho(L.fundo, "", realce, { "stroke-width": 3 });
+    const anilhas = caminho(L.frente, "", realce, { "stroke-width": 2.6, fill: FUNDO });
+    return c => {
+      const y = x => c.barraY + c.whip * (x / 74) ** 2;
+      tracar(barra, `M${p1([-77, y(-77) + .4])}Q${p1([0, c.barraY - c.whip * .5 - .6])} ${p1([78, y(78)])}`);
+      let d = "";
+      for (const s of [-1, 1]) for (const [x0, hh, w] of [[55, 14, 6], [66, 10, 5]]) {
+        const x = s * x0, yy = y(x);
+        d += `M${p1([x - w / 2 * s, yy - hh])}L${p1([x + w / 2 * s + .4, yy - hh + .6])}L${p1([x + w / 2 * s, yy + hh])}L${p1([x - w / 2 * s - .3, yy + hh - .4])}Z`;
+      }
+      tracar(anilhas, d);
+    };
+  },
+  supino(L, cor, realce) {
+    caminho(L.fundo, "M-60 -39L75 -39.5M-60 -33L75 -33.5M-48 -33L-50 -1M50 -33L52 -1", AZUL, { "stroke-width": 2.4 });
+    const anilha = disco(L.frente, realce, 13, 3.5);
+    return c => anilha.setAttribute("transform", `translate(${p1([c.barra[0], c.barra[1] + c.balanco])})`);
+  },
+  rosca(L, cor, realce) {
+    const forma = "M-12 0h24M-12 -6.5v13M-8 -8v16M8 -8v16M12 -6.5v13";
+    const h = [0, 1].map(i => {
+      const g = el("g", {}, i ? L.longe : L.frente);
+      caminho(g, "M-13.5 -8.5h6v17h-6zM7.5 -8.5h6v17h-6z", "none", { fill: FUNDO });
+      caminho(g, forma, realce, { "stroke-width": 2.6 });
+      return g;
+    });
+    return (c, j) => j.bracos.forEach((b, i) => {
+      const u = menos(b.mao, b.cotovelo), ang = Math.atan2(u[1], u[0]) * 180 / Math.PI + 90;
+      h[i].setAttribute("transform", `translate(${p1(b.mao)}) rotate(${Math.round(ang * 10) / 10}) scale(.84)`);
+    });
+  },
+  chao(L, cor) {
+    const m = caminho(L.chao, "", cor, { "stroke-width": 2, opacity: .3 });
+    return c => tracar(m, c.marcas);
+  },
+  pensar(L, cor, realce) {
+    const q = caminho(L.fundo, "M48 -216c-1 -15 22 -17 22 -3c0 9 -11 8 -11 18M59 -192.5l.4 .6", realce, { "stroke-width": 2.8, pathLength: 1, "stroke-dasharray": "1 1" });
+    return c => {
+      q.setAttribute("stroke-dashoffset", 1 - c.duvida);
+      q.setAttribute("transform", `translate(0 ${Math.round(Math.sin(c.t * TAU * 3) * 25) / 10}) rotate(${Math.round(Math.sin(c.t * TAU * 2) * 40) / 10} 59 -204)`);
+      q.setAttribute("opacity", Math.min(1, c.duvida * 3));
+    };
+  },
+  comemorar(L, cor, realce) {
+    const cores = [VERDE, LARANJA, AZUL];
+    const p = Array.from({ length: 22 }, (_, i) => caminho(L.frente, i % 2 ? "M-3 0h6" : "M-2.5 -1.5l5 3", cores[i % 3], { "stroke-width": 2.4, opacity: 0 }));
+    return c => p.forEach((n, i) => {
+      const k = c.pecas[i];
+      if (!k) { n.setAttribute("opacity", 0); return; }
+      n.setAttribute("opacity", k.o);
+      n.setAttribute("transform", `translate(${p1([k.x, k.y])}) rotate(${Math.round(k.rot)})`);
+    });
+  }
+};
+
+
+const atletas = new Map();
+const observadorAtletas = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(entradas => {
+  for (const e of entradas) {
+    const a = atletas.get(e.target);
+    if (a) a.naTela = e.isIntersecting;
+  }
+  atualizarAtletas();
+});
+
+let idAtleta = 0;
+function atleta(g, x, y, acao, escala = 1, cor = BRANCO) {
+  const def = acoes[acao], frente = def.vista === "frente";
+  const realce = cor === LARANJA ? VERDE : LARANJA;
+  const grupo = el("g", { class: "atleta", "stroke-linejoin": "round" }, g);
+  const L = {};
+  for (const n of ["chao", "fundo", "longe", "corpo", "perto", "rosto", "frente"])
+    L[n] = el("g", n === "longe" ? { opacity: .42 } : {}, grupo);
+  const lados = frente ? [L.perto, L.perto] : [L.perto, L.longe];
+  const perna = lados.map((c, i) => parte(caminho(c, "", cor), acao + "perna" + i));
+  const braco = lados.map((c, i) => parte(caminho(c, "", cor), acao + "braco" + i));
+  const tronco = parte(caminho(L.corpo, "", cor), acao + "tronco");
+  const cab = el("g", {}, L.rosto);
+  caminho(cab, circulo(OSSO.cabeca), cor, { fill: FUNDO, amplitude: 1.3 });
+  caminho(cab, frente ? "M-7.5 -4.5l.4 .3M7 -4.2l.4 .3" : "M9 -4.5l.4 .3", cor, { "stroke-width": 3.4 });
+  const boca = parte(caminho(cab, "", cor, { "stroke-width": 2.4 }), "boca");
+  const bocas = BOCAS[def.vista];
+  let bocaAtual = "";
+  const atualizarCena = def.cena ? CENAS[def.cena](L, cor, realce, "atleta" + (++idAtleta), def) : null;
+  function pose(tempo) {
+    const t = frac(def.parada + tempo / def.duracao);
+    const p = def.pose(t), j = resolver(p, def.vista);
+    j.pernas.forEach((l, i) => tracar(perna[i], membroMao(l.quadril, l.joelho, l.tornozelo, 1.1, -.9) + `L${p1(l.calcanhar)}L${p1(l.ponta)}`));
+    j.bracos.forEach((b, i) => tracar(braco[i], membroMao(b.ombro, b.cotovelo, b.mao, -1, .9)));
+    const lat = [Math.cos(j.tronco), Math.sin(j.tronco)];
+    const meio = soma(mistura(j.quadril, j.pescoco, .5), vezes(lat, 1.4));
+    tracar(tronco, `M${p1(j.quadril)}Q${p1(meio)} ${p1(j.pescoco)}L${p1(j.queixo)}` + (frente || p.abertura ? `M${p1(j.ombros[0])}Q${p1(soma(mistura(j.ombros[0], j.ombros[1], .5), [0, -1.2]))} ${p1(j.ombros[1])}` : ""));
+    cab.setAttribute("transform", `translate(${j.cabeca.join(" ")}) rotate(${Math.round(j.angCabeca * 1800 / Math.PI) / 10}) scale(${p.olhar || 1} 1)`);
+    if (p.boca !== bocaAtual) { tracar(boca, bocas[p.boca] || bocas.sorriso); bocaAtual = p.boca; }
+    atualizarCena?.(p.cena, j);
+    return j.cabeca;
+  }
+  // A translação fica fixa durante o ciclo, inclusive em saltos e no supino.
+  const [cx, cy] = pose(0);
+  grupo.setAttribute("transform", `translate(${x} ${y}) scale(${escala}) translate(${-cx} ${-cy})`);
+  const pai = g.closest(".peca"), carimbo = g.closest(".carimbo");
+  const peca = pai && pecas.find(p => p.g === pai);
+  if (peca || carimbo) {
+    const cena = peca ? pai.closest(".cena") : cenas[carimbo.dataset.cena]?.g;
+    atletas.set(grupo, { pose, peca, carimbo, cena, naTela: !observadorAtletas,
+      pronto: carimbo ? performance.now() + 750 : 0 });
+    observadorAtletas?.observe(grupo);
+  }
+  return grupo;
+}
+
+
+// A mesma âncora vale para a miniatura e para a área de apagamento do carimbo.
+function areaAtleta(acao) {
+  const d = acoes[acao], [x, y, w, h] = d.caixa;
+  const [cx, cy] = resolver(d.pose(d.parada), d.vista).cabeca;
+  return [x - cx, y - cy, w, h];
+}
+
+// O grupo externo conserva a posição e a entrada da peça.
+function efeito(alvo, nome) {
+  let miolo = alvo.querySelector(":scope > .efeito");
+  if (!miolo) {
+    miolo = el("g", { class: "efeito" });
+    miolo.append(...alvo.childNodes);
+    alvo.appendChild(miolo);
+  }
+  miolo.style.transformOrigin = nome === "balancar" ? "center top" : ["pular", "crescer"].includes(nome) ? "center bottom" : "center";
+  miolo.style.setProperty("--efeito", efeitos[nome]);
+  return alvo;
+}
+
+// Cada entrada reúne o símbolo do sistema e um nome para a busca.
+const emojis = {
+  "Expressões": [
+    "😀 sorriso", "😂 rindo com lágrimas", "😊 feliz", "😍 apaixonado", "🥳 festejando",
+    "😎 óculos escuros", "🤔 pensando", "😮 surpresa", "😴 sono", "😬 tensão",
+    "😢 triste", "😭 chorando", "😡 raiva", "😱 susto", "🤯 cabeça explodindo"
+  ],
+  "Pessoas e gestos": [
+    "👤 usuário", "👥 equipe", "👩‍💻 programadora", "👨‍🍳 cozinheiro", "🧑‍🏫 professor",
+    "🙋 pergunta", "👋 aceno", "👍 positivo", "👎 negativo", "👏 aplausos",
+    "🤝 acordo", "🙏 obrigado", "💪 força", "👌 perfeito", "👀 olhos"
+  ],
+  "Projetos e trabalho": [
+    "💡 lâmpada ideia", "🎯 alvo meta", "📊 gráfico de barras", "📈 crescimento", "📉 queda",
+    "📋 lista", "📌 alfinete", "📎 clipe", "📂 pasta aberta", "📄 documento",
+    "🗓️ calendário", "⏰ despertador", "⏳ ampulheta prazo", "💼 trabalho", "🏆 troféu"
+  ],
+  "Tecnologia e comunicação": [
+    "💻 computador", "🖥️ monitor", "📱 celular", "☎️ telefone", "📧 e-mail",
+    "💬 conversa chat", "📢 anúncio", "📷 câmera", "🎥 filmadora", "🎤 microfone",
+    "🎧 fones", "🌐 globo internet", "🤖 robô", "💾 disquete salvar", "📡 antena"
+  ],
+  "Comércio e serviços": [
+    "🏪 loja", "🏦 banco", "🏭 fábrica", "🛒 carrinho", "🛍️ compras",
+    "📦 caixa encomenda", "💰 dinheiro", "💵 notas", "💳 cartão", "🪙 moeda",
+    "🧾 recibo", "🏷️ etiqueta", "🎁 presente", "⭐ estrela avaliação", "🔔 sino aviso"
+  ],
+  "Ferramentas e criação": [
+    "⚙️ engrenagem", "🔧 chave inglesa", "🔨 martelo", "🧰 ferramentas", "🔍 lupa busca",
+    "🔒 cadeado", "🔑 chave", "🛡️ escudo", "🧲 ímã", "✂️ tesoura",
+    "✏️ lápis", "🖌️ pincel", "🎨 paleta de cores", "📐 esquadro", "🧩 quebra-cabeça"
+  ],
+  "Lugares e transporte": [
+    "🏠 casa", "🏢 escritório", "🏫 escola", "🏥 hospital", "📍 pino de mapa",
+    "🗺️ mapa", "🧭 bússola", "🚗 carro", "🚚 caminhão", "🚲 bicicleta",
+    "🚆 trem", "✈️ avião", "🚢 navio", "🚀 foguete", "🏁 bandeira chegada"
+  ],
+  "Alimentos e bebidas": [
+    "🍞 pão", "🥖 baguete", "🥐 croissant", "🥪 sanduíche", "🧀 queijo",
+    "🍕 pizza", "🍔 hambúrguer", "🍎 maçã", "🥗 salada", "🍰 bolo",
+    "🍪 biscoito", "🍩 rosquinha", "☕ café", "🥛 leite", "🧃 suco"
+  ],
+  "Natureza e energia": [
+    "🌱 broto", "🌳 árvore", "🍃 folha", "🌻 girassol", "🐝 abelha",
+    "🦋 borboleta", "🐶 cachorro", "🐱 gato", "🌎 planeta terra", "☀️ sol",
+    "☁️ nuvem", "🌈 arco-íris", "💧 água", "⚡ raio", "🔥 fogo"
+  ],
+  "Sinais e destaques": [
+    "✅ check concluído", "❌ x erro", "⚠️ alerta", "❓ dúvida", "❗ importante",
+    "⛔ proibido", "🟢 verde", "🔴 vermelho", "➡️ direita", "⬅️ esquerda",
+    "🔄 repetir", "♻️ reciclagem", "❤️ coração", "✨ brilho", "🎉 comemoração"
+  ]
+};
+
+const cabeca = el("g", { class: "cena" }, mundo);
+texto(cabeca, 0, 80, projeto.nome, 80, VERDE, "start");
+texto(cabeca, 6, 145, projeto.resumo, 38, "#93a89b", "start");
+
+// Complemento do motor de bonecos, depois de acoes e CENAS.
+;(() => {
+  const mao = (alvo, lado = 1) => ({ alvo, lado });
+  const pe = (x, y = -4, theta = 0) => ({ tornozelo: [x, y], theta });
+  const base = (a = -15, b = 15) => [pe(a), pe(b)];
+  const mover = (no, ponto, graus = 0) =>
+    no.setAttribute("transform", `translate(${p1(ponto)}) rotate(${graus})`);
+  const fino = { "stroke-width": 2.1 };
+  const movel = (pai, cor, nome) => parte(caminho(pai, "", cor), nome);
+
+  // Trabalho e dia a dia
+  const aceno = trilha([[0, [9, 60]], [.2, [48, 6]], [.32, [25, -40]],
+    [.45, [53, -25]], [.58, [25, -40]], [.71, [53, -25]], [.82, [49, 8]], [1, [9, 60]]]);
+  acoes.acenar = {
+    nome: "Acenar", busca: "oi tchau despedida cumprimento", duracao: 2400,
+    parada: .32, vista: "frente", caixa: [-65, -206, 160, 218],
+    pose(t) {
+      t = frac(t);
+      const s = Math.sin(Math.PI * t) ** 2, q = [3 * s, -83], tr = -.045 * s;
+      return {
+        quadril: q, tronco: tr, cabeca: -.09 * s, boca: "sorriso",
+        bracos: [mao([-23, -73]), mao(soma(ombroDe(q, tr, 1), aceno(t)))], pernas: base()
+      };
+    }
+  };
+
+  acoes.digitar = {
+    nome: "Digitar", busca: "trabalho computador teclado mesa escritório", duracao: 2100,
+    parada: .25, vista: "lado", caixa: [-51, -173, 180, 185], cena: "digitar",
+    pose(t) {
+      const a = TAU * frac(t), foco = Math.cos(a), tecla = Math.sin(5 * a);
+      return {
+        quadril: [0, -49], tronco: .17 + .04 * foco, cabeca: .1 + .15 * foco, boca: "reto",
+        bracos: [mao([41 + 4 * foco, -79 - 5 * tecla]), mao([57 - 4 * foco, -79 + 5 * tecla])],
+        pernas: [pe(35), pe(47)], cena: { cursor: .55 + .45 * Math.cos(3 * a) }
+      };
+    }
+  };
+  CENAS.digitar = (L, cor, realce) => {
+    caminho(L.fundo, "M-28 -96L-25 -46H13M-19 -46L-22 0M8 -46L12 0", cor, fino);
+    caminho(L.fundo, "M28 -68H111M102 -68L105 0M69 -68L67 0", cor);
+    caminho(L.fundo, "M33 -70L36 -74H64L67 -70M41 -74V-70M50 -74V-70M59 -74V-70", realce, fino);
+    caminho(L.fundo, "M74 -81L69 -132H93L98 -81ZM87 -80V-69M77 -69H96", realce);
+    caminho(L.fundo, "M76 -120H88M77 -111H84", cor, fino);
+    const cursor = caminho(L.fundo, "M79 -102V-95", cor, fino);
+    return c => cursor.setAttribute("opacity", c.cursor);
+  };
+
+  const atender = trilha([[0, 0], [.08, 0], [.29, 1], [.79, 1], [.98, 0], [1, 0]]);
+  acoes.telefonar = {
+    nome: "Telefonar", busca: "celular ouvido ligação conversar atendimento", duracao: 4100,
+    parada: .52, vista: "frente", caixa: [-86, -207, 175, 219], cena: "telefonar",
+    pose(t) {
+      t = frac(t);
+      const u = atender(t), fala = Math.sin(TAU * 6 * t) * u;
+      const q = [2 * u, -83], cab = .12 * u + .045 * fala;
+      const ouvido = soma(cabecaDe(q, 0, cab), [23, 6]);
+      const alvo = mistura([26, -77], ouvido, u);
+      alvo[0] += 28 * Math.sin(Math.PI * u);
+      return {
+        quadril: q, tronco: 0, cabeca: cab, boca: fala > .2 ? "aberto" : "sorriso",
+        bracos: [mao([-22 - 23 * u, -74 - 34 * u - 8 * fala]), mao(alvo)],
+        pernas: base(), cena: { u, fala }
+      };
+    }
+  };
+  CENAS.telefonar = (L, cor, realce) => {
+    const aparelho = el("g", {}, L.frente);
+    caminho(aparelho, retangulo(-7, -16, 14, 29, 3), realce, { fill: FUNDO });
+    caminho(aparelho, "M-2 -11H2M0 8h.3", cor, fino);
+    const som = caminho(aparelho, "M13 -10Q18 -6 13 -2M18 -14Q27 -6 18 2", realce, fino);
+    return (c, j) => {
+      mover(aparelho, j.bracos[1].mao, 22 - 30 * c.u);
+      som.setAttribute("opacity", c.u * .5 + .5 * c.fala);
+    };
+  };
+
+  const alavanca = trilha([[0, -.65], [.16, -.65], [.43, .52], [.68, .52], [.94, -.65], [1, -.65]]);
+  acoes.operar_maquina = {
+    nome: "Operar máquina", busca: "indústria painel alavanca controle fábrica", duracao: 3100,
+    parada: .48, vista: "lado", caixa: [-48, -208, 176, 220], cena: "operar_maquina",
+    pose(t) {
+      const a = alavanca(frac(t)), tr = .19 + .22 * a;
+      return {
+        quadril: [5 * a, -81], tronco: tr, cabeca: .08 - tr * .5, boca: "reto",
+        bracos: [mao(soma([54, -89], vezes(direcao(a), 35))), mao([46, -89])],
+        pernas: base(-16, 16), cena: { a }
+      };
+    }
+  };
+  CENAS.operar_maquina = (L, cor, realce) => {
+    caminho(L.fundo, "M46 0V-89H109V0ZM77 -89V-144H108V-89M54 -68H101M54 -59H81", cor, fino);
+    caminho(L.fundo, "M83 -118Q92 -137 102 -118M84 -99H89M96 -99H101", realce);
+    const ponteiro = caminho(L.fundo, "M0 0V-10", realce, fino);
+    const haste = movel(L.frente, realce, "alavanca");
+    const pega = caminho(L.frente, circulo(5), realce, { fill: FUNDO });
+    return (c, j) => {
+      const m = j.bracos[0].mao;
+      tracar(haste, "M54 -89L" + p1(m));
+      mover(pega, m);
+      mover(ponteiro, [92, -114], c.a * 65);
+    };
+  };
+
+  const indicar = trilha([[0, [23, -75]], [.21, [63, -136]], [.36, [63, -136]],
+    [.54, [69, -151]], [.77, [69, -151]], [.91, [54, -110]], [1, [23, -75]]]);
+  acoes.apontar_quadro = {
+    nome: "Apontar para o quadro", busca: "aula gráfico apresentar professor explicar", duracao: 3400,
+    parada: .6, vista: "frente", caixa: [-57, -211, 213, 223], cena: "apontar_quadro",
+    pose(t) {
+      t = frac(t);
+      const u = Math.sin(Math.PI * t) ** 2;
+      return {
+        quadril: [4 * u, -83], tronco: .06 * u, cabeca: .11 * u, boca: u > .5 ? "aberto" : "sorriso",
+        bracos: [mao([-23 + 9 * u, -73 - 15 * u]), mao(indicar(t))],
+        pernas: base(), cena: { u }
+      };
+    }
+  };
+  CENAS.apontar_quadro = (L, cor, realce) => {
+    caminho(L.fundo, retangulo(56, -185, 82, 81, 3), cor, fino);
+    caminho(L.fundo, "M51 -101H143M84 -168H126M84 -122H127", cor, fino);
+    caminho(L.fundo, "M85 -132L95 -143L105 -138L123 -158M113 -157L124 -159L123 -149", realce);
+    const ponta = movel(L.frente, realce, "indicador");
+    return (c, j) => {
+      const m = j.bracos[1].mao;
+      tracar(ponta, `M${p1(m)}L${p1(soma(m, [6 + 5 * c.u, 7 - 9 * c.u]))}`);
+    };
+  };
+
+  // A escada recua dois degraus por ciclo. Durante o apoio o pé acompanha
+  // exatamente a translação do piso, inclusive na vertical.
+  const subida = curva([[.5, [-20, -4], [0, 0]], [.66, [-24, -29]],
+    [.83, [1, -39]], [1, [16, -20], [0, 0]]]);
+  function passo(p) {
+    p = frac(p);
+    if (p <= .5) return pe(16 - 72 * p, -20 + 32 * p);
+    const [x, y] = subida(p);
+    return pe(x, y, .34 * Math.sin(TAU * (p - .5)));
+  }
+  acoes.subir_escadas = {
+    nome: "Subir escadas", busca: "degraus escadaria subida passos", duracao: 1640,
+    parada: .31, vista: "lado", caixa: [-124, -221, 253, 288], cena: "subir_escadas",
+    pose(t) {
+      t = frac(t);
+      const a = TAU * t, pernas = [passo(t), passo(t + .5)];
+      const y = quadrilAltura(-85 + 6 * Math.cos(2 * a), 0, pernas.map(l => l.tornozelo), false);
+      return {
+        quadril: [0, y], tronco: .18 + .04 * Math.cos(2 * a), cabeca: -.06, boca: "sorriso",
+        bracos: [-1, 1].map(s => ({ a1: s * .51 * Math.cos(a) - .15, a2: 1.1 })),
+        pernas, cena: { t }
+      };
+    }
+  };
+  CENAS.subir_escadas = (L, cor, realce) => {
+    const pisos = Array.from({ length: 9 }, () => caminho(L.chao, "M0 16V0H36", realce));
+    return c => pisos.forEach((no, i) => {
+      const k = i - 3 - 2 * c.t;
+      mover(no, [4 + 36 * k, -16 - 16 * k]);
+      no.setAttribute("opacity", limitar(2.6 - Math.abs(k + .5), 0, 1));
+    });
+  };
+
+  const impulso = curva([[0, 0], [.18, 19, 0], [.29, 0, 0], [.71, 0, 0], [.8, 17, 0], [1, 0]]);
+  const balanco = trilha([[0, 0], [.18, -.9], [.35, 1.25, "sai2"], [.62, 1], [.8, -.6], [1, 0]]);
+  acoes.saltar = {
+    nome: "Saltar obstáculo", busca: "pular barreira salto atletismo", duracao: 1800,
+    parada: .5, vista: "lado", caixa: [-128, -274, 256, 286], cena: "saltar",
+    pose(t) {
+      t = frac(t);
+      const u = limitar((t - .29) / .42, 0, 1), h = 4 * u * (1 - u);
+      const dobra = impulso(t), giro = balanco(t);
+      return {
+        quadril: [0, -82 + dobra - 60 * h], tronco: .09 + .018 * dobra, cabeca: -.08,
+        boca: dobra > 8 ? "esforco" : "sorriso",
+        bracos: [{ a1: giro, a2: .65 }, { a1: giro - .38, a2: .47 }],
+        pernas: [pe(8 + 17 * h, -4 - 79 * h, -.2 * h), pe(-9 - 21 * h, -4 - 85 * h, .9 * h)],
+        cena: { x: 208 * (1 - 2 * t) }
+      };
+    }
+  };
+  CENAS.saltar = (L, cor, realce) => {
+    const barra = el("g", {}, L.fundo);
+    caminho(barra, "M-14 0H13M0 -1V-32", cor);
+    caminho(barra, "M-13 -32H13V-40H-13ZM-7 -33L-3 -39M3 -33L7 -39", realce, fino);
+    return c => {
+      mover(barra, [limitar(c.x, -104, 104), 0]);
+      barra.setAttribute("opacity", limitar((104 - Math.abs(c.x)) / 29, 0, 1));
+    };
+  };
+
+  // Centro da pedivela em (10, -36). O apoio do pé fica sobre o pedal.
+  acoes.pedalar = {
+    nome: "Pedalar", busca: "bicicleta bike ciclismo passeio", duracao: 1250,
+    parada: .08, vista: "lado", caixa: [-98, -213, 221, 227], cena: "pedalar",
+    pose(t) {
+      const a = TAU * frac(t);
+      return {
+        quadril: [0, -96 + Math.sin(2 * a)], tronco: .52 + .035 * Math.cos(2 * a),
+        cabeca: -.49, boca: "sorriso", bracos: [mao([61, -103]), mao([72, -106])],
+        pernas: [1, -1].map(s => pe(6 + s * 19 * Math.cos(a), -40 + s * 19 * Math.sin(a))),
+        cena: { a }
+      };
+    }
+  };
+  CENAS.pedalar = (L, cor, realce) => {
+    const rodas = [-50, 77].map(x => {
+      const roda = el("g", { transform: `translate(${x} -34)` }, L.fundo);
+      caminho(roda, circulo(34), cor);
+      return caminho(roda, "M-32 0H32M0 -32V32M-23 -23L23 23M-23 23L23 -23", cor,
+        { opacity: .35, "stroke-width": 1.6 });
+    });
+    caminho(L.fundo, "M-50 -34L3 -75L55 -76L10 -36ZM10 -36L0 -91M77 -34L50 -98L72 -106", realce);
+    caminho(L.fundo, "M-12 -92H10M61 -103L72 -106", cor);
+    const manivela = movel(L.fundo, realce, "pedivela");
+    return (c, j) => {
+      rodas.forEach(no => mover(no, [0, 0], c.a / GRAU * 2));
+      const [a, b] = j.pernas.map(l => soma(l.tornozelo, [4, 4]));
+      tracar(manivela, `M${p1(a)}L${p1(b)}m-7 0h14M${p1(a)}m-7 0h14`);
+    };
+  };
+
+  acoes.nadar = {
+    nome: "Nadar", busca: "natação crawl piscina água braçadas ondas", duracao: 1750,
+    parada: .23, vista: "lado", caixa: [-115, -130, 261, 170], cena: "nadar",
+    pose(t) {
+      const a = TAU * frac(t);
+      return {
+        quadril: [0, -44 + 2 * Math.cos(2 * a)], tronco: 1.5, cabeca: -.62 + .12 * Math.sin(a),
+        boca: "o", bracos: [a, a + Math.PI].map(f => ({
+          a1: Math.PI / 2 - f + .32 * Math.sin(f), a2: -.24 - .85 * Math.sin(f) ** 2
+        })),
+        pernas: [-1, 1].map(s => pe(-77, -43 + 12 * s * Math.sin(3 * a), -1.48)),
+        cena: { a }
+      };
+    }
+  };
+  CENAS.nadar = (L, cor, realce) => {
+    const ondas = [L.fundo, L.frente].map((pai, i) => movel(pai, realce, "onda" + i));
+    return c => ondas.forEach((no, i) => {
+      const y = -42 + 25 * i, x = -92 + 6 * Math.cos(c.a + i);
+      let d = `M${x} ${y}`;
+      for (let k = 0; k < 10; k++) d += `q11 ${(k % 2 ? 9 : -9)} 22 0`;
+      tracar(no, d);
+    });
+  };
+
+  acoes.dancar = {
+    nome: "Dançar", busca: "dança festa música ritmo", duracao: 1860,
+    parada: .25, vista: "frente", caixa: [-113, -225, 226, 237], cena: "dancar",
+    pose(t) {
+      const a = TAU * frac(t), s = Math.sin(a), pulso = Math.cos(2 * a);
+      return {
+        quadril: [11 * s, -76 + 5 * pulso], tronco: -.18 * s, cabeca: .29 * s, boca: "aberto",
+        bracos: [-1, 1].map(k => ({ a1: k * (1.25 + .68 * k * s), a2: k * (1.12 - .27 * pulso) })),
+        pernas: [-1, 1].map(k => pe(22 * k, -4 - 16 * Math.max(0, -k * s) ** 2)),
+        cena: { s }
+      };
+    }
+  };
+  CENAS.dancar = (L, cor, realce) => {
+    const notas = [-1, 1].map(() => caminho(L.fundo,
+      "M0 0Q-11 -3 -10 5Q-8 10 0 5V-14Q9 -12 8 -6", realce, fino));
+    return c => notas.forEach((no, i) => mover(no, i ? [90, -169 + 8 * c.s] : [-88, -131 - 9 * c.s], 14));
+  };
+
+  const empurrao = trilha([[0, 0], [.15, 0], [.47, .6, "io2"], [.57, .6], [.82, 1], [1, 1]]);
+  acoes.empurrar_caixa = {
+    nome: "Empurrar caixa", busca: "carga força mudança transporte", duracao: 2800,
+    parada: .34, vista: "lado", caixa: [-83, -198, 245, 218], cena: "empurrar_caixa",
+    pose(t) {
+      t = frac(t);
+      // A câmera acompanha a carga. Um pé avança enquanto o outro sustenta o peso.
+      const u = empurrao(t), forca = Math.sin(TAU * u) ** 2;
+      const x = 68 + 9 * forca;
+      const passo = (fase, inicio) => {
+        const v = limitar(fase, 0, 1);
+        return pe(inicio + 44 * (EASE.io2(v) - u), -4 - 11 * Math.sin(Math.PI * v));
+      };
+      const pernas = [passo(2 * u, -22), passo(2 * u - 1, 2)];
+      const y = quadrilAltura(-74 + 4 * forca, 0, pernas.map(l => l.tornozelo), false);
+      return {
+        quadril: [0, y], tronco: .42 + .16 * forca, cabeca: -.36, boca: "esforco",
+        bracos: [mao([x, -92]), mao([x, -106])], pernas, cena: { u }
+      };
+    }
+  };
+  CENAS.empurrar_caixa = (L, cor, realce) => {
+    const caixa = el("g", {}, L.frente);
+    caminho(caixa, "M0 0V-113H73V0ZM0 -80H73", realce);
+    caminho(caixa, "M29 -113V-95L37 -99L45 -95V-113M24 -23V-51L17 -43M24 -51L31 -43M43 -23V-51L36 -43M43 -51L50 -43M16 -17H51", cor, fino);
+    const chao = movel(L.chao, cor, "chaoCaixa");
+    return (c, j) => {
+      mover(caixa, [j.bracos[0].mao[0], 0]);
+      tracar(chao, marcasChao(c.u, 44, 22));
+    };
+  };
+
+  const desequilibrio = curva([[0, 0], [.19, .07], [.41, 1, 0], [.59, .63], [.76, .2], [1, 0]]);
+  const recuperar = trilha([[0, [13, -4]], [.25, [13, -4]], [.44, [9, -33]],
+    [.57, [44, -24]], [.66, [48, -4]], [.8, [48, -4]], [.9, [31, -22]], [1, [13, -4]]]);
+  acoes.tropecar = {
+    nome: "Tropeçar", busca: "tropeço pedra equilíbrio susto quase cair", duracao: 2300,
+    parada: .41, vista: "lado", caixa: [-55, -207, 213, 219], cena: "tropecar",
+    pose(t) {
+      t = frac(t);
+      const u = desequilibrio(t), x = 23 * u, pernas = [{ tornozelo: recuperar(t) }, pe(-12)];
+      return {
+        quadril: [x, quadrilAltura(-80 + 19 * u, x, pernas.map(l => l.tornozelo), false)],
+        tronco: .09 + .99 * u, cabeca: -.4 * u, boca: u > .34 ? "o" : "sorriso",
+        bracos: [{ a1: .1 + 1.19 * u, a2: .35 }, { a1: -.22 - 1.46 * u, a2: .23 }],
+        pernas, cena: { u }
+      };
+    }
+  };
+  CENAS.tropecar = (L, cor, realce) => {
+    caminho(L.chao, "M25 0Q26 -16 34 -13L42 0Z", realce);
+    const susto = caminho(L.frente, "M9 -23L13 -33M21 -16L31 -22M26 -5H36", realce, fino);
+    return (c, j) => {
+      mover(susto, j.cabeca);
+      susto.setAttribute("opacity", c.u);
+    };
+  };
+
+  // Duplas em perfis opostos. Cada pessoa usa coordenadas locais e o
+  // segundo esqueleto é refletido em torno do ponto de encontro.
+  const distancia = 116;
+  function pessoa(alvo, inclinacao) {
+    return {
+      quadril: [0, -82], tronco: inclinacao, cabeca: -.4 * inclinacao, boca: "sorriso",
+      bracos: [mao(alvo), mao([-10, -74])], pernas: base(13, -14)
+    };
+  }
+  const cumprimento = trilha([[0, 0], [.08, 0], [.27, 1], [.73, 1], [.94, 0], [1, 0]]);
+  const aperto = curva([[0, -107], [.27, -107, 0], [.38, -116], [.49, -103],
+    [.6, -115], [.73, -107, 0], [1, -107]]);
+  acoes.apertar_maos = {
+    nome: "Apertar as mãos", busca: "dupla aperto cumprimento parceria acordo", duracao: 2650,
+    parada: .38, vista: "lado", caixa: [-42, -205, 200, 217], cena: "apertar_maos",
+    pose(t) {
+      t = frac(t);
+      const u = cumprimento(t), alvo = mistura([9, -73], [distancia / 2, aperto(t)], u);
+      const parceiro = pessoa(alvo, .17 * u);
+      return { ...pessoa(alvo, .2 * u), cena: { parceiro, distancia } };
+    }
+  };
+
+  // Ida e devolução: quem solta só recolhe a mão após o outro segurar.
+  const entrega = trilha([[0, 0], [.07, 0], [.28, .5], [.34, .5], [.51, 1],
+    [.6, 1], [.76, .5], [.82, .5], [1, 0]]);
+  acoes.entregar_objeto = {
+    nome: "Entregar objeto", busca: "dupla envelope documento passar receber troca", duracao: 4400,
+    parada: .3, vista: "lado", caixa: [-42, -205, 200, 217], cena: "entregar_objeto",
+    pose(t) {
+      const u = entrega(frac(t)), y = -99 - 15 * Math.sin(Math.PI * u);
+      const envelope = [37 + 42 * u, y];
+      function participante(v) {
+        const soltar = Math.max(0, 2 * v - 1);
+        const alvo = [22 + 42 * Math.min(.5, v), y];
+        return pessoa(mistura(alvo, [9, -73], soltar), .17 * (1 - Math.abs(2 * v - 1)));
+      }
+      return { ...participante(u), cena: { parceiro: participante(1 - u), distancia, envelope } };
+    }
+  };
+
+  function dupla(L, cor, realce) {
+    const g = el("g", { transform: `translate(${distancia} 0) scale(-1 1)` }, L.fundo);
+    const longe = el("g", { opacity: .42 }, g);
+    const tronco = movel(g, realce, "parceiroTronco");
+    const pernas = [g, longe].map((pai, i) => movel(pai, realce, "parceiroPerna" + i));
+    const bracos = [g, longe].map((pai, i) => movel(pai, realce, "parceiroBraco" + i));
+    const cab = el("g", {}, g);
+    caminho(cab, circulo(OSSO.cabeca), realce, { fill: FUNDO });
+    caminho(cab, "M9 -4.5l.4 .3", realce);
+    caminho(cab, BOCAS.lado.sorriso, realce, fino);
+    return c => {
+      const j = resolver(c.parceiro, "lado");
+      tracar(tronco, `M${p1(j.quadril)}L${p1(j.pescoco)}L${p1(j.queixo)}`);
+      j.pernas.forEach((l, i) => tracar(pernas[i],
+        membroMao(l.quadril, l.joelho, l.tornozelo, 1.1, -.9) + `L${p1(l.calcanhar)}L${p1(l.ponta)}`));
+      j.bracos.forEach((b, i) => tracar(bracos[i], membroMao(b.ombro, b.cotovelo, b.mao, -1, .9)));
+      mover(cab, j.cabeca, j.angCabeca / GRAU);
+    };
+  }
+  CENAS.apertar_maos = dupla;
+  CENAS.entregar_objeto = (L, cor, realce) => {
+    const atualizar = dupla(L, cor, realce);
+    const carta = el("g", {}, L.frente);
+    caminho(carta, "M-15 -10H15V10H-15Z", cor, { fill: FUNDO, ...fino });
+    caminho(carta, "M-14 -9L0 2L14 -9", cor, fino);
+    return c => {
+      atualizar(c);
+      mover(carta, c.envelope);
+    };
+  };
+})();
+
+// ===== ADDON: EFEITOS EXTRAS (giz, metamorfose e cenas-kit) =====
+// Roda no mesmo escopo do motor, depois de CENAS e efeito() e antes do BLOCO 2.
+// Usa do motor: el, risco, caixa, texto, seta, icone, amao, lerCaminho, sorteio, misturar, efeitos, efeito, pecas e atletas.
+// O CSS abaixo precisa estar na página: scripts/build.mjs coloca no fim do estilo do modelo.
+//
+//   maoComGiz(g, [[100, 300], [250, 260], [400, 300]], { cor: LARANJA });
+//   efeito(icone(g, 700, 390, "estrela"), "giz");            // ou "apagar_giz"
+//   metamorfose(g, formasGiz.semente, formasGiz.arvore, { x: 700, y: 390, depois: [formasGiz.grafico] });
+//   cenasKit.fabrica(g, 700, 410, 1, { titulo: "fábrica" });
+//
+// Tudo sai igual a cada abertura (sementes fixas). Com "reduzir movimento" ligado, fica o desenho pronto e parado.
+
+const EFEITOS_EXTRAS_CSS = `
+  /* ----- efeitos extras: giz, metamorfose e cenas-kit ----- */
+  .po-giz path { opacity:0; }
+  .mao-com-giz:not(.ciclo) .giz-mao { opacity:0; }
+  @media (prefers-reduced-motion:no-preference) {
+    .po-giz path.grao { animation:po_de_giz var(--volta) linear var(--vez) infinite backwards; }
+    .desenha .po-giz path.grao { animation-delay:calc(var(--inicio) + .75s + var(--vez)); }
+    .mao-com-giz .po-giz path.grao { animation:none; }
+    .mao-com-giz.ciclo path.giz-traco, .desenha .mao-com-giz path.giz-traco {
+      animation:var(--traco) var(--volta) linear calc(var(--inicio, 0ms) + var(--espera)) var(--vezes) backwards; }
+    .mao-com-giz.ciclo .giz-mao, .desenha .mao-com-giz .giz-mao {
+      animation:var(--rota) var(--volta) linear calc(var(--inicio, 0ms) + var(--espera)) var(--vezes) backwards; }
+    .mao-com-giz.ciclo .po-giz path.grao, .desenha .mao-com-giz .po-giz path.grao {
+      animation:po_de_giz var(--volta) linear calc(var(--inicio, 0ms) + var(--espera) + var(--vez)) var(--vezes) backwards; }
+    .desenha .mao-com-giz .giz-mao path { animation:none; }
+    .anima-kit { transform-box:fill-box; transform-origin:var(--eixo, center); animation:var(--anima) infinite; }
+    .peca:not(.visivel) :is(.anima-kit, .giz-mao, path.giz-traco, .po-giz path.grao) { animation:none !important; }
+  }
+  @keyframes giz {
+    0%,10% { opacity:1; clip-path:inset(-8% -8% -8% -8%) fill-box; }
+    16% { opacity:0; clip-path:inset(-8% -8% -8% -8%) fill-box; }
+    16.1% { opacity:0; clip-path:inset(-8% 108% -8% -8%) fill-box; }
+    17% { opacity:1; clip-path:inset(-8% 108% -8% -8%) fill-box; }
+    60%,100% { opacity:1; clip-path:inset(-8% -8% -8% -8%) fill-box; }
+  }
+  @keyframes apagar_giz {
+    0%,25% { opacity:1; clip-path:inset(-8% -8% -8% -8%) fill-box; }
+    60% { opacity:.8; clip-path:inset(-8% -8% -8% 108%) fill-box; }
+    78% { opacity:0; clip-path:inset(-8% -8% -8% 108%) fill-box; }
+    78.1% { opacity:0; clip-path:inset(-8% -8% -8% -8%) fill-box; }
+    92%,100% { opacity:1; clip-path:inset(-8% -8% -8% -8%) fill-box; }
+  }
+  @keyframes po_de_giz {
+    0% { opacity:0; transform:none; }
+    2% { opacity:.85; transform:none; animation-timing-function:ease-in; }
+    24%,100% { opacity:0; transform:translate(var(--vento), var(--queda)); }
+  }
+  @keyframes giz_traco {
+    0% { stroke-dasharray:1; stroke-dashoffset:1; }
+    70%,100% { stroke-dasharray:1; stroke-dashoffset:0; }
+  }
+  @keyframes giz_traco_ciclo {
+    0% { stroke-dasharray:1; stroke-dashoffset:1; opacity:1; }
+    70% { stroke-dasharray:1; stroke-dashoffset:0; }
+    90% { stroke-dasharray:1; stroke-dashoffset:0; opacity:1; }
+    98%,100% { stroke-dasharray:1; stroke-dashoffset:0; opacity:0; }
+  }
+  @keyframes kit_fumaca {
+    0% { opacity:0; transform:translate(0, 10px) scale(.6); }
+    30% { opacity:.9; }
+    100% { opacity:0; transform:translate(9px, -16px) scale(1.12); }
+  }
+  @keyframes kit_esteira { to { transform:translateX(150px); } }
+  @keyframes kit_esteira_entra { 0% { opacity:0; } 25%,100% { opacity:1; } 100% { transform:translateX(150px); } }
+  @keyframes kit_esteira_sai { 0%,70% { opacity:1; } 100% { opacity:0; transform:translateX(150px); } }
+  @keyframes kit_girar { to { transform:rotate(360deg); } }
+  @keyframes kit_girar_volta { to { transform:rotate(-360deg); } }
+  @keyframes kit_vaivem { 0%,100% { transform:rotate(-4deg); } 50% { transform:rotate(5deg); } }
+  @keyframes kit_flutuar { 0%,100% { transform:translateY(5px); } 50% { transform:translateY(-6px); } }
+  @keyframes kit_deriva { 0%,100% { transform:translateX(-12px); } 50% { transform:translateX(12px); } }
+  @keyframes kit_chama { 0%,100% { transform:scale(1); } 22% { transform:scale(.94,.84); } 47% { transform:scale(1.03,1.06); } 71% { transform:scale(.97,.9); } }
+  @keyframes kit_brilho { 0%,100% { opacity:1; } 50% { opacity:.25; } }
+  @keyframes kit_janela { 0%,46%,96%,100% { opacity:1; } 50%,92% { opacity:.18; } }
+  @keyframes kit_passeio { 0% { opacity:0; transform:none; } 6%,92% { opacity:1; } 100% { opacity:0; transform:translateX(1110px); } }
+`;
+
+Object.assign(efeitos, { giz: "giz 3.6s linear", apagar_giz: "apagar_giz 3.6s linear" });
+// Nomes para a biblioteca do quadro; o build soma estes aos rótulos do motor.
+const rotulosExtras = { giz: "riscar com giz", apagar_giz: "apagar o giz" };
+
+// ----- pó de giz: grãos que caem quando o giz (ou o apagador) passa por eles -----
+// pontos: [x, y, momento em ms dentro da volta]
+function poDeGiz(pai, pontos, { cor = BRANCO, tam = 2, queda = 26, volta = 3600, semente = 7 } = {}) {
+  const g = el("g", { class: "po-giz", "pointer-events": "none", "aria-hidden": "true" }, pai), r = sorteio(semente);
+  g.style.setProperty("--volta", volta + "ms");
+  for (const [x, y, vez] of pontos) {
+    const grao = risco(g, `M${fmt(x + r() * tam)} ${fmt(y + r() * tam)}l${fmt(tam * .3)} ${fmt(tam * .2)}`, cor,
+      { class: "grao", "stroke-width": fmt(tam * (1 + r() * .35)), amplitude: .1 });
+    grao.style.cssText = `--vez:${Math.round(vez)}ms;--vento:${fmt(r() * queda * .35)}px;--queda:${fmt(queda * (1 + r() * .3))}px`;
+  }
+  return g;
+}
+
+// efeito(alvo, "giz") e efeito(alvo, "apagar_giz") usam o mesmo caminho do motor e ganham o pó.
+const efeitoDoMotor = efeito;
+efeito = function (alvo, nome) {
+  alvo.querySelector(":scope > .po-giz")?.remove();
+  efeitoDoMotor(alvo, nome);
+  if (nome !== "giz" && nome !== "apagar_giz") return alvo;
+  let b;
+  try { b = alvo.getBBox(); } catch { return alvo; }
+  if (!b.width || !b.height) return alvo; // ainda fora da página: fica só o traço
+  const [comeco, trecho] = nome === "giz" ? [.17, .43] : [.25, .35], volta = 3600, n = 12;
+  const r = sorteio(misturar(nome)), lado = Math.max(b.width, b.height);
+  const pontos = Array.from({ length: n }, (_, k) => {
+    const f = (k + .5) / n;
+    return [b.x + b.width * f, b.y + b.height * (.55 + r() * .35), volta * (comeco + trecho * f)];
+  });
+  poDeGiz(alvo, pontos, { tam: lado * (nome === "giz" ? .025 : .034), queda: lado * .3, volta, semente: misturar(nome) });
+  return alvo;
+};
+
+// ----- mão que desenha com giz -----
+// Curva suave que passa por todos os pontos; suave: false liga os pontos com retas.
+function caminhoPorPontos(pontos, suave = true) {
+  let d = "M" + p1(pontos[0]);
+  for (let i = 1; i < pontos.length; i++) {
+    const a = pontos[i - 1], b = pontos[i];
+    if (!suave) { d += "L" + p1(b); continue; }
+    const antes = pontos[i - 2] || a, depois = pontos[i + 1] || b;
+    d += `C${p1(soma(a, vezes(menos(b, antes), 1 / 6)))} ${p1(menos(b, vezes(menos(depois, a), 1 / 6)))} ${p1(b)}`;
+  }
+  return d;
+}
+// A ponta do giz fica em 0,0 e a mão desce para a direita (cerca de 75 x 80 com escala 1).
+function desenharMaoGiz(pai, corMao, corGiz) {
+  const c = (d, extra = {}) => risco(pai, d, corMao, { "stroke-width": 2.6, amplitude: .7, "stroke-linejoin": "round", ...extra });
+  risco(pai, "M1.5 1.5L25 25", corGiz, { "stroke-width": 7, amplitude: .5 });
+  // punho, palma e polegar em um contorno só; depois, os dedos dobrados sobre o giz
+  c("M50 80C42 70 26 64 20 50C16 41 13 32 17 27C21 23 27 26 30 32C29 23 30 15 36 14C41 13 44 17 45 22C48 18 54 19 56 25C60 23 65 26 66 32C70 44 68 54 74 64Z", { fill: FUNDO });
+  c("M30 32Q32 40 38 42M45 22Q47 29 45 35M56 25Q57 32 55 37M19 45Q25 47 29 42");
+  c("M46 84L78 65", { stroke: LARANJA, "stroke-width": 3.4 });
+}
+let idMaoGiz = 0;
+// pontos: um traço contínuo [[x, y], ...]. Para vários traços, chame de novo com outro atraso.
+// opcoes: cor, corMao, duracao (ms do traço), atraso (ms), escala (da mão), espessura, suave, semente e
+// repetir (true: em ciclo; false: desenha uma vez, na entrada da peça, e a mão sai).
+function maoComGiz(g, pontos, opcoes = {}) {
+  const { cor = BRANCO, corMao = BRANCO, duracao = 1800, atraso = 0, escala = 1, espessura = 4, suave = true, repetir = false } = opcoes;
+  const grupo = el("g", { class: "mao-com-giz" + (repetir ? " ciclo" : "") }, g);
+  if (!pontos || pontos.length < 2) return grupo;
+  const base = caminhoPorPontos(pontos, suave), semente = opcoes.semente ?? misturar(base);
+  const traco = risco(grupo, amao(base, { semente, amplitude: 1.6 }), cor, { reto: true, class: "giz-traco", "stroke-width": espessura, "stroke-linejoin": "round" });
+  const total = traco.getTotalLength(), volta = Math.round(duracao / .7), rota = "rota_giz_" + (++idMaoGiz);
+  const em = f => { const p = traco.getPointAtLength(total * f); return [p.x, p.y]; };
+  const variaveis = { "--volta": volta + "ms", "--espera": atraso + "ms", "--vezes": repetir ? "infinite" : 1,
+    "--traco": repetir ? "giz_traco_ciclo" : "giz_traco", "--rota": rota };
+  for (const [nome, valor] of Object.entries(variaveis)) grupo.style.setProperty(nome, valor);
+
+  // A mão percorre o próprio traço: mesmos 70% da volta e mesmo ritmo, com um leve jogo de punho.
+  const r = sorteio(semente), N = limitar(Math.ceil(total / 14), 12, 60), fim = em(1);
+  const pos = ([x, y], giro = 0) => `transform:translate(${fmt(x)}px,${fmt(y)}px) rotate(${fmt(giro)}deg)`;
+  let quadros = `0%{opacity:0;${pos(em(0))}}2%{opacity:1}`;
+  for (let i = 1; i <= N; i++) quadros += `${(70 * i / N).toFixed(2)}%{${pos(em(i / N), i === N ? 0 : r() * 3)}}`;
+  quadros += `82%{opacity:1;${pos(soma(fim, [10, 8]))}}92%,100%{opacity:0;${pos(soma(fim, [26, 20]))}}`;
+  el("style", {}, grupo).textContent = `@keyframes ${rota}{${quadros}}`;
+
+  const n = limitar(Math.round(total / 24), 6, 26);
+  poDeGiz(grupo, Array.from({ length: n }, (_, k) => {
+    const f = (k + .5) / n;
+    return [...soma(em(f), [0, espessura]), f * duracao];
+  }), { cor, tam: Math.max(1.6, espessura * .55), queda: 30 * escala, volta, semente: semente + 1 });
+  const mao = el("g", { class: "giz-mao", transform: `translate(${p1(fim)})` }, grupo);
+  desenharMaoGiz(el("g", { transform: `scale(${escala})` }, mao), corMao, cor);
+  return grupo;
+}
+
+// ----- metamorfose de giz -----
+// Formas prontas, centradas em 0,0 e com cerca de 200 de altura.
+const formasGiz = {
+  semente: "M0 62C-34 44 -32 0 0 -18C32 0 34 44 0 62ZM0 -18Q3 -38 20 -44",
+  arvore: "M0 22C-58 36 -88 -18 -52 -46C-54 -92 8 -104 24 -76C68 -84 88 -20 52 0C46 20 20 28 0 22ZM0 98Q-4 60 0 22",
+  grafico: "M-72 90V38H-40V90ZM-94 -88V98H98M-14 90V-4H18V90ZM44 90V-52H76V90Z"
+};
+// Transforma um subcaminho em linha densa que pode ser lida por comprimento (u de 0 a 1).
+function medirTraco(sub) {
+  const pts = [sub.inicio], quinas = [0];
+  for (const t of sub.trechos) {
+    const a = pts[pts.length - 1], n = t.t === "L" ? 1 : 16;
+    for (let k = 1; k <= n; k++) {
+      const u = k / n, v = 1 - u;
+      pts.push(t.t === "L" ? t.p : [0, 1].map(i => t.t === "Q" ? v * v * a[i] + 2 * v * u * t.c[i] + u * u * t.p[i]
+        : v ** 3 * a[i] + 3 * v * v * u * t.c1[i] + 3 * v * u * u * t.c2[i] + u ** 3 * t.p[i]));
+    }
+    quinas.push(pts.length - 1);
+  }
+  const linha = poli(pts.length > 1 ? pts : [pts[0], pts[0]]);
+  const ate = [0];
+  for (let i = 1; i < linha.pts.length; i++) ate.push(ate[i - 1] + distancia(linha.pts[i - 1], linha.pts[i]));
+  return { em: linha.em, total: linha.total, fechado: sub.fechado, quinas: quinas.map(i => linha.total ? ate[i] / linha.total : 0) };
+}
+// Devolve uma função pura fase -> caminho. Fase 0 = primeira forma, 1 = segunda, 2 = terceira...
+function interpolarCaminhos(caminhos, { semente = 23, amplitude = 1.6 } = {}) {
+  const formas = caminhos.map(d => lerCaminho(d).filter(s => s.trechos.length).map(medirTraco));
+  if (formas.length < 2 || formas.some(f => !f.length)) throw new Error("metamorfose: use pelo menos dois caminhos SVG com traços");
+  const partes = Math.max(...formas.map(f => f.length)), r = sorteio(semente);
+  const tracos = Array.from({ length: partes }, (_, k) => {
+    // Quem tem menos traços repete os seus: um risco se divide em dois durante a passagem.
+    const leituras = [];
+    formas.forEach((f, i) => {
+      const s = f[k % f.length];
+      if (!i) return leituras.push({ em: s.em, quinas: s.quinas, fechado: s.fechado });
+      const antes = leituras[i - 1], amostra = Array.from({ length: 24 }, (_, j) => j / 24);
+      const centrar = pts => { const m = vezes(pts.reduce(soma), 1 / pts.length); return pts.map(p => menos(p, m)); };
+      const alvo = centrar(amostra.map(antes.em));
+      // Escolhe por onde começar e para que lado ir, para a forma não se torcer no caminho.
+      let melhor = null;
+      for (const lado of [1, -1]) for (const desvio of s.fechado && antes.fechado ? amostra : [0]) {
+        const ler = s.fechado && antes.fechado ? u => s.em(frac(desvio + lado * u)) : u => s.em(lado > 0 ? u : 1 - u);
+        const custo = centrar(amostra.map(ler)).reduce((t, p, j) => t + distancia(p, alvo[j]) ** 2, 0);
+        if (!melhor || custo < melhor.custo - 1e-6) melhor = { custo, lado, desvio, ler };
+      }
+      const { lado, desvio, ler } = melhor;
+      leituras.push({ em: ler, fechado: s.fechado,
+        quinas: s.quinas.map(q => s.fechado && antes.fechado ? frac(lado * (q - desvio)) : lado > 0 ? q : 1 - q) });
+    });
+    // As quinas de todas as formas entram na amostra, então cada uma aparece inteira na sua vez.
+    const us = [...Array.from({ length: 49 }, (_, j) => j / 48), ...leituras.flatMap(l => l.quinas)]
+      .sort((a, b) => a - b).filter((u, j, lista) => !j || u - lista[j - 1] > 1e-5);
+    const f1 = r() * Math.PI, f2 = r() * Math.PI, f3 = r() * Math.PI;
+    const torto = us.map(u => [Math.sin(TAU * 3 * u + f1) * .6 + Math.sin(TAU * 7 * u + f3) * .3, Math.sin(TAU * 4 * u + f2) * .6 + Math.sin(TAU * 6 * u + f1) * .3]);
+    // Traço curto treme menos, para não ficar serrilhado.
+    return leituras.map((l, i) => {
+      const a = amplitude * Math.min(1, formas[i][k % formas[i].length].total / 320);
+      return us.map((u, j) => soma(l.em(u), vezes(torto[j], a)));
+    });
+  });
+  return fase => {
+    const f = limitar(fase, 0, formas.length - 1), i = Math.min(Math.floor(f), formas.length - 2), u = f - i;
+    return tracos.map(t => "M" + t[i].map((p, j) => p1(mistura(p, t[i + 1][j], u))).join("L")).join("");
+  };
+}
+function misturarCores(a, b, u) {
+  const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  return "#" + mistura(rgb(a), rgb(b), u).map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
+}
+// opcoes: x, y, escala, cor, cores (uma por forma, em #rrggbb), depois (mais caminhos), duracao e pausa (ms),
+// repetir (padrão true: a última volta para a primeira), semente, espessura.
+// Com t (0 a 1) o desenho fica parado nesse ponto. grupo.definir(t) muda o ponto na mão.
+function metamorfose(g, caminhoA, caminhoB, opcoes = {}) {
+  const { x = 0, y = 0, escala = 1, cor = VERDE, depois = [], duracao = 1500, pausa = 900, repetir = true, semente = 23, espessura = 3.2 } = opcoes;
+  const formas = [caminhoA, caminhoB, ...depois], ultima = formas.length - 1;
+  const lista = repetir ? [...formas, caminhoA] : formas;
+  const caminhoEm = interpolarCaminhos(lista, { semente });
+  const cores = lista.map((_, i) => opcoes.cores?.[(i % formas.length) % opcoes.cores.length] ?? cor);
+  const grupo = el("g", { class: "metamorfose", transform: `translate(${x} ${y}) scale(${escala})` }, g);
+  const no = risco(grupo, "", cores[0], { "stroke-width": espessura, "stroke-linejoin": "round" });
+  let faseAtual = null;
+  const mostrarFase = fase => {
+    if (fase === faseAtual) return;
+    faseAtual = fase;
+    const i = Math.min(Math.floor(fase), lista.length - 2);
+    no.setAttribute("d", caminhoEm(fase));
+    no.setAttribute("stroke", cores[i] === cores[i + 1] ? cores[i] : misturarCores(cores[i], cores[i + 1], fase - i));
+  };
+  grupo.definir = t => mostrarFase(limitar(t, 0, 1) * ultima);
+  if (opcoes.t !== undefined) { grupo.definir(opcoes.t); return grupo; }
+
+  const parado = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion:reduce)") : { matches: false };
+  const trecho = pausa + duracao;
+  function pose(tempo) {
+    if (parado.matches) return mostrarFase(ultima); // sem movimento, fica o resultado
+    const volta = repetir ? (tempo / trecho) % (lista.length - 1) : tempo / trecho;
+    if (volta >= lista.length - 1) return mostrarFase(lista.length - 1);
+    const i = Math.floor(volta);
+    mostrarFase(i + EASE.io(limitar(((volta - i) * trecho - pausa) / duracao, 0, 1)));
+  }
+  pose(0);
+  // Entra no mesmo relógio dos bonecos: só anda na etapa aberta e com a aba visível.
+  const pai = g.closest(".peca"), peca = pai && pecas.find(p => p.g === pai);
+  if (peca) {
+    atletas.set(grupo, { pose, peca, cena: pai.closest(".cena"), naTela: !observadorAtletas, pronto: 0 });
+    observadorAtletas?.observe(grupo);
+  }
+  return grupo;
+}
+
+// ----- cenas-kit -----
+// Cada uma ocupa 1240 x 560 com escala 1 e x, y no centro: use (700, 410) para caber inteira na etapa.
+// opcoes: titulo, rotulos (lista, nas cenas que têm mais textos) e animar (false deixa tudo parado).
+const redondo = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+const quadrado = (x, y, w, h) => `M${x} ${y}H${x + w}V${y + h}H${x}Z`;
+function montarKit(g, nome, x, y, escala, opcoes) {
+  const kit = el("g", { class: "cena-kit", "data-kit": nome, transform: `translate(${x} ${y}) scale(${escala}) translate(-620 -280)` }, g);
+  // grupo com movimento próprio; o atraso negativo só desencontra as peças
+  const mover = (animacao, eixo, pai = kit) => {
+    const m = el("g", opcoes.animar === false ? {} : { class: "anima-kit" }, pai);
+    m.style.setProperty("--anima", animacao);
+    if (eixo) m.style.setProperty("--eixo", eixo);
+    return m;
+  };
+  return { kit, mover };
+}
+function pessoaKit(pai, x, y, cor) {
+  risco(pai, redondo(x, y, 24), cor, { "stroke-width": 3 });
+  risco(pai, `M${x - 9} ${y - 4}h.5M${x + 9} ${y - 4}h.5M${x - 9} ${y + 8}Q${x} ${y + 16} ${x + 9} ${y + 8}`, cor, { "stroke-width": 3, amplitude: .8 });
+}
+
+const cenasKit = {
+  // Áreas: prédio 40-480 · esteira 500-1010 · caminhão 1045-1215 · rótulos abaixo do chão
+  fabrica(g, x, y, escala = 1, opcoes = {}) {
+    const { titulo = "fábrica", rotulos: nomes = ["entrada", "produção", "entrega"] } = opcoes;
+    const { kit, mover } = montarKit(g, "fabrica", x, y, escala, opcoes);
+    risco(kit, "M20 500H1220", BRANCO, { duplo: true });
+    risco(kit, "M40 500V230L150 160V230L260 160V230L370 160V230H480V500", AZUL, { "stroke-width": 3, duplo: true });
+    risco(kit, "M402 228L410 100H442L450 228M406 124H446", AZUL, { "stroke-width": 3 });
+    [0, 1, 2].forEach(k => risco(mover(`kit_fumaca 3.6s ease-out ${-1.2 * k}s`), redondo(426 + k * 9, 76 - k * 24, 11 + k * 2), BRANCO, { "stroke-width": 2 }));
+    [85, 195, 305].forEach((jx, k) => {
+      risco(kit, quadrado(jx, 270, 70, 56), LARANJA);
+      risco(mover(`kit_janela ${5 + k}s linear ${-1.7 * k}s`), `M${jx + 35} 274V322M${jx + 4} 298H${jx + 66}`, LARANJA);
+    });
+    caixa(kit, 75, 370, 270, 76, VERDE);
+    texto(kit, 210, 419, titulo, 34);
+    risco(kit, "M384 500V392H452V500M438 450h.6", AZUL, { "stroke-width": 3 });
+    // esteira
+    risco(kit, "M512 402H998Q1016 418 998 436H512Q494 418 512 402Z", BRANCO, { "stroke-width": 3 });
+    risco(kit, "M560 440V498M950 440V498M740 440V498", BRANCO);
+    for (let k = 0; k < 7; k++) {
+      const rolo = mover("kit_girar 2.4s linear");
+      risco(rolo, redondo(530 + k * 75, 419, 11) + `M${530 + k * 75} 410V428`, CINZA, { amplitude: .6 });
+    }
+    ["kit_esteira_entra", "kit_esteira", "kit_esteira_sai"].forEach((anima, k) =>
+      icone(mover(`${anima} 4.2s linear`), 540 + k * 150, 370, "caixa", 60, LARANJA));
+    icone(mover("kit_girar 9s linear"), 640, 200, "engrenagem", 120, VERDE);
+    icone(mover("kit_girar_volta 6s linear"), 790, 240, "engrenagem", 80, AZUL);
+    icone(kit, 1130, 443, "caminhao", 170, VERDE);
+    [260, 755, 1130].forEach((cx, k) => nomes[k] && texto(kit, cx, 545, nomes[k], 28, "#93a89b"));
+    return kit;
+  },
+
+  // Áreas: quadro 40-680 · mesa abaixo dele · professor 700-820 · alunos 850-1220
+  sala_de_aula(g, x, y, escala = 1, opcoes = {}) {
+    const { titulo = "aula de hoje", rotulos: nomes = ["2 + 2 = 4", "dúvidas?"] } = opcoes;
+    const { kit, mover } = montarKit(g, "sala_de_aula", x, y, escala, opcoes);
+    risco(kit, "M20 500H1220", BRANCO, { duplo: true });
+    caixa(kit, 40, 20, 640, 310, AZUL, { vazia: true });
+    texto(kit, 360, 78, titulo, 36, VERDE);
+    texto(kit, 210, 172, nomes[0] ?? "", 40);
+    risco(kit, "M430 104V206H620", BRANCO);
+    risco(kit, "M446 190L490 160L532 172L602 116M584 114L603 115L600 134", LARANJA, { "stroke-width": 3 });
+    const sublinhado = [[90, 244], [170, 234], [250, 247], [330, 235], [420, 243]];
+    if (opcoes.animar === false) risco(kit, caminhoPorPontos(sublinhado), LARANJA, { "stroke-width": 4 });
+    else maoComGiz(kit, sublinhado, { cor: LARANJA, duracao: 2600, repetir: true, escala: .8 });
+    // mesa do professor
+    risco(kit, "M60 408H350V426H60ZM84 428V498M326 428V498", LARANJA, { "stroke-width": 3 });
+    icone(kit, 140, 373, "livro", 66, VERDE);
+    icone(kit, 270, 377, "cafe", 54, BRANCO);
+    // professor
+    pessoaKit(kit, 770, 240, BRANCO);
+    risco(kit, "M770 265V385M770 385L744 498M770 385L798 498M770 296L734 306L702 270M770 296L806 330L798 372", BRANCO, { "stroke-width": 3 });
+    icone(mover("kit_vaivem 3s ease-in-out"), 790, 100, "relogio", 90, AZUL);
+    // alunos
+    [930, 1130].forEach((ax, k) => {
+      pessoaKit(kit, ax, 300, k ? VERDE : LARANJA);
+      risco(kit, `M${ax} 325V392M${ax} 350L${ax - 36} 388` + (k ? "" : `M${ax} 350L${ax + 36} 388`), k ? VERDE : LARANJA, { "stroke-width": 3 });
+      risco(kit, `M${ax - 76} 396H${ax + 76}V412H${ax - 76}ZM${ax - 60} 414V498M${ax + 60} 414V498`, AZUL, { "stroke-width": 3 });
+    });
+    risco(mover("kit_vaivem 1.8s ease-in-out", "left bottom"), "M1130 350L1172 318L1180 252M1172 262L1181 250L1190 263", VERDE, { "stroke-width": 3 });
+    icone(mover("kit_brilho 2.6s ease-in-out"), 930, 205, "lampada", 80, LARANJA);
+    if (nomes[1]) texto(kit, 1110, 150, nomes[1], 32, BRANCO);
+    return kit;
+  },
+
+  // Áreas: lua e saída à esquerda · foguete 520-720 · planeta e chegada à direita
+  foguete(g, x, y, escala = 1, opcoes = {}) {
+    const { titulo = "lançamento", rotulos: nomes = ["destino"] } = opcoes;
+    const { kit, mover } = montarKit(g, "foguete", x, y, escala, opcoes);
+    [[60, 50], [350, 70], [430, 210], [70, 290], [330, 300], [780, 60], [820, 270], [1190, 40], [1200, 300], [470, 40]].forEach(([ex, ey], k) =>
+      risco(mover(`kit_brilho ${2.2 + k % 4 * .6}s ease-in-out ${-.7 * k}s`), `M${ex - 9} ${ey}H${ex + 9}M${ex} ${ey - 9}V${ey + 9}`, k % 3 ? BRANCO : LARANJA));
+    risco(kit, redondo(200, 160, 62), BRANCO, { "stroke-width": 3 });
+    risco(kit, redondo(180, 140, 12) + redondo(224, 172, 16) + redondo(178, 190, 7), BRANCO);
+    // foguete
+    const nave = mover("kit_flutuar 2.8s ease-in-out");
+    risco(nave, "M620 30C672 84 682 170 672 310H568C558 170 568 84 620 30Z", BRANCO, { "stroke-width": 3.4, duplo: true });
+    risco(nave, "M588 78Q620 92 652 78M567 268H674", VERDE, { "stroke-width": 3 });
+    risco(nave, redondo(620, 160, 28), AZUL, { "stroke-width": 3 });
+    risco(nave, "M606 156Q610 144 622 142", AZUL);
+    risco(nave, "M566 224Q520 256 522 340L568 308M674 224Q720 256 718 340L672 308M592 312L584 336H656L648 312", LARANJA, { "stroke-width": 3 });
+    const chama = mover("kit_chama .7s linear", "center top", nave);
+    risco(chama, "M590 342Q576 404 620 462Q664 404 650 342", LARANJA, { "stroke-width": 3.4 });
+    risco(chama, "M606 344Q600 384 620 416Q640 384 634 344", BRANCO, { "stroke-width": 2.6 });
+    [540, 596, 648, 700].forEach((fx, k) => risco(mover(`kit_fumaca 2.8s ease-out ${-.7 * k}s`), redondo(fx, 508 + k % 2 * 10, 22 + k % 2 * 6), BRANCO));
+    // planeta com anel: a parte de trás do anel fica interrompida
+    const planeta = mover("kit_vaivem 7s ease-in-out");
+    risco(planeta, redondo(1010, 160, 78), VERDE, { "stroke-width": 3 });
+    risco(planeta, "M952 126Q1000 142 1062 112M944 194Q1010 214 1070 190", VERDE);
+    risco(planeta, "M936 142C880 176 878 204 946 192C1034 178 1140 124 1144 98C1144 84 1112 84 1074 106", LARANJA, { "stroke-width": 3 });
+    caixa(kit, 60, 400, 330, 90, LARANJA);
+    texto(kit, 225, 456, titulo, 34);
+    seta(kit, [426, 445, 492, 440, 512, 374], LARANJA);
+    if (nomes[0]) {
+      caixa(kit, 850, 400, 330, 90, VERDE);
+      texto(kit, 1015, 456, nomes[0], 34);
+      seta(kit, [1015, 362, 1034, 315, 1015, 268], VERDE);
+    }
+    return kit;
+  },
+
+  // Áreas: prédios 60-665 · loja, casa e árvore 695-1100 · prédio 1130-1210 · rua abaixo de 500
+  cidade(g, x, y, escala = 1, opcoes = {}) {
+    const { titulo = "cidade" } = opcoes;
+    const { kit, mover } = montarKit(g, "cidade", x, y, escala, opcoes);
+    risco(kit, "M20 500H1220", BRANCO, { duplo: true });
+    risco(kit, "M20 556H1220", BRANCO);
+    const r = sorteio(41);
+    const predio = (px, topo, w, cor, colunas) => {
+      risco(kit, `M${px} 500V${topo}H${px + w}V500`, cor, { "stroke-width": 3, duplo: true });
+      const vao = w / colunas;
+      for (let jy = topo + 26; jy < 440; jy += 52) for (let c = 0; c < colunas; c++) {
+        const sorte = r(), jx = px + vao * (c + .5) - 10;
+        const pai = sorte > .25 ? mover(`kit_janela ${fmt(6 + sorte * 5)}s linear ${fmt(-9 * sorte)}s`) : kit;
+        risco(pai, quadrado(fmt(jx), jy, 20, 26), sorte > -.3 ? LARANJA : CINZA, { amplitude: 1 });
+      }
+      risco(kit, `M${px + w / 2 - 13} 498V462H${px + w / 2 + 13}V498`, cor);
+    };
+    predio(60, 240, 130, AZUL, 3);
+    predio(215, 130, 120, VERDE, 3);
+    risco(kit, "M275 128V72M262 92H288", VERDE);
+    risco(mover("kit_brilho 1.6s ease-in-out"), redondo(275, 62, 6), LARANJA, { "stroke-width": 3 });
+    predio(365, 290, 150, BRANCO, 4);
+    predio(545, 180, 120, AZUL, 3);
+    predio(1130, 320, 80, VERDE, 2);
+    icone(kit, 762, 451, "loja", 126, LARANJA);
+    icone(kit, 912, 451, "casa", 126, VERDE);
+    risco(kit, "M1050 498Q1046 460 1050 420M1050 446L1068 430", LARANJA, { "stroke-width": 3.4 });
+    risco(mover("kit_vaivem 5s ease-in-out", "center bottom"), "M1050 420C1010 428 992 388 1016 368C1012 332 1056 322 1068 344C1098 340 1110 388 1086 402C1082 418 1064 424 1050 420Z", VERDE, { "stroke-width": 3 });
+    icone(mover("kit_girar 40s linear"), 1120, 110, "sol", 110, LARANJA);
+    icone(mover("kit_deriva 11s ease-in-out"), 440, 120, "nuvem", 90, BRANCO);
+    icone(mover("kit_deriva 14s ease-in-out -4s"), 850, 220, "nuvem", 104, BRANCO);
+    icone(mover("kit_passeio 12s linear"), 62, 528, "caminhao", 48, AZUL);
+    if (titulo) texto(kit, 840, 92, titulo, 44, VERDE);
+    return kit;
+  }
+};
+// ===== fim do addon efeitos-extras =====
+
+// ===== BLOCO 2: CENAS (uma função por etapa, na mesma ordem dos dados) =====
+// Ver references/componentes.md. Área de cada cena: 1400 x 780; desenhe entre y=100 e y=720.
+const bola = (de, cor, fase = 0) => ({ cor, de, ate: de, fase });
+function cartao(pai, x, y, w, h, cor, frase, tam = 30) {
+  caixa(pai, x, y, w, h, cor);
+  texto(pai, x + w / 2, y + h / 2 + tam / 3, frase, tam);
+}
+const visto = (pai, x, y) => risco(pai, `M${x} ${y}l12 14l24 -30`, VERDE, { "stroke-width": 5, class: "visto" });
+
+const desenhos = [
+  // exemplo: conversa entre duas pessoas
+  (e, q, [p1, p2, p3]) => {
+    let g = q(p1);
+    boneco(g, 110, 200); texto(g, 110, 420, "cliente", 30);
+    boneco(g, 1290, 200); texto(g, 1290, 420, "eu", 30);
+    cartao(q(p1, 500), 220, 110, 420, 100, BRANCO, e.pedido);
+    seta(q(p1, 1300), [656, 160, 900, 110, 1220, 190], LARANJA, bola(p1, LARANJA));
+    e.perguntas.forEach((frase, k) => {
+      g = q(p2, k * 600);
+      const y = 240 + k * 105;
+      cartao(g, 500, y, 400, 80, AZUL, frase, 27);
+      seta(q(p2, k * 600 + 800), [1210, 250 + k * 55, 1050, y + 40, 918, y + 40], AZUL, bola(p2, AZUL, k * .2));
+    });
+    g = q(p3);
+    cartao(g, 500, 590, 400, 120, VERDE, e.combinado);
+    seta(q(p3, 800), [1270, 450, 1200, 660, 918, 650], VERDE, bola(p3, VERDE));
+    seta(q(p3, 800), [482, 650, 200, 660, 120, 450], VERDE, bola(p3, VERDE, .3));
+  },
+  // exemplo: várias entradas, um centro, um resultado
+  (e, q, [p1, p2, p3]) => {
+    e.entradas.forEach((nome, k) => cartao(q(p1, k * 400), 60, 160 + k * 190, 300, 120, LARANJA, nome));
+    cartao(q(p2), 540, 300, 320, 220, AZUL, e.centro, 36);
+    e.entradas.forEach((_, k) => seta(q(p2, 800 + k * 200), [378, 220 + k * 190, 460, 220 + k * 190, 522, 350 + k * 60], LARANJA, bola(p2, LARANJA, k * .15)));
+    const g = q(p3);
+    cartao(g, 1050, 340, 300, 140, VERDE, e.saida);
+    seta(q(p3, 800), [876, 410, 950, 370, 1032, 410], VERDE, bola(p3, VERDE));
+  },
+  // exemplo: ciclo de ajuste e lista conferida
+  (e, q, [p1, p2, p3]) => {
+    cartao(q(p1), 200, 160, 300, 110, VERDE, "testar");
+    cartao(q(p2), 600, 420, 300, 110, LARANJA, "ajustar");
+    seta(q(p2, 800), [516, 210, 750, 220, 750, 402], LARANJA, bola(p2, LARANJA));
+    seta(q(p2, 1200), [584, 475, 350, 470, 350, 288], VERDE, bola(p2, VERDE, .3));
+    const g = q(p3);
+    caixa(g, 1020, 160, 340, 420, VERDE, { tracejada: true, vazia: true });
+    e.lista.forEach((item, k) => {
+      const linha = q(p3, 400 + k * 450), y = 270 + k * 100;
+      visto(linha, 1070, y - 8);
+      texto(linha, 1140, y, item, 30, BRANCO, "start");
+    });
+    seta(q(p3, 800), [916, 475, 980, 440, 1002, 400], VERDE, bola(p3, VERDE));
+  }
+];
+// ===== fim do bloco 2 =====
+
+const cenas = projeto.etapas.map((e, i) => {
+  const linha = Math.floor(i / 3), col = linha ? 2 - (i % 3) : i % 3;
+  const x = col * (LARG + VAO), y = TOPO + linha * (ALT + VAO);
+  const g = el("g", { class: "cena", transform: `translate(${x} ${y})` }, mundo);
+  const passos = [i * 3 + 1, i * 3 + 2, i * 3 + 3];
+  const q = (passo, atraso = 0) => peca(g, passo, atraso);
+  const c = q(passos[0]);
+  el("path", { d: amao(retangulo(0, 0, 58, 58, 10), { amplitude: 2, fechar: true }), fill: "#22c55e" }, c);
+  texto(c, 29, 42, i + 1, 32, "#03130a");
+  texto(c, 78, 42, e.titulo, 46, BRANCO, "start");
+  risco(c, `M78 62Q300 ${58 + tremor(6)} 520 62`, VERDE, { duplo: true });
+  texto(c, LARG - 10, 42, e.prazo, 36, LARANJA, "end");
+  desenhos[i](e, q, passos);
+  return { g, x, y };
+});
+
+const ligacoes = el("g", { class: "cena" }, mundo);
+cenas.slice(1).forEach((b, i) => {
+  const a = cenas[i], q = peca(ligacoes, i * 3 + 4);
+  if (a.y !== b.y) seta(q, [a.x + 1135, a.y + 730, a.x + 1220, a.y + ALT + 80, b.x + 1135, b.y - 14], VERDE);
+  else if (b.x > a.x) seta(q, [a.x + 1385, a.y + 390, a.x + 1480, a.y + 340, b.x - 10, b.y + 390], VERDE);
+  else seta(q, [a.x - 10, a.y + 390, a.x - 90, a.y + 340, b.x + LARG + 10, b.y + 390], VERDE);
+});
+const rabiscos = el("g", {}, mundo);
+
+// ----- conferência: nada pode ficar por cima de outra coisa -----
+// Roda sozinha ao abrir e avisa no console (console.warn). Também dá para chamar conferirSobreposicoes().
+// Confere, em cada etapa: textos, caixas, ícones, emojis, bonecos e vistos que se cruzam; texto que sai da caixa;
+// seta que passa por cima de texto, figura ou caixa; cruzamento entre hastes; seta antecipada; peça fora da área.
+function conferirSobreposicoes() {
+  const avisos = [], porGrupo = new Map(pecas.map(p => [p.g, p]));
+  cenas.forEach((cena, i) => {
+    const base = cena.g.getCTM?.();
+    if (!base) throw new Error("Cena sem matriz SVG");
+    const inversa = base.inverse();
+    const naCena = (no, b) => {
+      const m = inversa.multiply(no.getCTM());
+      const xs = [], ys = [];
+      for (const [x, y] of [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]]) {
+        xs.push(m.a * x + m.c * y + m.e);
+        ys.push(m.b * x + m.d * y + m.f);
+      }
+      return { x1: Math.min(...xs), y1: Math.min(...ys), x2: Math.max(...xs), y2: Math.max(...ys) };
+    };
+    const ordem = no => {
+      const p = porGrupo.get(no.closest(".peca"));
+      return p ? p.passo * 1e6 + p.atraso : 0;
+    };
+    const passo = no => porGrupo.get(no.closest(".peca"))?.passo ?? i * 3 + 1;
+    const itens = [];
+    cena.g.querySelectorAll("text").forEach(t => {
+      if (t.closest(".atleta")) return;
+      const b = t.getBBox();
+      if (t.classList.contains("emoji")) return itens.push({ tipo: "figura", nome: "emoji " + t.textContent, no: t, c: naCena(t, b) });
+      // Só o corpo das letras: a caixa do navegador inclui o espaço vazio da fonte.
+      const tam = +t.getAttribute("font-size"), y = +t.getAttribute("y");
+      itens.push({ tipo: "texto", nome: `texto "${t.textContent}"`, no: t, c: naCena(t, { x: b.x, y: y - .72 * tam, width: b.width, height: .9 * tam }) });
+    });
+    cena.g.querySelectorAll(".caixa").forEach(g => itens.push({ tipo: "caixa", nome: "caixa", no: g, c: naCena(g, g.getBBox()) }));
+    cena.g.querySelectorAll(".icone, .boneco, .atleta, .visto").forEach(g => {
+      const nome = g.classList.contains("visto") ? "visto" : g.classList.contains("icone") ? "ícone" : "boneco";
+      if (!g.parentNode.closest(".atleta")) itens.push({ tipo: "figura", nome, no: g, c: naCena(g, g.getBBox()) });
+    });
+    // Dá nome à caixa pelo texto de dentro, para o aviso ser fácil de achar.
+    for (const cx of itens.filter(o => o.tipo === "caixa")) {
+      const dentroDela = itens.find(o => o.tipo === "texto" && o.c.x1 >= cx.c.x1 && o.c.x2 <= cx.c.x2 && o.c.y1 >= cx.c.y1 && o.c.y2 <= cx.c.y2);
+      if (dentroDela) cx.nome = `caixa de "${dentroDela.no.textContent}"`;
+    }
+    const cruza = (a, b, folga = 0) => a.x1 < b.x2 - folga && b.x1 < a.x2 - folga && a.y1 < b.y2 - folga && b.y1 < a.y2 - folga;
+    const contem = (a, b, folga = 0) => b.x1 >= a.x1 - folga && b.x2 <= a.x2 + folga && b.y1 >= a.y1 - folga && b.y2 <= a.y2 + folga;
+    const dentroPonto = (c, [x, y], folga = 0) => x > c.x1 + folga && x < c.x2 - folga && y > c.y1 + folga && y < c.y2 - folga;
+    const avisar = (no, msg) => avisos.push(`etapa ${i + 1}, passo ${passo(no)}: ${msg}`);
+    const cabe = { x1: -10, y1: -10, x2: LARG + 10, y2: ALT + 10 };
+    itens.forEach((a, k) => {
+      if (!contem(cabe, a.c)) avisar(a.no, `${a.nome} sai da área da cena (1400 x 780)`);
+      for (const b of itens.slice(k + 1)) {
+        if (!cruza(a.c, b.c, 1)) continue;
+        if ((a.tipo === "caixa" && contem(a.c, b.c, 3)) || (b.tipo === "caixa" && contem(b.c, a.c, 3))) continue;
+        const [primeiro, depois] = ordem(a.no) <= ordem(b.no) ? [a, b] : [b, a];
+        if ([a.tipo, b.tipo].sort().join() === "caixa,texto") {
+          const t = a.tipo === "texto" ? a : b;
+          avisar(t.no, `${t.nome} sai da ${t === a ? b.nome : a.nome} ou encosta na borda`);
+        } else avisar(depois.no, `${depois.nome} fica por cima de ${primeiro.nome}`);
+      }
+    });
+    const trajetos = [];
+    cena.g.querySelectorAll("path.seta").forEach(s => {
+      const total = s.getTotalLength(), m = inversa.multiply(s.getCTM());
+      const pontos = Array.from({ length: 25 }, (_, k) => {
+        const p = s.getPointAtLength(total * k / 24);
+        return [m.a * p.x + m.c * p.y + m.e, m.b * p.x + m.d * p.y + m.f];
+      });
+      const meio = pontos.slice(2, -2), ini = pontos[0], fim = pontos[24];
+      // Compare os segmentos amostrados, inclusive quando as setas entram em passos diferentes.
+      const lado = (a, b, p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+      const cruzaTrecho = (a, b, c, d) => lado(a, b, c) * lado(a, b, d) < 0 && lado(c, d, a) * lado(c, d, b) < 0;
+      for (const anterior of trajetos) {
+        if (pontos.some((b, j) => j && anterior.some((d, k) => k && cruzaTrecho(pontos[j - 1], b, anterior[k - 1], d)))) {
+          avisar(s, "seta cruza outra seta");
+        }
+      }
+      trajetos.push(pontos);
+      for (const o of itens) {
+        if (o.tipo === "texto" && meio.some(p => dentroPonto(o.c, p, 2))) avisar(s, `seta passa por cima de ${o.nome}`);
+        else if (o.tipo === "figura" && meio.some(p => dentroPonto(o.c, p, 10))) avisar(s, `seta passa por cima de ${o.nome}`);
+        else if (o.tipo === "caixa") {
+          const dentroCaixa = p => dentroPonto(o.c, p, 14);
+          if (!(dentroPonto(o.c, ini) && dentroPonto(o.c, fim)) && meio.some(dentroCaixa)) avisar(s, `seta atravessa ${o.nome}`);
+          const encosta = p => dentroPonto({ x1: o.c.x1 - 20, y1: o.c.y1 - 20, x2: o.c.x2 + 20, y2: o.c.y2 + 20 }, p) && !dentroPonto(o.c, p, 14);
+          if ((encosta(fim) || encosta(ini)) && ordem(o.no) >= ordem(s)) avisar(s, `seta deve entrar depois de ${o.nome}, que ela liga`);
+        }
+      }
+    });
+  });
+  const unicos = [...new Set(avisos)];
+  for (const a of unicos) console.warn("LiveChalk · sobreposição · " + a);
+  if (!unicos.length) console.info("LiveChalk · conferência: nada sobreposto.");
+  return unicos;
+}
+
+// ----- câmera e passos -----
+const TOTAL = cenas.length * 3;
+const tudo = [0, 0, Math.min(cenas.length, 3) * (LARG + VAO) - VAO, TOPO + Math.ceil(cenas.length / 3) * (ALT + VAO) - VAO];
+const reduzir = matchMedia("(prefers-reduced-motion:reduce)");
+const automatico = document.getElementById("automatico");
+let vista = tudo.slice(), atual = 0, destaque = true, voo, quadro, timer;
+let ativos = [], inicioFluxo = 0;
+const atrasoFinal = passo => Math.max(0, ...pecas.filter(p => p.passo === passo).map(p => p.atraso));
+
+const confetes = el("g", { "pointer-events": "none", "aria-hidden": "true" }, cenas[cenas.length - 1].g);
+confetes.style.setProperty("--inicio", `${atrasoFinal(TOTAL) + 1250}ms`);
+for (let i = 0; i < 18; i++) {
+  el("path", { class: "confete", d: amao(retangulo(60 + i * 75, 738, 7, 14, 2), { fechar: true }),
+    fill: [VERDE, AZUL, LARANJA][i % 3], style: `--vez:${i * 137 % 400}ms;--vento:${i % 2 ? -10 : 10}px` }, confetes);
+}
+
+function mostrar(v) { vista = v; svg.setAttribute("viewBox", v.join(" ")); }
+function enquadrar([x, y, w, h]) {
+  const W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return vista;
+  const ferramentas = document.querySelector(".ferramentas"), painel = document.querySelector(".painel");
+  const barra = document.querySelector(".barra"), marca = document.getElementById("marca");
+  const estreita = W <= 860;
+  const base = barra.offsetHeight ? barra.offsetHeight + 22 : 12;
+  document.body.style.setProperty("--base", base + "px");
+  const lateral = Math.max(painel.offsetWidth, roteiro.offsetWidth);
+  const m = {
+    e: ferramentas.offsetWidth ? ferramentas.offsetWidth + (estreita ? 14 : 22) : 12,
+    d: !estreita && lateral ? lateral + 34 : 12,
+    c: Math.max(12, marca.offsetHeight ? marca.offsetHeight + 24 : 0, estreita && painel.offsetHeight ? painel.offsetHeight + 16 : 0),
+    b: base + (estreita && roteiro.offsetHeight ? roteiro.offsetHeight + 10 : 0)
+  };
+  const s = Math.max(.001, Math.min((W - m.e - m.d) / w, (H - m.c - m.b) / h));
+  return [x - (m.e + (W - m.e - m.d - w * s) / 2) / s, y - (m.c + (H - m.c - m.b - h * s) / 2) / s, W / s, H / s];
+}
+const nomeCena = () => atual ? Math.floor((atual - 1) / 3) : -1;
+function destino() {
+  const c = cenas[nomeCena()];
+  return enquadrar(c ? [c.x, c.y, LARG, ALT] : tudo);
+}
+
+// A câmera, os rastros e os bonecos dividem um único ciclo.
+let emAcao = [];
+function agendarQuadro() {
+  const precisa = voo || ativos.length || emAcao.length;
+  if (precisa && quadro == null) quadro = requestAnimationFrame(animar);
+  if (!precisa && quadro != null) {
+    cancelAnimationFrame(quadro);
+    quadro = null;
+  }
+}
+function atualizarAtletas() {
+  emAcao = [];
+  const cena = cenas[nomeCena()]?.g;
+  for (const a of atletas.values()) {
+    const visivel = a.peca ? a.peca.g.classList.contains("visivel") : true;
+    if (cena && a.cena === cena && visivel && a.naTela && !document.hidden && !reduzir.matches) {
+      if (a.inicio == null) a.inicio = Math.max(performance.now(), a.peca?.pronto || a.pronto || 0);
+      emAcao.push(a);
+    } else if (a.inicio != null) {
+      a.inicio = null;
+      a.pose(0);
+    }
+  }
+  agendarQuadro();
+}
+document.addEventListener("visibilitychange", atualizarAtletas);
+
+function retirarCarimbos(alvo) {
+  for (const [grupo, a] of atletas) {
+    if (!a.carimbo || (alvo && alvo !== a.carimbo)) continue;
+    observadorAtletas?.unobserve(grupo);
+    atletas.delete(grupo);
+  }
+  atualizarAtletas();
+}
+function animar(agora) {
+  quadro = null;
+  for (const a of emAcao) {
+    if (agora < a.inicio || agora - (a.ultimo ?? -Infinity) < 1000 / 30 - 1) continue;
+    a.pose(agora - a.inicio);
+    a.ultimo = agora;
+  }
+  if (voo) {
+    const p = Math.max(0, Math.min((agora - voo.inicio) / 900, 1));
+    const s = p < .5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2;
+    mostrar(voo.de.map((v, i) => v + (voo.para[i] - v) * s));
+    if (p === 1) voo = null;
+  }
+  for (const f of ativos) {
+    const t = (agora - inicioFluxo) / 2400 - f.fase;
+    if (t < 0) continue;
+    f.pontos.forEach((bola, i) => {
+      const u = (t % 1 - i * .025) / .65;
+      if (u < 0 || u > 1) { bola.setAttribute("opacity", 0); return; }
+      const ponto = f.guia.getPointAtLength(f.comprimento * u);
+      bola.setAttribute("transform", `translate(${ponto.x} ${ponto.y})`);
+
+      bola.setAttribute("opacity", [1, .5, .3, .15][i]);
+    });
+  }
+  agendarQuadro();
+}
+
+function destacar() {
+  const c = nomeCena();
+  cenas.forEach((o, i) => o.g.classList.toggle("apagada", destaque && c >= 0 && i !== c));
+  cabeca.classList.toggle("apagada", destaque && c >= 0);
+  ligacoes.classList.toggle("apagada", destaque && c >= 0);
+}
+function aplicar(anterior) {
+  const entrar = !reduzir.matches && atual > anterior;
+  pecas.forEach(p => {
+    p.g.classList.toggle("visivel", !atual || p.passo <= atual);
+    const desenha = entrar && p.passo === atual;
+    p.g.classList.toggle("desenha", desenha);
+    p.pronto = desenha ? performance.now() + p.atraso + 1000 : 0;
+  });
+  confetes.classList.toggle("festa", entrar && atual === TOTAL);
+  destacar();
+  return entrar;
+}
+
+// só reenquadra: não reinicia entradas nem bolinhas
+function reenquadrar(suave) {
+  if (suave && !reduzir.matches) {
+    voo = { de: vista, para: destino(), inicio: performance.now() };
+    agendarQuadro();
+  } else if (voo) voo.para = destino();
+  else mostrar(destino());
+}
+
+function posicionar(animarCamera, entrando) {
+  voo = null;
+  ativos.forEach(f => f.pontos.forEach(b => b.setAttribute("opacity", 0)));
+  ativos = [];
+  const agora = performance.now();
+  if (!reduzir.matches) {
+    if (animarCamera) voo = { de: vista, para: destino(), inicio: agora };
+    ativos = fluxos.filter(f => atual >= f.de && atual <= f.ate);
+    inicioFluxo = agora + (entrando ? atrasoFinal(atual) + 1100 : 0);
+  }
+  if (!voo) mostrar(destino());
+  atualizarAtletas();
+}
+
+function parar() {
+  clearTimeout(timer);
+  timer = null;
+  automatico.setAttribute("aria-pressed", "false");
+  automatico.textContent = "▶";
+}
+function agendar() {
+  automatico.setAttribute("aria-pressed", "true");
+  automatico.textContent = "Ⅱ";
+  // Mesmo a última peça tem tempo para entrar e mostrar o percurso da bolinha.
+  timer = setTimeout(function avancar() {
+    // A leitura tem seu próprio limite, inclusive se o navegador não emitir "end".
+    if (leitura) timer = setTimeout(avancar, 150);
+    else ir(atual + 1, true);
+  }, atrasoFinal(atual) + 4500);
+}
+function alternar() {
+  if (timer != null) parar();
+  else if (!atual || atual === TOTAL) ir(1, true);
+  else agendar();
+}
+let iniciado = false;
+function ir(n, automaticamente = false) {
+  parar();
+  const anterior = automaticamente && atual === TOTAL ? 0 : atual;
+  const novo = Math.max(0, Math.min(n, TOTAL));
+  if (iniciado && novo === atual) reenquadrar(true);
+  else {
+    cancelarLeitura();
+    atual = novo;
+    atualizarRoteiro();
+    if (narrando && audios[atual]) lerPasso();
+    posicionar(true, aplicar(anterior));
+    iniciado = true;
+  }
+  if (automaticamente && atual < TOTAL) agendar();
+  for (const lista of [botoes, pontos]) {
+    lista.forEach((b, i) => i === atual ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"));
+  }
+  botoes[atual].scrollIntoView({ block: "nearest" });
+}
+
+const nomes = ["quadro inteiro", ...projeto.etapas.flatMap((e, i) => {
+  const t = e.titulo.toLowerCase();
+  return e.passos.map(passo => `${t}: ${passo}`);
+})];
+const botoes = nomes.map((rotulo, i) => {
+  const b = document.createElement("button");
+  b.textContent = i ? `${i}  ${rotulo}` : rotulo;
+  b.onclick = () => ir(i);
+  document.getElementById("passos").appendChild(b);
+  return b;
+});
+const pontos = nomes.map((rotulo, i) => {
+  const p = document.createElement("button");
+  p.title = rotulo;
+  p.onclick = () => ir(i);
+  document.getElementById("pontos").appendChild(p);
+  return p;
+});
+
+// ----- roteiro e narração -----
+const porId = id => document.getElementById(id);
+const roteiro = porId("roteiro"), notas = porId("notas"), narrar = porId("narrar");
+const falas = ["", ...projeto.etapas.flatMap(e => e.passos.map((_, i) =>
+  Array.isArray(e.falas) && typeof e.falas[i] === "string" ? e.falas[i].trim() : ""
+))];
+const audios = ["", ...projeto.etapas.flatMap(e => e.passos.map((_, i) => {
+  const src = Array.isArray(e.audios) && e.audios[i];
+  if (typeof src !== "string") return "";
+  const caminho = src.trim();
+  // Somente caminhos relativos e áudio embutido. Não buscar URLs externas.
+  if (/^data:audio\//i.test(caminho)) return caminho;
+  return /^(?:[a-z][\w+.-]*:|[/\\])|[\x00-\x1f]/i.test(caminho) ? "" : caminho;
+}))];
+const temAudio = audios.some(Boolean);
+let roteiroAnterior = false, inicioRelogio, relogio;
+function atualizarRoteiro() {
+  porId("contador").textContent = `Passo ${atual} de ${TOTAL}`;
+  porId("falaAtual").textContent = falas[atual] || nomes[atual];
+  porId("proximaFala").textContent = atual === TOTAL ? "Fim da apresentação" : falas[atual + 1] || nomes[atual + 1];
+  roteiro.scrollTop = 0;
+}
+function contarTempo() {
+  const segundos = Math.floor((performance.now() - inicioRelogio) / 1000);
+  porId("cronometro").textContent = [Math.floor(segundos / 60), segundos % 60]
+    .map(n => String(n).padStart(2, "0")).join(":");
+}
+function mostrarRoteiro(visivel) {
+  roteiro.hidden = !visivel;
+  document.body.classList.toggle("com-roteiro", visivel);
+  notas.setAttribute("aria-pressed", visivel);
+  notas.setAttribute("aria-expanded", visivel);
+  clearInterval(relogio);
+  if (visivel) {
+    inicioRelogio ??= performance.now();
+    roteiro.scrollTop = 0;
+    contarTempo();
+    relogio = setInterval(contarTempo, 1000);
+  }
+}
+function alternarRoteiro() {
+  mostrarRoteiro(roteiro.hidden);
+  reenquadrar(false);
+  botoes[atual].scrollIntoView({ block: "nearest" });
+}
+notas.onclick = porId("fecharRoteiro").onclick = alternarRoteiro;
+porId("zerar").onclick = () => {
+  inicioRelogio = performance.now();
+  contarTempo();
+};
+
+let narrando = false, leitura = null, aviso;
+function cancelarLeitura() {
+  if (!leitura) return;
+  const anterior = leitura;
+  leitura = null; // Ignora eventos atrasados do áudio anterior.
+  clearTimeout(anterior.limite);
+  if (anterior.audio) {
+    anterior.audio.onended = anterior.audio.onerror = anterior.audio.onplaying = null;
+    anterior.audio.pause();
+  }
+}
+function desligarVoz(mensagem) {
+  cancelarLeitura();
+  narrando = false;
+  narrar.setAttribute("aria-pressed", "false");
+  if (mensagem) avisarVoz(mensagem);
+}
+function avisarVoz(mensagem) {
+  clearTimeout(aviso);
+  porId("avisoVoz").textContent = mensagem;
+  aviso = setTimeout(() => { porId("avisoVoz").textContent = ""; }, 5000);
+}
+// A voz só toca arquivos gerados por um serviço ou gravados pela pessoa.
+function lerPasso() {
+  const src = audios[atual];
+  if (!src) return;
+  const vez = {};
+  leitura = vez;
+  function falhou() {
+    if (leitura !== vez) return;
+    cancelarLeitura();
+    avisarVoz("Não foi possível tocar o áudio deste passo.");
+  }
+  try {
+    const audio = vez.audio = new Audio(src);
+    audio.onended = () => {
+      if (leitura === vez) cancelarLeitura();
+    };
+    audio.onerror = falhou;
+    // Limita a espera pelo início e, depois, por um "ended" que pode nunca chegar.
+    vez.limite = setTimeout(falhou, 8000);
+    audio.onplaying = () => {
+      if (leitura !== vez) return;
+      audio.onplaying = null;
+      clearTimeout(vez.limite);
+      const segundos = Number.isFinite(audio.duration) ? audio.duration : 120;
+      vez.limite = setTimeout(() => {
+        if (leitura === vez) cancelarLeitura();
+      }, Math.min(600000, segundos * 1000 + 10000));
+    };
+    audio.play()?.catch(falhou);
+  } catch { falhou(); }
+}
+function alternarVoz() {
+  clearTimeout(aviso);
+  porId("avisoVoz").textContent = "";
+  if (narrando) return desligarVoz();
+  if (!temAudio) return desligarVoz("Voz: peça ao seu agente para gerar o áudio (ElevenLabs ou outro app) ou envie a sua gravação.");
+  narrando = true;
+  narrar.setAttribute("aria-pressed", "true");
+  lerPasso();
+}
+narrar.onclick = alternarVoz;
+
+// ----- biblioteca e carimbos -----
+const biblioteca = porId("biblioteca"), busca = porId("busca"), codigo = porId("codigo");
+const resultados = porId("resultados"), copiar = porId("copiar"), abrir = porId("abrir");
+const opcoes = porId("opcoes"), configurar = porId("configurar");
+const normalizar = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[-_ ]/g, "");
+const rotulos = {
+  usuario: "usuário", email: "e-mail", calendario: "calendário", relogio: "relógio",
+  caminhao: "caminhão", lampada: "lâmpada", grafico: "gráfico", coracao: "coração",
+  camera: "câmera", lapis: "lápis", banco_de_dados: "banco de dados", codigo: "código",
+  pino_de_mapa: "pino de mapa", trofeu: "troféu", cafe: "café", pao: "pão", balancar: "balançar"
+};
+Object.assign(rotulos, rotulosExtras);
+for (const [nome, a] of Object.entries(acoes)) if (nome.includes("_") && a.nome) rotulos[nome] ??= a.nome.toLowerCase();
+let aba = "emojis", item = "🚀", legenda = "foguete", movimento = "";
+
+function rotular(b, nome) {
+  b.title = nome;
+  b.setAttribute("aria-label", nome);
+}
+document.querySelectorAll("button").forEach(b => rotular(b, b.title || b.getAttribute("aria-label") || b.textContent));
+function atualizarEscolha() {
+  const nomeCor = { [VERDE]: "VERDE", [LARANJA]: "LARANJA", [AZUL]: "AZUL" }[cor] || JSON.stringify(cor);
+  const chamada = Object.hasOwn(acoes, item) ? `atleta(g, 700, 390, "${item}", 1, ${nomeCor})`
+    : Object.hasOwn(icones, item) ? `icone(g, 700, 390, "${item}", 96, ${nomeCor})` : `emoji(g, 700, 390, "${item}", 96)`;
+  codigo.value = movimento ? `efeito(${chamada}, "${movimento}");` : chamada + ";";
+  porId("escolha").textContent = legenda + (movimento ? " · " + (rotulos[movimento] || movimento) : "");
+  copiar.textContent = "Copiar código";
+}
+
+function listar() {
+  resultados.replaceChildren();
+  if (aba === "efeitos" && Object.hasOwn(acoes, item)) {
+    resultados.textContent = "O boneco já tem movimento próprio. Escolha um emoji ou ícone para aplicar uma animação.";
+    return;
+  }
+  const filtro = normalizar(busca.value);
+  const grupos = aba === "emojis" ? emojis : aba === "icones" ? { "Ícones": Object.keys(icones) }
+    : aba === "bonecos" ? { "Bonecos": Object.keys(acoes) }
+    : { "Animar a seleção": ["", ...Object.keys(efeitos)] };
+  for (const [categoria, entradas] of Object.entries(grupos)) {
+    const grade = document.createElement("div");
+    grade.className = aba === "efeitos" ? "grade movimentos" : aba === "bonecos" ? "grade bonecos" : "grade";
+    for (const entrada of entradas) {
+      const simbolo = aba === "emojis" ? entrada.split(" ")[0] : entrada;
+      const nome = aba === "emojis" ? entrada.slice(simbolo.length + 1) : rotulos[entrada] || entrada || "sem efeito";
+      const termos = aba === "bonecos" ? [acoes[simbolo].nome, acoes[simbolo].busca].join(" ") : "";
+      if (!normalizar([categoria, nome, simbolo, termos].join(" ")).includes(filtro)) continue;
+      const b = document.createElement("button");
+      rotular(b, nome);
+      b.setAttribute("aria-pressed", (aba === "efeitos" ? movimento : item) === simbolo);
+      if (aba === "emojis") {
+        b.className = "emoji";
+        b.textContent = simbolo;
+      } else {
+        const mini = el("svg", { viewBox: "0 0 48 48", "aria-hidden": "true" }, b);
+        if (aba === "icones") icone(mini, 24, 24, simbolo, 44, cor);
+        else if (aba === "bonecos") {
+          mini.setAttribute("viewBox", areaAtleta(simbolo).join(" "));
+          atleta(mini, 0, 0, simbolo, 1, cor);
+          b.append(nome);
+        } else {
+          const exemplo = icone(mini, 24, 24, "estrela", 32, LARANJA);
+          if (simbolo) efeito(exemplo, simbolo);
+          b.append(nome);
+        }
+      }
+      b.onclick = () => {
+        if (aba === "efeitos") movimento = simbolo;
+        else {
+          item = simbolo;
+          legenda = nome;
+          if (aba === "bonecos") movimento = "";
+        }
+        marcar("#resultados button", b);
+        atualizarEscolha();
+      };
+      grade.appendChild(b);
+    }
+    if (!grade.childElementCount) continue;
+    const titulo = document.createElement("h3");
+    titulo.textContent = categoria;
+    resultados.append(titulo, grade);
+  }
+  if (!resultados.childElementCount) resultados.textContent = "Nenhum resultado nesta aba.";
+  resultados.scrollTop = 0;
+}
+document.querySelectorAll("[data-aba]").forEach(b => b.onclick = () => {
+  aba = b.dataset.aba;
+  marcar("[data-aba]", b);
+  busca.value = "";
+  listar();
+});
+busca.oninput = listar;
+copiar.onclick = async () => {
+  const linha = codigo.value;
+  try {
+    await navigator.clipboard.writeText(linha);
+  } catch {
+    if (biblioteca.hidden || codigo.value !== linha) return;
+    codigo.focus();
+    codigo.select();
+    try {
+      if (!document.execCommand("copy")) throw new Error();
+    } catch {
+      copiar.textContent = "Use Ctrl/Cmd+C";
+      return;
+    }
+  }
+  if (codigo.value === linha) copiar.textContent = "Copiado!";
+};
+
+function mostrarOpcoes(abrirMenu) {
+  opcoes.hidden = !abrirMenu;
+  configurar.setAttribute("aria-expanded", abrirMenu);
+}
+function fecharBiblioteca(recolher = false) {
+  biblioteca.hidden = true;
+  abrir.setAttribute("aria-expanded", "false");
+  if (!recolher && ferramenta === "carimbo") usar("mover");
+}
+function alternarBiblioteca() {
+  if (apresentando) return;
+  if (!biblioteca.hidden) return fecharBiblioteca();
+  mostrarOpcoes(false);
+  usar("carimbo");
+  biblioteca.hidden = false;
+  abrir.setAttribute("aria-expanded", "true");
+  busca.value = "";
+  atualizarEscolha();
+  listar();
+}
+abrir.onclick = alternarBiblioteca;
+porId("fechar").onclick = () => fecharBiblioteca();
+porId("carimbar").onclick = () => fecharBiblioteca(true);
+configurar.onclick = () => {
+  fecharBiblioteca();
+  mostrarOpcoes(opcoes.hidden);
+};
+
+function carimbar(e) {
+  const [x, y] = aoMundo(e), tam = 56 * vista[2] / svg.clientWidth;
+  const g = el("g", { class: "carimbo", transform: `translate(${x} ${y})` }, rabiscos);
+  if (!reduzir.matches) g.classList.add("desenha");
+  g.style.setProperty("--inicio", "0ms");
+  // A borracha também pega o espaço entre os traços.
+  if (Object.hasOwn(acoes, item)) {
+    const i = cenas.findIndex(c => x >= c.x && x <= c.x + LARG && y >= c.y && y <= c.y + ALT);
+    g.dataset.cena = i < 0 ? nomeCena() : i;
+    const escala = tam / 100;
+    const [esq, topo, w, h] = areaAtleta(item);
+    el("rect", { x: esq * escala, y: topo * escala, width: w * escala, height: h * escala, fill: "transparent" }, g);
+    atleta(g, 0, 0, item, escala, cor);
+    atualizarAtletas();
+  } else {
+    el("rect", { x: -tam / 2, y: -tam / 2, width: tam, height: tam, fill: "transparent" }, g);
+    const desenho = Object.hasOwn(icones, item) ? icone(g, 0, 0, item, tam, cor) : emoji(g, 0, 0, item, tam);
+    if (movimento) efeito(desenho, movimento);
+  }
+  fecharBiblioteca();
+}
+function apagar(e) {
+  let alvo = document.elementFromPoint(e.clientX, e.clientY);
+  while (alvo && alvo.parentNode !== rabiscos) alvo = alvo.parentNode;
+  if (alvo) {
+    if (alvo.classList.contains("carimbo")) retirarCarimbos(alvo);
+    alvo.remove();
+  }
+}
+
+// ----- apresentação: as preferências são independentes da tela cheia -----
+const preferencias = Array.from(document.querySelectorAll("#opcoes input"));
+const chave = "livechalk.apresentacao";
+let apresentando = false, telaDaApresentacao = false, esperaCursor;
+try {
+  const salvas = JSON.parse(localStorage.getItem(chave));
+  if (Array.isArray(salvas)) preferencias.forEach(c => c.checked = salvas.includes(c.value));
+} catch {}
+opcoes.onchange = () => {
+  try { localStorage.setItem(chave, JSON.stringify(preferencias.filter(c => c.checked).map(c => c.value))); }
+  catch {}
+};
+function acordar() {
+  clearTimeout(esperaCursor);
+  document.body.classList.remove("parado");
+  if (apresentando) esperaCursor = setTimeout(() => document.body.classList.add("parado"), 2700);
+}
+addEventListener("pointermove", () => { if (apresentando) acordar(); });
+addEventListener("pointerdown", () => { if (apresentando) acordar(); });
+async function telaCheia(ligar) {
+  try {
+    if (ligar) await document.documentElement.requestFullscreen();
+    else await document.exitFullscreen();
+  } catch {} // O navegador pode negar a tela cheia, inclusive ao abrir um arquivo local.
+}
+function apresentar(ligar) {
+  fecharBiblioteca();
+  mostrarOpcoes(false);
+  gesto = null;
+  apresentando = ligar;
+  document.body.classList.toggle("apresentando", ligar);
+  preferencias.forEach(c => document.body.classList.toggle("com-" + c.value, ligar && c.checked));
+  if (ligar) roteiroAnterior = !roteiro.hidden;
+  mostrarRoteiro(ligar ? porId("manterRoteiro").checked : roteiroAnterior);
+  porId("sair").hidden = !ligar;
+  svg.setAttribute("class", ferramentaAtiva());
+  acordar();
+  reenquadrar(false);
+  botoes[atual].scrollIntoView({ block: "nearest" });
+  if (ligar) {
+    telaDaApresentacao = !document.fullscreenElement;
+    if (telaDaApresentacao) telaCheia(true).then(() => {
+      if (!apresentando && document.fullscreenElement) telaCheia(false);
+    });
+  } else if (telaDaApresentacao && document.fullscreenElement) telaCheia(false);
+}
+document.addEventListener("fullscreenchange", () => {
+  if (apresentando && !document.fullscreenElement) apresentar(false);
+});
+porId("tela").onclick = () => telaCheia(!document.fullscreenElement);
+porId("apresentar").onclick = () => apresentar(true);
+porId("sair").onclick = () => apresentar(false);
+function ferramentasOcultas() {
+  return apresentando && !document.body.classList.contains("com-ferramentas");
+}
+function ferramentaAtiva() {
+  return ferramentasOcultas() ? "mover" : ferramenta;
+}
+
+// ----- ferramentas: mover, caneta, borracha -----
+let ferramenta = "mover", cor = VERDE, gesto = null, moveu = false;
+const aoMundo = e => [vista[0] + e.clientX / svg.clientWidth * vista[2], vista[1] + e.clientY / svg.clientHeight * vista[3]];
+function marcar(seletor, ativo) {
+  document.querySelectorAll(seletor).forEach(b => b.setAttribute("aria-pressed", b === ativo));
+}
+function usar(f) {
+  if (ferramentasOcultas()) return;
+  gesto = null;
+  ferramenta = f;
+  if (f !== "carimbo" && !biblioteca.hidden) fecharBiblioteca();
+  marcar("[data-f]", document.querySelector(`[data-f="${f}"]`));
+  abrir.setAttribute("aria-pressed", f === "carimbo");
+  svg.setAttribute("class", f);
+}
+document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => usar(b.dataset.f));
+document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { cor = b.dataset.c; marcar("[data-c]", b); usar("caneta"); });
+document.getElementById("limpar").onclick = () => {
+  retirarCarimbos();
+  rabiscos.replaceChildren();
+};
+
+svg.addEventListener("click", parar);
+svg.addEventListener("pointerdown", e => {
+  if (e.button !== 0 || gesto) return;
+  mostrarOpcoes(false);
+  parar();
+  voo = null;
+  moveu = false;
+  svg.setPointerCapture(e.pointerId);
+  gesto = { x: e.clientX, y: e.clientY, id: e.pointerId, modo: ferramentaAtiva() };
+  if (gesto.modo === "borracha") apagar(e);
+  if (gesto.modo === "caneta") {
+    const [x, y] = aoMundo(e);
+    gesto.linha = el("path", { d: `M${x} ${y}h.1`, fill: "none", stroke: cor, "stroke-width": 4 * vista[2] / svg.clientWidth, "stroke-linecap": "round", "stroke-linejoin": "round" }, rabiscos);
+  }
+});
+svg.addEventListener("pointermove", e => {
+  if (!gesto || gesto.id !== e.pointerId) return;
+  if (gesto.modo === "caneta") {
+    const [x, y] = aoMundo(e);
+    gesto.linha.setAttribute("d", gesto.linha.getAttribute("d") + `L${x} ${y}`);
+  } else if (gesto.modo === "borracha") apagar(e);
+  else {
+    const dx = e.clientX - gesto.x, dy = e.clientY - gesto.y;
+    if (!moveu && Math.hypot(dx, dy) < 6) return;
+    moveu = true;
+    voo = null;
+    const s = vista[2] / svg.clientWidth;
+    mostrar([vista[0] - dx * s, vista[1] - dy * s, vista[2], vista[3]]);
+    gesto.x = e.clientX;
+    gesto.y = e.clientY;
+  }
+});
+svg.addEventListener("pointerup", e => {
+  if (!gesto || gesto.id !== e.pointerId) return;
+  const { modo, x, y } = gesto;
+  gesto = null;
+  if (moveu || Math.hypot(e.clientX - x, e.clientY - y) >= 6) return;
+  if (modo === "carimbo") carimbar(e);
+  else if (modo === "mover" && apresentando) ir(atual + 1);
+  else if (modo === "mover" && !atual) {
+    const [px, py] = aoMundo(e);
+    const i = cenas.findIndex(c => px >= c.x && px <= c.x + LARG && py >= c.y && py <= c.y + ALT);
+    if (i >= 0) ir(i * 3 + 1);
+  }
+});
+svg.addEventListener("pointercancel", e => {
+  if (gesto && gesto.id === e.pointerId) gesto = null;
+});
+svg.addEventListener("wheel", e => {
+  e.preventDefault();
+  parar();
+  voo = null;
+  const f = e.deltaY > 0 ? 1.12 : 1 / 1.12;
+  if (vista[2] * f < 400 || vista[2] * f > 14000) return;
+  const [px, py] = aoMundo(e);
+  mostrar([px - (px - vista[0]) * f, py - (py - vista[1]) * f, vista[2] * f, vista[3] * f]);
+}, { passive: false });
+
+automatico.onclick = alternar;
+document.getElementById("voltar").onclick = () => ir(atual - 1);
+document.getElementById("avancar").onclick = () => ir(atual + 1);
+document.getElementById("inteiro").onclick = () => ir(0);
+document.getElementById("destaque").onclick = e => {
+  destaque = !destaque;
+  e.target.setAttribute("aria-pressed", destaque);
+  destacar();
+};
+addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    e.preventDefault();
+    if (e.repeat) return;
+    if (!biblioteca.hidden || ferramenta === "carimbo") fecharBiblioteca();
+    else if (!opcoes.hidden) mostrarOpcoes(false);
+    else if (!roteiro.hidden) alternarRoteiro();
+    else if (apresentando) apresentar(false);
+    else ir(0);
+    return;
+  }
+  if (e.target === busca || e.target === codigo || e.target.isContentEditable || e.isComposing) return;
+  const tecla = e.key.toLowerCase();
+  if (["ArrowRight", "PageDown"].includes(e.key)) ir(atual + 1);
+  else if (["ArrowLeft", "PageUp"].includes(e.key)) ir(atual - 1);
+  else if (e.key === "Home") ir(0);
+  else if (e.ctrlKey || e.metaKey || e.altKey) return;
+  else if (tecla === "a" && !e.repeat) alternar();
+  else if (tecla === "n" && !e.repeat) alternarRoteiro();
+  else if (tecla === "l" && !e.repeat) alternarVoz();
+  else if (tecla === "m" && !e.repeat) apresentar(!apresentando);
+  else if (tecla === "b" && !e.repeat) alternarBiblioteca();
+  else if (tecla === "v") usar("mover");
+  else if (tecla === "p") usar("caneta");
+  else if (tecla === "e") usar("borracha");
+  else return;
+  e.preventDefault();
+});
+const tamanho = new ResizeObserver(() => reenquadrar(false));
+tamanho.observe(svg);
+tamanho.observe(document.querySelector(".barra"));
+reduzir.addEventListener("change", () => {
+  aplicar(atual);
+  posicionar(false);
+});
+ir(0);
+// Depois das fontes, porque a largura do texto depende delas. Fora do caminho da primeira pintura.
+(document.fonts?.ready ?? Promise.resolve()).then(() => setTimeout(() => {
+  try { conferirSobreposicoes(); } catch (erro) { console.warn("LiveChalk · não deu para conferir sobreposições:", erro); }
+}, 400));
+</script>
+</body>
+</html>
