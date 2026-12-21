@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quadro do projeto</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Segoe Print","Ink Free","Comic Sans MS",cursive; background:#030806; color:#e8efe9; height:100vh; height:100dvh; overflow:hidden; }
+  #quadro { display:block; width:100%; height:100%; cursor:grab; touch-action:none; user-select:none; }
+  #quadro.caneta { cursor:crosshair; }
+  #quadro.borracha { cursor:cell; }
+  text { fill:#e8efe9; }
+  button { font:inherit; font-size:13px; color:#93a89b; background:none; border:1.5px solid transparent; border-radius:8px; cursor:pointer; padding:5px 9px; }
+  button:hover { color:#fff; }
+  button:focus-visible { outline:2px solid #4ade80; }
+  .vidro { position:fixed; background:#08100c; border:1.5px solid #1d3227; border-radius:12px; }
+  .marca { top:14px; left:14px; padding:5px 14px; font-weight:700; }
+  .marca span { color:#4ade80; }
+  .painel { top:14px; right:14px; width:210px; max-height:calc(100% - 90px); overflow:auto; padding:8px; }
+  .painel header { display:flex; justify-content:space-between; align-items:center; padding:2px 6px 8px; font-weight:700; }
+  #destaque { font-size:11px; }
+  #destaque[aria-pressed="true"] { background:#22c55e; color:#03130a; }
+  #passos button { display:block; width:100%; text-align:left; font-size:12px; padding:2px 8px; }
+  #passos button[aria-current="step"] { background:#10281b; color:#4ade80; }
+  .ferramentas { left:14px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px; }
+  .ferramentas button { width:36px; height:34px; font-size:16px; padding:0; }
+  .ferramentas button[aria-pressed="true"] { border-color:#4ade80; color:#4ade80; }
+  .ferramentas .cor { width:16px; height:16px; border-radius:50%; margin:2px; }
+  .ferramentas .cor[aria-pressed="true"] { outline:2px solid #fff; outline-offset:2px; }
+  .barra { bottom:12px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:4px; padding:4px 8px; white-space:nowrap; }
+  #pontos { display:flex; gap:5px; padding:0 6px; }
+  #pontos i { width:6px; height:6px; border-radius:50%; background:#2b4035; cursor:pointer; }
+  #pontos i.on { background:#4ade80; transform:scale(1.4); }
+  @media (max-width:860px) { .painel, .marca, .ferramentas, #pontos { display:none; } }
+  .peca { opacity:0; transition:opacity .5s; }
+  .peca.visivel { opacity:1; }
+  .peca.desenha path { stroke-dasharray:1; animation:desenhar .8s ease both; }
+  @keyframes desenhar { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+  .cena { transition:opacity .5s; }
+  .apagada { opacity:.13; }
+  @media (prefers-reduced-motion:reduce) { .peca, .cena { transition:none; } .peca.desenha path { animation:none; } }
+</style>
+</head>
+<body>
+<svg id="quadro" role="img" aria-label="Quadro animado com as etapas do projeto"></svg>
+<div class="vidro marca" id="marca"></div>
+<nav class="vidro painel">
+  <header>passos <button id="destaque" aria-pressed="true">destaque</button></header>
+  <div id="passos"></div>
+</nav>
+<div class="vidro ferramentas">
+  <button data-f="mover" aria-pressed="true" title="Mover (V)">✥</button>
+  <button data-f="caneta" aria-pressed="false" title="Caneta (P)">✎</button>
+  <button data-f="borracha" aria-pressed="false" title="Borracha (E)">⌫</button>
+  <button class="cor" data-c="#4ade80" aria-pressed="true" aria-label="Verde" style="background:#4ade80"></button>
+  <button class="cor" data-c="#f59e42" aria-pressed="false" aria-label="Laranja" style="background:#f59e42"></button>
+  <button class="cor" data-c="#60a5fa" aria-pressed="false" aria-label="Azul" style="background:#60a5fa"></button>
+  <button class="cor" data-c="#f87171" aria-pressed="false" aria-label="Vermelho" style="background:#f87171"></button>
+  <button id="limpar" title="Apagar os rabiscos">🗑</button>
+</div>
+<div class="vidro barra">
+  <button id="voltar" aria-label="Passo anterior">←</button>
+  <span id="pontos"></span>
+  <button id="avancar" aria-label="Próximo passo">→</button>
+  <button id="inteiro">quadro inteiro</button>
+  <button id="tela">tela cheia</button>
+</div>
+
+<script>
+// ===== Para um cliente novo, edite só este bloco =====
+// Frases curtas: as caixas não se ajustam ao tamanho do texto.
+const projeto = {
+  marca: "Barreto.dev",
+  nome: "Site da Padaria Exemplo",
+  resumo: "projeto fictício de demonstração · cerca de 4 semanas até o site no ar",
+  etapas: [
+    { titulo: "A CONVERSA", prazo: "2 dias", passos: ["seu pedido", "minhas perguntas", "o escopo"],
+      pedido: "\"quero vender mais\"",
+      perguntas: ["o que mais sai?", "quem compra de você?", "como pedem hoje?"],
+      escopo: ["3 páginas", "pedido pelo WhatsApp", "4 semanas"] },
+    { titulo: "O CONTEÚDO", prazo: "5 dias", passos: ["o que você manda", "eu organizo", "viram páginas"],
+      material: ["fotos", "logotipo", "horários", "preços"],
+      paginas: ["Início", "Cardápio", "Contato"] },
+    { titulo: "O DESIGN", prazo: "5 dias", passos: ["sua marca", "computador", "celular"] },
+    { titulo: "A CONSTRUÇÃO", prazo: "8 dias", passos: ["a base", "os produtos", "a prévia"],
+      produtos: ["pão francês", "bolos", "salgados"] },
+    { titulo: "A REVISÃO", prazo: "3 dias", passos: ["eu testo", "vai e volta", "tudo certo"],
+      lista: ["textos", "preços", "horários", "no celular"] },
+    { titulo: "NO AR", prazo: "1 dia", passos: ["publicar", "chegam visitas", "chegam pedidos"],
+      dominio: "seudominio.com.br",
+      mensagens: ["\"tem pão quentinho?\"", "\"quero encomendar um bolo\"", "\"abre domingo?\""] }
+  ]
+};
+// =====================================================
+
+document.getElementById("marca").textContent = projeto.marca;
+document.title = projeto.nome + " · " + projeto.marca;
+
+const VERDE = "#4ade80", LARANJA = "#f59e42", AZUL = "#60a5fa", BRANCO = "#e8efe9", CINZA = "#3d5448";
+const svg = document.getElementById("quadro");
+let semente = 11;
+const tremor = a => ((semente = (semente * 16807) % 2147483647) / 2147483647 - .5) * a * 2;
+
+function el(tag, attrs, pai) {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (pai) pai.appendChild(n);
+  return n;
+}
+function risco(pai, d, cor, extra = {}) {
+  return el("path", { d, fill: "none", stroke: cor, "stroke-width": 2.2, "stroke-linecap": "round", pathLength: 1, ...extra }, pai);
+}
+// caixa de cantos arredondados, desenhada duas vezes com leve tremor
+function caixa(pai, x, y, w, h, cor, opcoes = {}) {
+  const r = 16;
+  const forma = a => {
+    const j = () => tremor(a);
+    return `M${x + r + j()} ${y + j()}Q${x + w / 2} ${y + j() * 2} ${x + w - r + j()} ${y + j()}Q${x + w} ${y} ${x + w + j()} ${y + r}Q${x + w + j() * 2} ${y + h / 2} ${x + w + j()} ${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h + j()}Q${x + w / 2} ${y + h + j() * 2} ${x + r} ${y + h + j()}Q${x} ${y + h} ${x + j()} ${y + h - r}Q${x + j() * 2} ${y + h / 2} ${x + j()} ${y + r}Q${x} ${y} ${x + r} ${y + j()}`;
+  };
+  if (!opcoes.vazia) el("rect", { x, y, width: w, height: h, rx: r, fill: `url(#h${cor.slice(1)})` }, pai);
+  if (opcoes.tracejada) el("rect", { x, y, width: w, height: h, rx: 6, fill: "none", stroke: cor, "stroke-width": 1.8, "stroke-dasharray": "11 9" }, pai);
+  else risco(pai, forma(2.5) + forma(2.5), cor);
+}
+function texto(pai, x, y, frase, tam, cor = BRANCO, ancora = "middle") {
+  const t = el("text", { x, y, "font-size": tam, "text-anchor": ancora }, pai);
+  t.style.fill = cor;
+  t.textContent = frase;
+  return t;
+}
+
+const defs = el("defs", {}, svg);
+for (const cor of [VERDE, LARANJA, AZUL, BRANCO]) {
+  const p = el("pattern", { id: "h" + cor.slice(1), width: 8, height: 8, patternUnits: "userSpaceOnUse", patternTransform: "rotate(40)" }, defs);
+  el("line", { x1: 0, y1: 0, x2: 0, y2: 8, stroke: cor, "stroke-width": 3, opacity: .17 }, p);
+}
+
+const LARG = 1400, ALT = 780, VAO = 160, TOPO = 220;
+const mundo = el("g", {}, svg);
+const pecas = [], fluxos = [];
+
+// cada peça aparece a partir de um passo, com um pequeno atraso em relação às outras
+function peca(pai, passo, atraso = 0) {
+  const g = el("g", { class: "peca" }, pai);
+  pecas.push({ g, passo, atraso });
+  return g;
+}
+// seta curva; se tiver cor de bolinha, a bolinha percorre o caminho
+function seta(pai, p, cor, fluxo) {
+  const [x1, y1, cx, cy, x2, y2] = p;
+  const trilho = `M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}`;
+  const a = Math.atan2(y2 - cy, x2 - cx);
+  const ponta = [-.45, .45].map(l => `M${x2} ${y2}L${x2 - 18 * Math.cos(a + l)} ${y2 - 18 * Math.sin(a + l)}`).join("");
+  risco(pai, `M${x1} ${y1}Q${cx + tremor(5)} ${cy + tremor(5)} ${x2} ${y2}` + ponta, cor);
+  if (fluxo) {
+    const guia = el("path", { d: trilho, fill: "none", stroke: "none" }, pai);
+    const bola = el("circle", { r: 9, fill: fluxo.cor, opacity: 0 }, pai);
+    fluxos.push({ guia, bola, ...fluxo });
+  }
+}
+function boneco(pai, x, y) {
+  const c = (d) => risco(pai, d, BRANCO, { "stroke-width": 3 });
+  c(`M${x - 30} ${y}a30 30 0 1 0 60 0a30 30 0 1 0 -60 0`);
+  c(`M${x - 13} ${y - 6}h.5M${x + 12} ${y - 6}h.5M${x - 13} ${y + 10}Q${x} ${y + 21} ${x + 13} ${y + 10}`);
+  c(`M${x} ${y + 30}V${y + 112}M${x} ${y + 52}L${x - 46} ${y + 82}M${x} ${y + 52}L${x + 46} ${y + 82}M${x} ${y + 112}L${x - 36} ${y + 172}M${x} ${y + 112}L${x + 36} ${y + 172}`);
+}
+
+const cabeca = el("g", { class: "cena" }, mundo);
+texto(cabeca, 0, 80, projeto.nome, 80, VERDE, "start");
+texto(cabeca, 6, 145, projeto.resumo, 38, "#93a89b", "start");
+
+// ----- uma cena diferente para cada etapa -----
+// q(passo, atraso) cria uma peça que aparece naquele passo; bola(passo, cor, fase) descreve a bolinha de uma seta
+const bola = (de, cor, fase = 0) => ({ cor, de, ate: de, fase });
+function cartao(pai, x, y, w, h, cor, frase, tam = 30) {
+  caixa(pai, x, y, w, h, cor);
+  texto(pai, x + w / 2, y + h / 2 + tam / 3, frase, tam);
+}
+const visto = (pai, x, y) => risco(pai, `M${x} ${y}l12 14l24 -30`, VERDE, { "stroke-width": 5 });
+
+const desenhos = [
+  // 1. conversa: duas pessoas e balões indo e vindo
+  (e, q, [p1, p2, p3]) => {
+    let g = q(p1);
+    boneco(g, 110, 200); texto(g, 110, 420, "você", 30);
+    boneco(g, 1290, 200); texto(g, 1290, 420, "eu", 30);
+    g = q(p1, 500);
+    cartao(g, 220, 110, 370, 100, BRANCO, e.pedido);
+    seta(g, [600, 160, 900, 110, 1220, 190], LARANJA, bola(p1, LARANJA));
+    e.perguntas.forEach((frase, k) => {
+      g = q(p2, k * 600);
+      const y = 230 + k * 105;
+      cartao(g, 500 + (k % 2) * 80, y, 380, 80, AZUL, frase, 27);
+      seta(g, [1230, 290, 1050, y + 40, 970, y + 40], AZUL, bola(p2, AZUL, k * .2));
+    });
+    g = q(p3);
+    caixa(g, 480, 560, 440, 200, VERDE);
+    texto(g, 700, 600, "escopo por escrito", 27, VERDE);
+    e.escopo.forEach((linha, k) => texto(g, 700, 646 + k * 38, linha, 26));
+    seta(g, [1270, 450, 1200, 660, 930, 660], VERDE, bola(p3, VERDE));
+    seta(g, [470, 660, 200, 660, 120, 450], VERDE, bola(p3, VERDE, .3));
+    g = q(p3, 900);
+    visto(g, 940, 590); texto(g, 1040, 605, "aprovado", 28, VERDE);
+  },
+  // 2. conteúdo: tudo entra numa pasta e sai em páginas
+  (e, q, [p1, p2, p3]) => {
+    e.material.forEach((nome, k) => {
+      const g = q(p1, k * 350), y = 110 + k * 150;
+      cartao(g, 30 + (k % 2) * 40, y, 270, 100, LARANJA, nome);
+    });
+    let g = q(p2);
+    risco(g, "M540 300h120l40 45h230v230H540Z", AZUL, { "stroke-width": 4 });
+    caixa(g, 540, 360, 390, 215, AZUL);
+    texto(g, 735, 482, "pasta do site", 36);
+    e.material.forEach((_, k) => {
+      const y = 160 + k * 150;
+      seta(q(p2, 300 + k * 200), [345, y, 450, y, 528, 390 + k * 45], LARANJA, bola(p2, LARANJA, k * .12));
+    });
+    e.paginas.forEach((nome, k) => {
+      g = q(p3, k * 450);
+      const y = 110 + k * 210;
+      caixa(g, 1100, y, 250, 180, VERDE);
+      risco(g, `M1100 ${y + 48}H1350`, VERDE);
+      texto(g, 1225, y + 36, nome, 28);
+      [80, 112, 144].forEach(d => risco(g, `M1130 ${y + d}H${1320 - tremor(40) - 30}`, CINZA, { "stroke-width": 5 }));
+      seta(g, [940, 455, 1010, y + 95, 1088, y + 95], VERDE, bola(p3, VERDE, k * .15));
+    });
+  },
+  // 3. design: cores, depois a tela do computador e a do celular
+  (e, q, [p1, p2, p3]) => {
+    let g = q(p1);
+    texto(g, 160, 140, "sua marca", 32, LARANJA);
+    ["#c2410c", "#f59e0b", "#fde9c8", "#5b3a1e"].forEach((tom, k) => {
+      const bolha = q(p1, 200 + k * 250);
+      el("circle", { cx: 90 + (k % 2) * 140, cy: 230 + Math.floor(k / 2) * 140, r: 55, fill: tom }, bolha);
+      risco(bolha, `M${35 + (k % 2) * 140} ${230 + Math.floor(k / 2) * 140}a55 55 0 1 0 110 0a55 55 0 1 0 -110 0`, BRANCO);
+    });
+    texto(q(p1, 1300), 160, 600, "Aa", 110);
+    g = q(p2);
+    seta(g, [300, 300, 360, 260, 418, 270], LARANJA, bola(p2, LARANJA));
+    caixa(g, 430, 110, 620, 520, BRANCO, { vazia: true });
+    risco(g, "M430 165H1050M455 138h.5M480 138h.5M505 138h.5", BRANCO, { "stroke-width": 4 });
+    cartao(q(p2, 500), 460, 195, 560, 180, LARANJA, "foto grande do pão", 32);
+    [0, 1, 2].forEach(k => caixa(q(p2, 900 + k * 200), 460 + k * 195, 405, 170, 130, VERDE));
+    cartao(q(p2, 1500), 620, 555, 240, 55, VERDE, "fazer pedido", 24);
+    texto(g, 740, 680, "no computador", 28, "#93a89b");
+    g = q(p3);
+    caixa(g, 1130, 150, 230, 470, AZUL, { vazia: true });
+    risco(g, "M1210 172h70", AZUL, { "stroke-width": 5 });
+    seta(g, [1060, 380, 1090, 340, 1122, 370], AZUL, bola(p3, AZUL));
+    caixa(q(p3, 400), 1150, 200, 190, 150, LARANJA);
+    [0, 1, 2].forEach(k => caixa(q(p3, 700 + k * 200), 1150, 370 + k * 70, 190, 55, VERDE));
+    texto(g, 1245, 680, "no celular", 28, "#93a89b");
+    g = q(p3, 1500);
+    visto(g, 1150, 90); texto(g, 1260, 105, "aprovado", 28, VERDE);
+  },
+  // 4. construção: o site sendo montado peça por peça
+  (e, q, [p1, p2, p3]) => {
+    let g = q(p1);
+    caixa(g, 60, 100, 800, 620, BRANCO, { vazia: true });
+    risco(g, "M60 160H860M90 130h.5M118 130h.5M146 130h.5", BRANCO, { "stroke-width": 4 });
+    cartao(q(p1, 500), 90, 185, 740, 70, AZUL, "Padaria Exemplo   ·   início   cardápio   contato", 24);
+    cartao(q(p1, 1100), 90, 280, 740, 150, LARANJA, "pão quentinho todo dia", 40);
+    e.produtos.forEach((nome, k) => {
+      g = q(p2, k * 450);
+      const x = 90 + k * 255;
+      caixa(g, x, 455, 230, 160, VERDE);
+      risco(g, `M${x + 75} 525q40 -55 80 0q10 25 -40 25t-40 -25`, LARANJA, { "stroke-width": 3 });
+      texto(g, x + 115, 595, nome, 25);
+    });
+    cartao(q(p2, 1500), 90, 635, 480, 65, AZUL, "mapa e horários", 25);
+    cartao(q(p3), 600, 635, 230, 65, VERDE, "WhatsApp", 28);
+    g = q(p3, 600);
+    boneco(g, 1200, 260); texto(g, 1200, 480, "você", 30);
+    cartao(g, 960, 110, 360, 90, BRANCO, "\"já dá pra ver!\"", 28);
+    seta(g, [875, 400, 1000, 320, 1140, 340], VERDE, bola(p3, VERDE));
+    texto(g, 1000, 420, "link de prévia", 27, VERDE);
+  },
+  // 5. revisão: um ciclo que só para quando está tudo certo
+  (e, q, [p1, p2, p3]) => {
+    let g = q(p1);
+    cartao(g, 300, 120, 280, 100, VERDE, "eu testo");
+    caixa(q(p1, 400), 40, 300, 200, 140, AZUL); texto(q(p1, 400), 140, 480, "computador", 24, "#93a89b");
+    caixa(q(p1, 700), 100, 540, 80, 140, AZUL); texto(q(p1, 700), 140, 725, "celular", 24, "#93a89b");
+    g = q(p1, 1000);
+    seta(g, [290, 180, 150, 180, 140, 288], AZUL, bola(p1, AZUL));
+    cartao(q(p2), 660, 330, 280, 100, LARANJA, "você comenta");
+    cartao(q(p2, 700), 300, 560, 280, 100, VERDE, "eu ajusto");
+    seta(q(p2, 300), [595, 170, 790, 180, 800, 318], LARANJA, bola(p2, LARANJA));
+    seta(q(p2, 1000), [800, 445, 790, 610, 595, 610], LARANJA, bola(p2, LARANJA, .2));
+    seta(q(p2, 1400), [430, 548, 320, 390, 430, 232], VERDE, bola(p2, VERDE, .4));
+    g = q(p3);
+    caixa(g, 1040, 170, 320, 440, VERDE, { tracejada: true, vazia: true });
+    texto(g, 1200, 215, "conferido", 30, VERDE);
+    e.lista.forEach((item, k) => {
+      const linha = q(p3, 400 + k * 450), y = 300 + k * 85;
+      visto(linha, 1080, y - 8);
+      texto(linha, 1145, y, item, 30, BRANCO, "start");
+    });
+    seta(g, [950, 380, 990, 350, 1030, 380], VERDE, bola(p3, VERDE));
+  },
+  // 6. no ar: visitas chegando e pedidos saindo
+  (e, q, [p1, p2, p3]) => {
+    let g = q(p1);
+    cartao(g, 560, 110, 300, 90, LARANJA, "PUBLICAR", 36);
+    risco(g, "M590 440a120 120 0 1 0 240 0a120 120 0 1 0 -240 0M590 440h240M710 320q-120 120 0 240q120 -120 0 -240", AZUL, { "stroke-width": 3 });
+    texto(g, 710, 610, e.dominio, 34, VERDE);
+    seta(q(p1, 500), [710, 205, 690, 260, 710, 308], LARANJA, bola(p1, LARANJA));
+    [110, 340, 570].forEach((y, k) => {
+      g = q(p2, k * 500);
+      el("g", { transform: `translate(${40 + (k % 2) * 90} ${y}) scale(.75)` }, g).setAttribute("data-boneco", k);
+      boneco(g.lastChild, 40, 40);
+      seta(g, [190, y + 80, 380, y + 80, 578, 410 + k * 30], AZUL, bola(p2, AZUL, k * .18));
+    });
+    e.mensagens.forEach((frase, k) => {
+      g = q(p3, k * 600);
+      const y = 170 + k * 190;
+      cartao(g, 960, y, 420, 100, VERDE, frase, 26);
+      seta(g, [842, 440, 890, y + 50, 948, y + 50], VERDE, bola(p3, VERDE, k * .2));
+    });
+  }
+];
+
+const cenas = projeto.etapas.map((e, i) => {
+  const linha = Math.floor(i / 3), col = linha ? 2 - (i % 3) : i % 3;
+  const x = col * (LARG + VAO), y = TOPO + linha * (ALT + VAO);
+  const g = el("g", { class: "cena", transform: `translate(${x} ${y})` }, mundo);
+  const passos = [i * 3 + 1, i * 3 + 2, i * 3 + 3];
+  const q = (passo, atraso = 0) => peca(g, passo, atraso);
+  const c = q(passos[0]);
+  el("rect", { width: 58, height: 58, rx: 10, fill: "#22c55e" }, c);
+  texto(c, 29, 42, i + 1, 32, "#03130a");
+  texto(c, 78, 42, e.titulo, 46, BRANCO, "start");
+  risco(c, `M78 62Q300 ${58 + tremor(6)} 520 62`, VERDE);
+  texto(c, LARG - 10, 42, e.prazo, 36, LARANJA, "end");
+  desenhos[i](e, q, passos);
+  return { g, x, y };
+});
+
+const ligacoes = el("g", { class: "cena" }, mundo);
+cenas.slice(1).forEach((b, i) => {
+  const a = cenas[i], q = peca(ligacoes, i * 3 + 4);
+  if (a.y !== b.y) seta(q, [a.x + 1135, a.y + 730, a.x + 1220, a.y + ALT + 80, b.x + 1135, b.y - 14], VERDE);
+  else if (b.x > a.x) seta(q, [a.x + 1385, a.y + 390, a.x + 1480, a.y + 340, b.x - 10, b.y + 390], VERDE);
+  else seta(q, [a.x - 10, a.y + 390, a.x - 90, a.y + 340, b.x + LARG + 10, b.y + 390], VERDE);
+});
+const rabiscos = el("g", {}, mundo);
+
+// ----- câmera e passos -----
+const TOTAL = cenas.length * 3;
+const tudo = [0, 0, Math.min(cenas.length, 3) * (LARG + VAO) - VAO, TOPO + Math.ceil(cenas.length / 3) * (ALT + VAO) - VAO];
+const calmo = matchMedia("(prefers-reduced-motion:reduce)").matches;
+let vista = tudo.slice(), atual = 0, destaque = true, voo, inicioPasso = 0, esperas = [];
+
+function mostrar(v) { vista = v; svg.setAttribute("viewBox", v.join(" ")); }
+function enquadrar([x, y, w, h]) {
+  const W = svg.clientWidth, H = svg.clientHeight, larga = W > 860;
+  const m = larga ? { e: 72, d: 244, c: 60, b: 70 } : { e: 12, d: 12, c: 12, b: 60 };
+  const s = Math.min((W - m.e - m.d) / w, (H - m.c - m.b) / h);
+  return [x - (m.e + (W - m.e - m.d - w * s) / 2) / s, y - (m.c + (H - m.c - m.b - h * s) / 2) / s, W / s, H / s];
+}
+function voar(destino) {
+  cancelAnimationFrame(voo);
+  if (calmo) return mostrar(destino);
+  const de = vista.slice(), t0 = performance.now();
+  const passo = agora => {
+    const p = Math.min((agora - t0) / 900, 1), s = p < .5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2;
+    mostrar(de.map((v, i) => v + (destino[i] - v) * s));
+    if (p < 1) voo = requestAnimationFrame(passo);
+  };
+  voo = requestAnimationFrame(passo);
+}
+const nomeCena = () => atual ? Math.floor((atual - 1) / 3) : -1;
+
+function aplicar(anterior) {
+  esperas.forEach(clearTimeout);
+  esperas = [];
+  const c = nomeCena();
+  pecas.forEach(p => {
+    const ver = !atual || p.passo <= atual;
+    const nova = atual && ver && p.passo === atual && anterior !== atual;
+    p.g.classList.remove("desenha");
+    if (nova) {
+      p.g.classList.remove("visivel");
+      esperas.push(setTimeout(() => p.g.classList.add("visivel", "desenha"), p.atraso + (calmo ? 0 : 250)));
+    } else p.g.classList.toggle("visivel", ver);
+  });
+  cenas.forEach((o, i) => o.g.classList.toggle("apagada", destaque && c >= 0 && i !== c));
+  cabeca.classList.toggle("apagada", destaque && c >= 0);
+  ligacoes.classList.toggle("apagada", destaque && c >= 0);
+  inicioPasso = performance.now();
+}
+function ir(n, animar = true) {
+  const anterior = atual;
+  atual = Math.max(0, Math.min(n, TOTAL));
+  const c = cenas[nomeCena()];
+  const destino = enquadrar(c ? [c.x, c.y, LARG, ALT] : tudo);
+  animar ? voar(destino) : mostrar(destino);
+  if (animar) aplicar(anterior);
+  botoes.forEach((b, i) => i === atual ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"));
+  botoes[atual].scrollIntoView({ block: "nearest" });
+  pontos.forEach((p, i) => p.classList.toggle("on", i === atual));
+}
+
+const nomes = ["quadro inteiro", ...projeto.etapas.flatMap((e, i) => {
+  const t = e.titulo.toLowerCase();
+  return e.passos.map(passo => `${t}: ${passo}`);
+})];
+const botoes = nomes.map((rotulo, i) => {
+  const b = document.createElement("button");
+  b.textContent = i ? `${i}  ${rotulo}` : rotulo;
+  b.onclick = () => ir(i);
+  document.getElementById("passos").appendChild(b);
+  return b;
+});
+const pontos = nomes.map((rotulo, i) => {
+  const p = document.createElement("i");
+  p.title = rotulo;
+  p.onclick = () => ir(i);
+  document.getElementById("pontos").appendChild(p);
+  return p;
+});
+
+// bolinhas correndo pelas setas do passo atual
+function animarBolas(agora) {
+  for (const f of fluxos) {
+    const ativo = !calmo && atual >= f.de && atual <= f.ate && agora - inicioPasso > 1500;
+    const t = (((agora - inicioPasso - 1500) / 2400 - f.fase) % 1 + 1) % 1;
+    if (!ativo || t > .65) { f.bola.setAttribute("opacity", 0); continue; }
+    const ponto = f.guia.getPointAtLength(f.guia.getTotalLength() * t / .65);
+    f.bola.setAttribute("cx", ponto.x);
+    f.bola.setAttribute("cy", ponto.y);
+    f.bola.setAttribute("opacity", 1);
+  }
+  requestAnimationFrame(animarBolas);
+}
+requestAnimationFrame(animarBolas);
+
+// ----- ferramentas: mover, caneta, borracha -----
+let ferramenta = "mover", cor = VERDE, gesto = null, moveu = false;
+const aoMundo = e => [vista[0] + e.clientX / svg.clientWidth * vista[2], vista[1] + e.clientY / svg.clientHeight * vista[3]];
+function marcar(seletor, ativo) {
+  document.querySelectorAll(seletor).forEach(b => b.setAttribute("aria-pressed", b === ativo));
+}
+function usar(f) {
+  ferramenta = f;
+  marcar("[data-f]", document.querySelector(`[data-f="${f}"]`));
+  svg.setAttribute("class", f);
+}
+document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => usar(b.dataset.f));
+document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { cor = b.dataset.c; marcar("[data-c]", b); usar("caneta"); });
+document.getElementById("limpar").onclick = () => rabiscos.replaceChildren();
+
+svg.addEventListener("pointerdown", e => {
+  cancelAnimationFrame(voo);
+  moveu = false;
+  svg.setPointerCapture(e.pointerId);
+  gesto = { x: e.clientX, y: e.clientY };
+  if (ferramenta === "caneta") {
+    const [x, y] = aoMundo(e);
+    gesto.linha = el("path", { d: `M${x} ${y}h.1`, fill: "none", stroke: cor, "stroke-width": 4 * vista[2] / svg.clientWidth, "stroke-linecap": "round", "stroke-linejoin": "round" }, rabiscos);
+  }
+});
+svg.addEventListener("pointermove", e => {
+  if (!gesto) return;
+  if (ferramenta === "caneta") {
+    const [x, y] = aoMundo(e);
+    gesto.linha.setAttribute("d", gesto.linha.getAttribute("d") + `L${x} ${y}`);
+  } else if (ferramenta === "borracha") {
+    const alvo = document.elementFromPoint(e.clientX, e.clientY);
+    if (alvo && alvo.parentNode === rabiscos) alvo.remove();
+  } else {
+    const dx = e.clientX - gesto.x, dy = e.clientY - gesto.y;
+    if (!moveu && Math.hypot(dx, dy) < 6) return;
+    moveu = true;
+    const s = vista[2] / svg.clientWidth;
+    mostrar([vista[0] - dx * s, vista[1] - dy * s, vista[2], vista[3]]);
+    gesto.x = e.clientX;
+    gesto.y = e.clientY;
+  }
+});
+svg.addEventListener("pointerup", e => {
+  if (ferramenta === "mover" && gesto && !moveu && !atual) {
+    const [x, y] = aoMundo(e);
+    const i = cenas.findIndex(c => x >= c.x && x <= c.x + LARG && y >= c.y && y <= c.y + ALT);
+    if (i >= 0) ir(i * 3 + 1);
+  }
+  gesto = null;
+});
+svg.addEventListener("pointercancel", () => gesto = null);
+svg.addEventListener("wheel", e => {
+  e.preventDefault();
+  cancelAnimationFrame(voo);
+  const f = e.deltaY > 0 ? 1.12 : 1 / 1.12;
+  if (vista[2] * f < 400 || vista[2] * f > 14000) return;
+  const [px, py] = aoMundo(e);
+  mostrar([px - (px - vista[0]) * f, py - (py - vista[1]) * f, vista[2] * f, vista[3] * f]);
+}, { passive: false });
+
+document.getElementById("voltar").onclick = () => ir(atual - 1);
+document.getElementById("avancar").onclick = () => ir(atual + 1);
+document.getElementById("inteiro").onclick = () => ir(0);
+document.getElementById("destaque").onclick = e => {
+  destaque = !destaque;
+  e.target.setAttribute("aria-pressed", destaque);
+  aplicar(atual);
+};
+document.getElementById("tela").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+addEventListener("keydown", e => {
+  if (["ArrowRight", "PageDown"].includes(e.key)) ir(atual + 1);
+  else if (["ArrowLeft", "PageUp"].includes(e.key)) ir(atual - 1);
+  else if (e.key === "Escape" || e.key === "Home") ir(0);
+  else if (e.key === "v") usar("mover");
+  else if (e.key === "p") usar("caneta");
+  else if (e.key === "e") usar("borracha");
+});
+new ResizeObserver(() => ir(atual, false)).observe(svg);
+ir(0);
+</script>
+</body>
+</html>
