@@ -375,7 +375,7 @@
     caminho(cab, BOCAS.lado.sorriso, realce, fino);
     return c => {
       const j = resolver(c.parceiro, "lado");
-      tracar(tronco, `M${p1(j.quadril)}L${p1(j.pescoco)}L${p1(j.queixo)}`);
+      tracar(tronco, colunaMao(j));
       j.pernas.forEach((l, i) => tracar(pernas[i],
         membroMao(l.quadril, l.joelho, l.tornozelo, 1.1, -.9) + `L${p1(l.calcanhar)}L${p1(l.ponta)}`));
       j.bracos.forEach((b, i) => tracar(bracos[i], membroMao(b.ombro, b.cotovelo, b.mao, -1, .9)));

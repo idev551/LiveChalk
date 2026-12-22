@@ -49,7 +49,9 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
   const CHAO = 350, SUAVE = "#93a89b", AMARELO = "#fde68a", VERMELHO = "#f87171";
   const T = TAU, sen = Math.sin, cos = Math.cos;
   const grupo = (pai, extra = {}) => el("g", extra, pai);
-  const tr = (pai, d, cor = BRANCO, extra = {}) => risco(pai, d, cor, { "stroke-width": 3, amplitude: 1.1, ...extra });
+  // Força do traço torto das cenas: 1 = quase régua. Valores próprios de cada peça crescem na mesma proporção.
+  const TORTO = 2.1;
+  const tr = (pai, d, cor = BRANCO, extra = {}) => risco(pai, d, cor, { "stroke-width": 3, ...extra, amplitude: (extra.amplitude ?? 1.3) * TORTO });
   const cheio = (pai, d, cor, extra = {}) => tr(pai, d, cor, { fill: FUNDO, ...extra });
   const pos = (no, x, y, giro = 0, sx = 1, sy = sx) =>
     no.setAttribute("transform", `translate(${fmt(x)} ${fmt(y)}) rotate(${fmt(giro)}) scale(${Math.round(sx * 1000) / 1000} ${Math.round(sy * 1000) / 1000})`);
@@ -64,12 +66,17 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
     no.setAttribute("stroke-dasharray", u >= 1 ? "none" : `${Math.max(.001, u).toFixed(3)} 2`);
     ver(no, u > .002 ? 1 : 0);
   }
+  // Para linha que muda a cada quadro: entorta conforme o lugar da folha, então nunca treme.
+  const torto = ([x, y], f = 3) => [x + f * (.7 * sen(y / 17 + x / 90) + .4 * sen(y / 7.3 + 2)), y + f * (.7 * sen(x / 19 + y / 80 + 1) + .4 * sen(x / 8.1))];
+  const tortos = (pts, f = 3) => pts.flatMap((p, i) => i ? [1, 2, 3, 4, 5, 6].map(k => torto(mistura(pts[i - 1], p, k / 6), f)) : [torto(p, f)]);
   const bola = r => circulo(r);
   const linhas = pts => "M" + pts.map(p1).join("L");
   const escreve = (no, valor) => { if (no.textContent !== String(valor)) no.textContent = valor; };
   const milhar = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ".");
   // texto que muda durante a cena: sem o tremor letra a letra
-  const placar = (pai, x, y, frase, tam, cor, ancora) => texto(pai, x, y, frase, tam, cor, ancora, { reto: true });
+  // O desalinho de cada posição é fixo: o número muda e a escrita continua torta sem tremer.
+  const placar = (pai, x, y, frase, tam, cor, ancora) => { const t = texto(pai, x, y, frase, tam, cor, ancora, { reto: true }), v = tam * .045;
+    t.setAttribute("rotate", "-5 4 -3 6 -6 3 -4 5 -2"); t.setAttribute("dy", [1, -1.9, 1.6, -1.2, 1.7, -2, 1.3, -1].map(k => fmt(k * v)).join(" ")); return t; };
   function recorte(pai, id, x, y, w, h) {
     const clip = el("clipPath", { id }, pai);
     el("rect", { x, y, width: w, height: h, rx: 6 }, clip);
@@ -86,7 +93,7 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
     const bracos = lados.map((p, i) => parte(caminho(p, "", cor), chave + "braco" + i));
     const tronco = parte(caminho(L.corpo, "", cor), chave + "tronco");
     const cab = grupo(L.rosto);
-    caminho(cab, circulo(OSSO.cabeca), cor, { fill: FUNDO, amplitude: 1.3 });
+    caminho(cab, circulo(OSSO.cabeca), cor, { fill: FUNDO, amplitude: 2.6 });
     caminho(cab, frente ? "M-7.5 -4.5l.4 .3M7 -4.2l.4 .3" : "M9 -4.5l.4 .3", cor, { "stroke-width": 3.4 });
     const boca = parte(caminho(cab, "", cor, { "stroke-width": 2.4 }), "boca");
     const lado = virado ? -1 : 1;
@@ -96,7 +103,7 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
       ox = x; oy = y;
       j.pernas.forEach((l, i) => tracar(pernas[i], membroMao(l.quadril, l.joelho, l.tornozelo, 1.1, -.9) + `L${p1(l.calcanhar)}L${p1(l.ponta)}`));
       j.bracos.forEach((b, i) => tracar(bracos[i], membroMao(b.ombro, b.cotovelo, b.mao, -1, .9)));
-      tracar(tronco, `M${p1(j.quadril)}L${p1(j.pescoco)}L${p1(j.queixo)}` + (frente ? `M${p1(j.ombros[0])}L${p1(j.ombros[1])}` : ""));
+      tracar(tronco, colunaMao(j) + (frente ? `M${p1(j.ombros[0])}L${p1(j.ombros[1])}` : ""));
       pos(cab, j.cabeca[0], j.cabeca[1], j.angCabeca / GRAU);
       if (p.boca !== bocaAtual) { tracar(boca, BOCAS[vista][p.boca] || BOCAS[vista].sorriso); bocaAtual = p.boca; }
       pos(g, x, y, 0, lado * escala, escala);
@@ -157,7 +164,7 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
           const tremido = [p[0] + 5 * sen(s * 3 + i * .35), p[1] + 5 * cos(s * 2.6 + i * .3)];
           return mistura(tremido, reta.em(u), solto);
         });
-        fio.setAttribute("d", linhas(pts));
+        fio.setAttribute("d", linhas(pts.map(p => torto(p, 3.4))));
         revelar(eixo, ir(t, .5, .62));
         revelar(seta, pronto);
         marcos.forEach(([m, p], i) => { const u = ir(t, .6 + .05 * i, .68 + .05 * i, "passa"); pos(m, p[0], p[1], 0, u); ver(m, u); });
@@ -945,7 +952,7 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
   const coroa = pai => { const c = grupo(pai); cheio(c, "M-24 12L-28 -14L-12 -2L0 -20L12 -2L28 -14L24 12Z", AMARELO); return c; };
   // raios em volta de 0,0
   const raios = (pai, n, r1, r2, cor = AMARELO) => { const g = grupo(pai); for (let k = 0; k < n; k++) { const a = T * k / n; tr(g, `M${fmt(r1 * cos(a))} ${fmt(r1 * sen(a))}L${fmt(r2 * cos(a))} ${fmt(r2 * sen(a))}`, cor); } return g; };
-  Object.assign(kitCenas, { CHAO, SUAVE, AMARELO, VERMELHO, T, sen, cos, grupo, tr, cheio, pos, ver, ir, entre, janela, revelar, bola, linhas, escreve, milhar, placar, recorte, ator,
+  Object.assign(kitCenas, { torto, tortos, CHAO, SUAVE, AMARELO, VERMELHO, T, sen, cos, grupo, tr, cheio, pos, ver, ir, entre, janela, revelar, bola, linhas, escreve, milhar, placar, recorte, ator,
     pes, mao, emPe, confetes, olhos, chaoReto, vapor, capelo, cresce, letreiro, moedinha, lanchinho, cursor, coroa, raios });
 })();
 // ===== fim do addon cenas-nichos =====

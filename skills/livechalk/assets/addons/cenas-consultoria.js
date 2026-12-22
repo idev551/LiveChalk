@@ -138,7 +138,7 @@
       let d = `M${X0} ${Y0 + Q}V${Y0 + L * Q}H${X0 + C * Q}M${X0 + C * Q} ${Y0 + (L - 1) * Q}V${Y0}H${X0}`;
       for (let l = 0; l < L; l++) for (let c = 0; c < C; c++) { const x = X0 + c * Q, y = Y0 + l * Q; if (c < C - 1 && !abertos.has(k(c, l) + "|" + k(c + 1, l))) d += `M${x + Q} ${y}V${y + Q}`; if (l < L - 1 && !abertos.has(k(c, l) + "|" + k(c, l + 1))) d += `M${x} ${y + Q}H${x + Q}`; }
       tr(g, d, AZUL, { amplitude: .7 });
-      const pe = poli([[X0 - 22, Y0 + Q / 2], ...fora.map(centro)]), pc = poli([[X0 - 22, Y0 + Q / 2], ...certa.map(centro), [X0 + C * Q + 30, Y0 + (L - .5) * Q]]);
+      const pe = poli(kitCenas.tortos([[X0 - 22, Y0 + Q / 2], ...fora.map(centro)])), pc = poli(kitCenas.tortos([[X0 - 22, Y0 + Q / 2], ...certa.map(centro), [X0 + C * Q + 30, Y0 + (L - .5) * Q]]));
       const errado = tr(g, "", VERMELHO, { reto: true, "stroke-width": 4 }), bom = tr(g, "", VERDE, { reto: true, "stroke-width": 5 });
       const cara = grupo(g); cheio(cara, bola(13), BRANCO); tr(cara, "M-4 -3h.4M5 -3h.4", BRANCO); const feliz = tr(cara, "M-5 4Q0 9 6 4", BRANCO), triste = tr(cara, "M-5 7Q0 2 6 7", BRANCO);
       const t1 = letreiro(g, 320, 44, sozinho, 28, VERMELHO), t2 = letreiro(g, 320, 44, direcao2, 28), festa = confetes(g, 20, 6), nao = grupo(g); icone(nao, 0, 0, "x", 32, VERMELHO);
