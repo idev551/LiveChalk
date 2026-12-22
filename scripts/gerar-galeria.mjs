@@ -41,6 +41,11 @@ const CSS = `
   h2 small { color:var(--suave); font-size:13px; }
   .grade { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr)); gap:14px; padding:12px 20px 6px; }
   .grade.larga { grid-template-columns:repeat(auto-fill,minmax(min(480px,100%),1fr)); }
+  .grade.mini { grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:8px; }
+  .mini .cartao svg { aspect-ratio:1; width:62px; margin:0 auto; }
+  .mini .cartao strong { font-size:12px; line-height:1.3; }
+  .mini .cartao code { display:none; }
+  .emoji { font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; }
   .cartao { display:flex; flex-direction:column; background:var(--vidro); border-color:var(--borda); border-radius:14px 11px 15px 10px; padding:8px; text-align:center; }
   .cartao svg { width:100%; aspect-ratio:6/5; display:block; margin-bottom:auto; }
   .larga .cartao svg { aspect-ratio:1280/600; }
@@ -56,8 +61,8 @@ const CSS = `
 const CORPO = `
 <svg id="quadro" aria-hidden="true"></svg><div id="marca" hidden></div>
 <header>
-  <h1>Live<span>Chalk</span> · galeria</h1>
-  <input id="busca" type="search" placeholder="Buscar…" aria-label="Buscar animação">
+  <h1>Live<span>Chalk</span> · biblioteca completa</h1>
+  <input id="busca" type="search" placeholder="Buscar…" aria-label="Buscar na biblioteca">
   <button id="tocar">Pausar</button>
   <label>Velocidade <input id="velocidade" type="range" min="0.25" max="2" step="0.25" value="1"> <output id="valorVelocidade">1×</output></label>
   <div id="filtros" role="group" aria-label="Categorias"></div>
@@ -71,7 +76,7 @@ const CORPO = `
 // Roda no navegador, logo depois do motor. ORIGINAIS chega pelo gerador.
 function galeria(ORIGINAIS) {
   const no = id => document.getElementById(id);
-  document.title = "LiveChalk · galeria de animações";
+  document.title = "LiveChalk · biblioteca completa";
   const rotulosDaqui = { balancar: "balançar", ...(typeof rotulosExtras === "undefined" ? {} : rotulosExtras) };
   const itens = [];
   const somar = (categoria, nome, codigo, caixaDeVista, desenhar, termos = "", larga = false) =>
@@ -102,6 +107,21 @@ function galeria(ORIGINAIS) {
       somar("Cenas-kit", nomes[kit] || kit, `cenasKit.${kit}(g, 700, 410, 1);`, [60, 110, 1280, 600], g => cenasKit[kit](g, 700, 410, 1), kit + " cenário", true);
     }
   }
+  if (typeof cenasVivas === "object") {
+    for (const [cena, def] of Object.entries(cenasVivas)) {
+      somar("Cenas · " + nichos[def.nicho], def.nome, `cenaViva(g, 700, 390, "${cena}");`, [0, 0, 640, 400], g => cenaViva(g, 320, 200, cena), `${cena} ${def.busca}`, true);
+    }
+  }
+
+  for (const [tema, nomes] of Object.entries(gruposIcones)) for (const nome of nomes) {
+    const tinta = [VERDE, LARANJA, AZUL][itens.length % 3];
+    somar("Ícones · " + tema, rotulosDaqui[nome] || nome.replaceAll("_", " "), `icone(g, 700, 390, "${nome}", 96, VERDE);`, [-30, -30, 60, 60],
+      g => icone(g, 0, 0, nome, 48, tinta), `${nome} ${termosIcones[nome] || ""}`, "mini");
+  }
+  for (const [tema, lista] of Object.entries(emojis)) for (const entrada of lista) {
+    const simbolo = entrada.split(" ")[0];
+    somar("Emojis · " + tema, entrada.slice(simbolo.length + 1), `emoji(g, 700, 390, "${simbolo}", 96);`, [-30, -30, 60, 60], g => emoji(g, 0, 0, simbolo, 44), "", "mini");
+  }
 
   // ----- cartões -----
   const secoes = new Map();
@@ -109,7 +129,7 @@ function galeria(ORIGINAIS) {
     if (!secoes.has(item.categoria)) {
       const secao = document.createElement("section"), titulo = document.createElement("h2"), conta = document.createElement("small"), grade = document.createElement("div");
       titulo.append(item.categoria + " ", conta);
-      grade.className = "grade" + (item.larga ? " larga" : "");
+      grade.className = "grade" + (item.larga === "mini" ? " mini" : item.larga ? " larga" : "");
       secao.append(titulo, grade);
       no("galeria").appendChild(secao);
       secoes.set(item.categoria, { secao, conta, grade });
@@ -176,6 +196,8 @@ function galeria(ORIGINAIS) {
   no("velocidade").oninput = e => { velocidade = +e.target.value; mostrarEstado(); };
 
   // ----- filtro e busca -----
+  // Um botão por família; os temas continuam como títulos na página.
+  const familia = nome => nome.replace(/ · .*| extras$/, "").replace("Cenas-kit", "Cenas");
   let categoria = "";
   const limpar = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[-_ ]/g, "");
   function filtrar() {
@@ -185,7 +207,7 @@ function galeria(ORIGINAIS) {
       let n = 0;
       for (const item of itens) {
         if (item.categoria !== nome) continue;
-        const ver = (!categoria || categoria === nome) && limpar(`${item.nome} ${nome} ${item.codigo} ${item.termos}`).includes(termo);
+        const ver = (!categoria || categoria === familia(nome)) && limpar(`${item.nome} ${nome} ${item.codigo} ${item.termos}`).includes(termo);
         item.cartao.hidden = !ver;
         n += ver;
       }
@@ -197,7 +219,7 @@ function galeria(ORIGINAIS) {
     // Quem volta a aparecer recomeça a animação CSS: repassa a velocidade e a pausa.
     ajustarCss();
   }
-  for (const nome of ["", ...secoes.keys()]) {
+  for (const nome of ["", ...new Set([...secoes.keys()].map(familia))]) {
     const b = document.createElement("button");
     b.textContent = nome || "Tudo";
     b.setAttribute("aria-pressed", String(!nome));
@@ -205,6 +227,7 @@ function galeria(ORIGINAIS) {
       categoria = nome;
       no("filtros").querySelectorAll("button").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
       filtrar();
+      scrollTo(0, 0);
     };
     no("filtros").appendChild(b);
   }
@@ -231,7 +254,7 @@ function atualizarAtletas() {}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LiveChalk · galeria de animações</title>
+<title>LiveChalk · biblioteca completa</title>
 <!-- Gerado por scripts/gerar-galeria.mjs. Não edite à mão. -->
 <style>${CSS}
   ${cssDasAnimacoes(html)}

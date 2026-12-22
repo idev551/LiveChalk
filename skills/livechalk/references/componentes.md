@@ -72,7 +72,7 @@ O roteiro aparece na mesma tela que o quadro. Ao compartilhar a tela, o público
 
 ## Biblioteca de cena
 
-Use os nomes de código sem acentos. Os **48 ícones** são desenhados com `risco` dentro do próprio HTML.
+Use os nomes de código sem acentos. Os **205 ícones** são desenhados com `risco` dentro do próprio HTML.
 
 - Pessoas e lugares — `usuario`, `equipe`, `casa`, `loja`, `globo`, `pino_de_mapa`.
 - Comunicação e tecnologia — `celular`, `computador`, `email`, `chat`, `telefone`, `camera`, `nuvem`, `servidor`, `banco_de_dados`, `codigo`.
@@ -81,9 +81,24 @@ Use os nomes de código sem acentos. Os **48 ícones** são desenhados com `risc
 - Sinais — `estrela`, `coracao`, `check`, `x`, `alerta`.
 - Outros desenhos — `pincel`, `lapis`, `livro`, `cafe`, `pao`, `presente`, `musica`, `sol`, `folha`.
 
-Os **150 emojis** da biblioteca têm nomes em português e estão separados em dez categorias. Passe o símbolo diretamente para `emoji`. A aparência e a cobertura dos caracteres dependem do sistema.
+Mais ícones, por tema da biblioteca (`addons/biblioteca-extras.js`):
+
+- Negócios e dinheiro — `maleta`, `contrato`, `cartao`, `moedas`, `cofrinho`, `etiqueta`, `recibo`, `calculadora`, `subida`, `queda`, `grafico_pizza`, `funil`, `organograma`, `medalha`, `diamante`, `predio`, `fabrica`, `cracha`.
+- Marketing e internet — `megafone`, `curtir`, `sino`, `tocar`, `video`, `microfone`, `wifi`, `link`, `compartilhar`, `clique`, `navegador`, `arroba`, `hashtag`, `publicacao`, `foto`, `robo`, `qr_code`, `carta_aberta`, `notebook`, `fones`.
+- Cursos e estudo — `capelo`, `diploma`, `lousa`, `mochila`, `atomo`, `frasco`, `cerebro`, `regua`, `caderno`, `ampulheta`, `peca`, `podio`, `tarefas`, `pergunta`, `abc`.
+- Jogos e esporte — `controle`, `dado`, `espada`, `escudo`, `pocao`, `fantasminha`, `coroa`, `bomba`, `bola`, `basquete`, `peao`, `bau`, `raio`, `cartas`, `joystick`, `halter`.
+- Comida e bebida — `lanche`, `pizza`, `batata`, `refrigerante`, `sorvete`, `talheres`, `panela`, `chapeu_chef`, `bandeja`, `cerveja`, `taca`, `bolo`, `rosquinha`, `ovo_frito`, `peixe`, `bife`, `cardapio`, `pimenta`, `maca`, `moto`.
+- Saúde e beleza — `cruz_medica`, `batimento`, `capsula`, `dente`, `estetoscopio`, `tesoura`, `batom`, `espelho`, `lotus`, `balanca_peso`.
+- Casa e serviços — `martelo`, `chave_inglesa`, `rolo_de_tinta`, `tomada`, `torneira`, `carro`, `bicicleta`, `aviao`, `onibus`, `mala`, `cama`, `porta`, `guarda_chuva`, `vaso`.
+- Natureza e bichos — `arvore`, `flor`, `montanha`, `onda`, `lua`, `fogo`, `gota`, `floco_de_neve`, `pata`, `gato`, `cachorro`, `passaro`.
+- Setas — `seta_direita`, `seta_esquerda`, `seta_cima`, `seta_baixo`, `seta_curva`, `seta_lacada`, `seta_volta`, `seta_dupla`, `seta_grossa`, `seta_zigue_zague`, `ciclo`, `bifurcacao`, `convergir`, `expandir`.
+- Balões e destaques — `balao_fala`, `balao_pensamento`, `explosao`, `selo`, `circulo`, `sublinhado`, `colchete`, `faixa`, `placa`, `post_it`, `moldura`, `aspas`, `mais`, `menos`, `igual`, `porcento`, `exclamacao`, `brilhos`.
+
+Os **353 emojis** da biblioteca têm nomes em português e estão separados em doze categorias. Passe o símbolo diretamente para `emoji`. A aparência e a cobertura dos caracteres dependem do sistema.
 
 Os **oito efeitos de ênfase** são `pulsar`, `pular`, `balancar`, `flutuar`, `girar`, `tremer`, `piscar` e `crescer`. Tanto `icone` quanto `emoji` devolvem um grupo. Para animar várias formas juntas, termine de desenhar em `g` antes de chamar `efeito(g, nome)`. O movimento se repete em um grupo interno enquanto a peça está visível, preservando a posição do grupo externo. Chamar de novo troca a animação. O salto comprime a base e dá um segundo pulo menor, o balanço gira pelo topo e o giro começa com um recuo. Deixe pelo menos 65% da altura livre acima de uma peça que pula. Para girar, reserve um círculo com diâmetro igual à diagonal da peça.
+
+Outros doze, usados do mesmo jeito: `sacudir`, `deslizar`, `quicar`, `bater` (coração), `gelatina`, `virar`, `surgir`, `orbitar`, `respirar`, `neon`, `impacto` e `pendulo`. `surgir` e `impacto` somem no fim de cada volta; não use em texto que precisa ficar visível.
 
 ```js
 (e, q, [p1, p2, p3]) => {
@@ -127,12 +142,31 @@ Para planejar a cena, `areaAtleta(acao)` fornece uma margem para o ciclo inteiro
 | `subir_escadas`, `saltar`, `tropecar` | sobe degraus, salta obstáculo e tropeça com recuperação |
 | `pedalar`, `nadar`, `dancar`, `empurrar_caixa` | bicicleta, braçadas na água, dança e empurra caixa |
 | `apertar_maos`, `entregar_objeto` | duplas sincronizadas (2 bonecos interagindo) |
+| `ler_livro`, `segurar_placa` | lê sentado e vira a página; ergue um cartaz |
+| `cozinhar`, `servir`, `tomar_cafe` | mexe a panela com chapéu de chef, leva a bandeja, toma café |
+| `carregar_caixa`, `varrer`, `martelar`, `regar_planta` | anda com a caixa, varre, bate o prego, rega e a planta cresce |
+| `cantar`, `tocar_violao`, `fotografar` | canta e toca com notas musicais; agacha e dispara o flash |
+| `jogar_videogame`, `meditar` | joga em frente à TV; flutua de pernas cruzadas |
 
 ### Extras v2 (efeitos e cenas-kit)
 
 - **Mão com giz:** `maoComGiz(g, pontos, opcoes)` e efeitos `giz` / `apagar_giz` (com pó de giz caindo).
 - **Metamorfose:** `metamorfose(g, caminhoA, caminhoB, opcoes)` (interpola dois caminhos à mão).
 - **Cenas-kit:** `cenasKit.fabrica`, `cenasKit.sala_de_aula`, `cenasKit.foguete` e `cenasKit.cidade`.
+
+### Cenas por nicho
+
+Historinhas animadas prontas, de 640 x 400, centradas em x, y: `cenaViva(g, 700, 390, "hamburguer")`. O quinto argumento é a escala e o sexto troca os textos, na ordem em que aparecem em `cenasVivas[nome].textos`: `cenaViva(g, 700, 390, "ponte_ate_a_meta", 1.4, { textos: ["hoje", "100 alunos"] })`. Texto mais longo que o original encolhe; prefira frases curtas. Os números que sobem (alcance, pontos) são ilustrativos: não apresente como resultado do cliente.
+
+| Nicho | Cenas |
+|---|---|
+| Consultoria | `no_ao_plano`, `iceberg`, `ponte_ate_a_meta`, `quebra_cabeca`, `bussola`, `xeque_mate`, `balanca`, `efeito_domino`, `saida_do_labirinto`, `raio_x` |
+| Tráfego e internet | `funil_de_vendas`, `anuncio_decola`, `viralizou`, `ima_de_clientes`, `pescando_leads`, `teste_ab`, `carrinho_que_volta`, `primeiro_na_busca`, `painel_ao_vivo`, `celular_que_nao_para` |
+| Cursos | `livro_magico`, `caiu_a_ficha`, `formatura`, `aula_online`, `arvore_do_saber`, `mapa_do_tesouro`, `subiu_de_nivel`, `quiz_valendo`, `certificado_na_mao`, `laboratorio` |
+| Jogos | `fase_de_plataforma`, `chefao`, `fliperama`, `corrida_turbo`, `cobrinha`, `blocos_que_encaixam`, `virou_o_jogo`, `golaco`, `bau_lendario`, `duelo` |
+| Restaurantes e lanches | `hamburguer`, `pizzaiolo`, `entrega_a_jato`, `churrasco`, `batata_frita`, `sushi_na_esteira`, `wok_em_chamas`, `milkshake`, `cachorro_quente`, `cafe_perfeito` |
+
+No quadro, elas ficam na aba **Cenas** da biblioteca (**B**).
 
 Nos exercícios, o desenho é ilustrativo e não substitui a orientação de um profissional sobre a técnica.
 

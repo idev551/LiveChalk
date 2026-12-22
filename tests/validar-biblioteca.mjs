@@ -14,6 +14,8 @@ const { acoes, originais, CENAS, OSSO, resolver } = vm.runInNewContext([
   distancia[0], html.slice(inicio, fim),
   "const originais = { ...acoes };",
   ler("addons/acoes-extras.js"),
+  "const gruposBonecos = {}, fmt = v => Math.round(v * 10) / 10;",
+  ler("addons/acoes-mais.js"),
   "({ acoes, originais, CENAS, OSSO, resolver })"
 ].join("\n"), {}, { filename: "biblioteca.js" });
 

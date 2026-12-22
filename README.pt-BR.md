@@ -34,7 +34,7 @@ Os prints são do [exemplo da padaria](exemplos/site-de-padaria.html), um projet
 | 🧩 | Etapas e passos | visão geral, até 6 etapas, 3 passos e um desenho próprio em cada |
 | 🎬 | Animações | câmera, texto sendo escrito, traços, bolinhas nas setas, confetes |
 | 🖊️ | Ao vivo | caneta, borracha, zoom e carimbos durante a conversa |
-| 🧰 | Biblioteca (`B`) | 150 emojis, 48 ícones de traço e 8 animações |
+| 🧰 | Biblioteca (`B`) | 353 emojis, 205 ícones de traço, 39 bonecos, 50 cenas animadas e 22 animações |
 | 🖥️ | Apresentação (`M`) | esconde o que sobra e avança no clique |
 | 📝 | Roteiro (`N`) | fala atual, próxima fala e cronômetro |
 | 🔊 | Voz (`L`) | toca a sua gravação ou um áudio gerado por um serviço (ElevenLabs ou outro); precisa desse áudio |
@@ -400,7 +400,7 @@ Espera as peças entrarem, mais 4,5 segundos, e avança. Com a voz ligada, esper
 
 ### 🧰 Biblioteca (`B`)
 
-Três abas com busca: **Emojis** (150, em dez categorias), **Ícones** (48, desenhados na cor da caneta) e **Animações** (`pulsar`, `pular`, `balançar`, `flutuar`, `girar`, `tremer`, `piscar`, `crescer` ou sem efeito).
+Cinco abas com busca: **Emojis** (353, em doze categorias), **Ícones** (205, em dez temas, desenhados na cor da caneta), **Bonecos** (39 em ação), **Cenas** (50 animadas, dez por nicho) e **Animações** (22 efeitos, de `pulsar` e `pular` a `neon` e `impacto`, ou sem efeito).
 
 - **Carimbar:** escolha o desenho e clique no quadro. O botão `Carimbar` recolhe o painel antes do clique.
 - **Copiar código:** gera a linha para colar em uma cena e deixar o desenho fixo no arquivo. Ajuste a posição (`700, 390`) e o tamanho.
@@ -744,7 +744,7 @@ A área de cada etapa tem 1400 × 780; `x` cresce para a direita e `y` para baix
 | `boneco(g, x, y)` | pessoa; `(x, y)` é o centro da cabeça |
 | `visto(g, x, y)` | marca de conferido |
 | `risco(g, d, cor, extra)` | desenho livre com o `d` de um `path` SVG |
-| `icone(g, x, y, nome, tam, cor)` | um dos 48 ícones |
+| `icone(g, x, y, nome, tam, cor)` | um dos 205 ícones |
 | `emoji(g, x, y, simbolo, tam)` | emoji do sistema |
 | `efeito(alvo, nome)` | anima um grupo; nomes sem acento, como `"balancar"` |
 

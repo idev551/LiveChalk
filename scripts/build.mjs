@@ -1,6 +1,6 @@
 // Junta o motor do LiveChalk com os addons em um único HTML offline.
-//   node scripts/build.mjs   ->  skills/livechalk/assets/modelo-v2.html
-// O modelo.html original é só lido. Sem dependências.
+//   node scripts/build.mjs   ->  skills/livechalk/assets/modelo.html e modelo-v2.html (iguais)
+// Edite o motor no modelo.html, fora dos trechos "ADDONS: início/fim": esses são refeitos a cada build. Sem dependências.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,7 +10,9 @@ export const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ASSETS = join(RAIZ, "skills", "livechalk", "assets");
 const ORIGEM = join(ASSETS, "modelo.html");
 const DESTINO = join(ASSETS, "modelo-v2.html");
-const ADDONS = ["acoes-extras.js", "efeitos-extras.js"];
+const ADDONS = ["acoes-extras.js", "efeitos-extras.js", "cenas-nichos.js",
+  "cenas-consultoria.js", "cenas-trafego.js", "cenas-cursos.js", "cenas-jogos.js", "cenas-restaurantes.js",
+  "acoes-mais.js", "biblioteca-extras.js"];
 export const MARCA_CENAS = "// ===== BLOCO 2: CENAS";
 
 const ler = arquivo => readFileSync(arquivo, "utf8").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
@@ -28,9 +30,12 @@ export function extrairScript(html) {
   return html.slice(inicio + "<script>".length, fim);
 }
 
+// Tira os addons do build anterior, para poder rodar quantas vezes quiser.
+const semAddons = html => html.replace(/^\/\* ADDONS: início \*\/\n[\s\S]*?^\/\* ADDONS: fim \*\/\n/gm, "").replace(/^\/\/ ADDONS: início\n[\s\S]*?^\/\/ ADDONS: fim\n/gm, "");
+
 // Devolve { html, addons, faltando, acoesOriginais, efeitosOriginais } sem gravar nada.
 export function montar() {
-  const original = ler(ORIGEM);
+  const original = semAddons(ler(ORIGEM));
   const addons = [], faltando = [];
   for (const nome of ADDONS) {
     const arquivo = join(ASSETS, "addons", nome);
@@ -45,16 +50,16 @@ export function montar() {
   let html = original;
   // CSS: toda constante ..._CSS dos addons, escrita como texto entre crases.
   const css = addons.flatMap(a => [...a.codigo.matchAll(/^const \w+_CSS = `([^`]*)`/gm)].map(m => m[1].replace(/^\n+|\s+$/g, ""))).join("\n");
-  if (css) html = inserirAntes(html, "</style>", css + "\n");
+  if (css) html = inserirAntes(html, "</style>", "/* ADDONS: início */\n" + css + "\n/* ADDONS: fim */\n");
   const codigo = addons.map(a => a.codigo).join("\n\n");
-  if (codigo) html = inserirAntes(html, MARCA_CENAS, codigo + "\n\n");
+  if (codigo) html = inserirAntes(html, MARCA_CENAS, "// ADDONS: início\n" + codigo + "\n\n// ADDONS: fim\n");
 
   // Os addons registram ações e efeitos nos objetos do motor. Os rótulos nascem depois, então entram aqui.
   if (codigo) {
     const linhas = [];
     if (/^const rotulosExtras\b/m.test(codigo)) linhas.push("Object.assign(rotulos, rotulosExtras);");
     linhas.push('for (const [nome, a] of Object.entries(acoes)) if (nome.includes("_") && a.nome) rotulos[nome] ??= a.nome.toLowerCase();');
-    html = inserirAntes(html, 'let aba = "emojis"', linhas.join("\n") + "\n");
+    html = inserirAntes(html, 'let aba = "emojis"', "// ADDONS: início\n" + linhas.join("\n") + "\n// ADDONS: fim\n");
   }
 
   // Pega nome repetido entre motor e addons antes de chegar no navegador.
@@ -79,8 +84,8 @@ if (executadoDireto(import.meta.url)) {
   try {
     const { html, addons, faltando } = montar();
     avisarFaltando(faltando);
-    writeFileSync(DESTINO, html);
-    console.log(`${relative(RAIZ, DESTINO)} gravado (${Math.round(Buffer.byteLength(html) / 1024)} KB) com: ${addons.join(", ") || "nenhum addon"}.`);
+    for (const arquivo of [ORIGEM, DESTINO]) writeFileSync(arquivo, html);
+    console.log(`modelo.html e ${relative(RAIZ, DESTINO)} gravados (${Math.round(Buffer.byteLength(html) / 1024)} KB) com: ${addons.join(", ") || "nenhum addon"}.`);
   } catch (erro) {
     console.error("Build parou: " + erro.message);
     process.exitCode = 1;
