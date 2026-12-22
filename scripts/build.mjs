@@ -12,7 +12,7 @@ const ORIGEM = join(ASSETS, "modelo.html");
 const DESTINO = join(ASSETS, "modelo-v2.html");
 const ADDONS = ["acoes-extras.js", "efeitos-extras.js", "cenas-nichos.js",
   "cenas-consultoria.js", "cenas-trafego.js", "cenas-cursos.js", "cenas-jogos.js", "cenas-restaurantes.js",
-  "acoes-mais.js", "biblioteca-extras.js"];
+  "acoes-mais.js", "biblioteca-extras.js", "apresentador.js"];
 export const MARCA_CENAS = "// ===== BLOCO 2: CENAS";
 
 const ler = arquivo => readFileSync(arquivo, "utf8").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");

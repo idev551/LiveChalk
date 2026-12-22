@@ -25,6 +25,10 @@ node scripts/gerar-video.mjs quadro.html --duracao 1:30 --formato 9:16 --musica 
 - Música: só arquivo da pessoa ou com licença livre. Confirme a licença se o vídeo for comercial.
 - A geração leva mais ou menos o tempo do próprio vídeo (1:30 saiu em cerca de 2 minutos num PC de 12 núcleos). Avise antes e rode em segundo plano, se puder.
 
+## Com o boneco apresentador
+
+Se o quadro tem `apresentador` (veja [componentes.md](componentes.md)), os truques entram no vídeo e **somam** de 2 a 5 segundos por troca de etapa ao mínimo, sem encurtar a leitura. Confira com `--so-tempo`. Tempo curto: use truques rápidos (`girar`, `pintar`, `chutar`) ou `truque: "nenhum"` em algumas etapas.
+
 ## O quadro se adapta ao formato
 
 Se o destino já era Reels ou TikTok desde o começo, o quadro nasce em pé (`formato: "9:16"`, em [criar.md](criar.md)) e o script percebe sozinho: não precisa de `--formato`.

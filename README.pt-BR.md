@@ -49,6 +49,7 @@ Os prints são do [exemplo da padaria](exemplos/site-de-padaria.html), um projet
 | 🏋️ | Bonecos em ação | escrevem, puxam a seta, apresentam, agacham, levantam barra, correm e mais (aba **Bonecos**, tecla `B`) |
 | 🧩 | Criar mais | o seu agente cria ações, ícones, animações, cenas e roteiros com o [guia de criação](skills/livechalk/references/criar.md) |
 | ▶️ | Automático (`A`) | avança sozinho |
+| 🦵 | Boneco apresentador | puxa, chuta, pinta, gira ou deixa cair o quadro para trazer a próxima etapa; peça "com o boneco apresentador" |
 | 🎥 | [Vídeo](#video) | a apresentação vira MP4 em 16:9, 9:16 ou quadrado, no tempo que você escolher |
 | 📚 | Estudo | folha de estudo, PDF, áudio e transcrição |
 

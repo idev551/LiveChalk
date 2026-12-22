@@ -41,6 +41,14 @@ Teste: cubra os textos. Se ainda dá para adivinhar o nicho pelo desenho, está 
 
 É um projeto só. Primeiro sai a **apresentação**, em que a pessoa controla cada passo. Quando ela aprovar, ofereça uma vez: "Quer também em vídeo? Me diz o tempo, por exemplo 1:30, e onde vai postar". O mesmo quadro se adapta sozinho: 16:9 para YouTube e reunião, 9:16 para Reels e TikTok, 1:1 para feed. Se quiser, siga `references/video.md`. Se ela já pediu vídeo no começo, faça a apresentação, mostre e gere o vídeo dela.
 
+## Boneco que troca as etapas
+
+Com `apresentador: true` no BLOCO 1, um boneco traz cada etapa nova com um truque: puxa, chuta, abre a persiana, pinta por cima, gira ou é esmagado pelo quadro que cai. Vale na apresentação e no vídeo.
+
+- **Ligue sem perguntar** em divulgação, redes sociais, aula descontraída, conteúdo para criança ou quando pedirem algo divertido. Avise em uma linha que dá para tirar.
+- **Deixe desligado** em assunto sério (saúde delicada, jurídico, luto, demissão, proposta formal). Na dúvida, ofereça.
+- Escolha o truque pelo sentido, conforme "Boneco apresentador" em `references/componentes.md`.
+
 ## Fidelidade à fonte
 
 - Com material enviado, o conteúdo sai **dele**. Não complete com o que você sabe sem avisar e sem a pessoa aceitar.

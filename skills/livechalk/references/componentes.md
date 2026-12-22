@@ -70,6 +70,36 @@ O roteiro e a voz começam desligados e funcionam de forma independente.
 
 O roteiro aparece na mesma tela que o quadro. Ao compartilhar a tela, o público também vê as falas se o painel estiver aberto.
 
+## Boneco apresentador
+
+Troca uma etapa pela outra com um truque. Só acontece ao **avançar** do último passo de uma etapa para a seguinte; voltar, pular para outro passo ou abrir o quadro inteiro continua direto. A câmera abre, o boneco age, o quadro novo chega vazio e o primeiro passo se desenha.
+
+```js
+const projeto = {
+  marca: "...", nome: "...", resumo: "...",
+  apresentador: true,                     // os seis truques, em ordem
+  // apresentador: ["puxar", "pintar"],   // ou só estes, revezando
+  etapas: [
+    { titulo: "O PROBLEMA", ... },
+    { titulo: "A SAÍDA", truque: "chutar", ... },   // truque que TRAZ esta etapa
+    { titulo: "CONTRATO", truque: "nenhum", ... }   // esta entra sem boneco
+```
+
+| Truque | Use quando a etapa nova... | Segundos |
+|---|---|---|
+| `puxar` | continua o assunto: uma coisa leva à outra | 4,0 |
+| `chutar` | manda embora o problema da etapa anterior | 3,1 |
+| `persiana` | é uma resposta ou revelação | 3,7 |
+| `pintar` | é o depois de um antes e depois | 3,0 |
+| `girar` | mostra o outro lado da mesma coisa | 2,4 |
+| `cair` | é a grande notícia, com humor | 5,3 |
+
+- Avançar de novo no meio do truque pula para o quadro novo. No automático ele espera o truque acabar.
+- Com movimento reduzido no sistema, o boneco não aparece.
+- As etapas ganham uma moldura. Rabiscos e carimbos somem durante o truque e voltam depois.
+- Com voz, a fala começa quando o quadro novo chega. Os truques não têm som próprio.
+- Precisa de 2 etapas ou mais. Não repita o mesmo truque sem motivo.
+
 ## Biblioteca de cena
 
 Use os nomes de código sem acentos. Os **205 ícones** são desenhados com `risco` dentro do próprio HTML.

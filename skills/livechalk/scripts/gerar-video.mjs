@@ -135,6 +135,7 @@ function filmarDePerto() {
   let alvo = mirar([0, 0, ...medida(colunas)]), esperas = [];
   const geral = alvo;
   destino = () => alvo;
+  if (typeof vistaDoPalco === "function") vistaDoPalco = c => { const [x, y, w, h] = apresentador.area(c); return mirar([x, y, x + w, y + h]); };
   const voar = para => { alvo = para; voo = { de: vista, para, inicio: performance.now() }; agendarQuadro(); };
 
   // Chamado logo antes de cada passo: decide os planos e quando a câmera muda.
@@ -232,14 +233,16 @@ async function abrir(exe, pasta, n, url, [largura, altura], marca) {
 const LER_PASSOS = `Array.from({ length: TOTAL }, (_, i) => {
   const n = i + 1, vivas = pecas.filter(p => p.passo === n).flatMap(p => [...p.g.querySelectorAll("[data-cena-viva]")]);
   return { nome: nomes[n], desenho: atrasoFinal(n) / 1000, historia: Math.max(0, ...vivas.map(v => cenasVivas[v.dataset.cenaViva].duracao / 1000)),
-    palavras: falas[n].split(/\\s+/).filter(Boolean).length, audio: audios[n] };
+    truque: typeof tempoDoTruque === "function" ? tempoDoTruque(n) : 0, palavras: falas[n].split(/\\s+/).filter(Boolean).length, audio: audios[n] };
 })`;
 
+// O truque do boneco (quadro com apresentador) acontece antes do passo e não encurta a leitura dele.
 export function dividirTempo(passos, duracao) {
+  const FIXO = ABERTURA + FINAL + passos.reduce((a, p) => a + (p.truque || 0), 0);
   const minimo = passos.map(p => Math.max(p.desenho + 2.2, p.historia ? p.desenho + p.historia + .5 : 0, p.som ? p.som + .9 : 0));
   const calmo = passos.map((p, i) => Math.max(minimo[i], p.desenho + 4.5, p.palavras / 2.4 + 1.2));
-  const soma = l => l.reduce((a, b) => a + b, 0), menor = soma(minimo) + ABERTURA + FINAL, sugerido = soma(calmo) + ABERTURA + FINAL;
-  const util = (duracao ?? sugerido) - ABERTURA - FINAL, a = soma(minimo), b = soma(calmo);
+  const soma = l => l.reduce((a, b) => a + b, 0), menor = soma(minimo) + FIXO, sugerido = soma(calmo) + FIXO;
+  const util = (duracao ?? sugerido) - FIXO, a = soma(minimo), b = soma(calmo);
   const tempos = util >= b ? calmo.map(t => t * util / b) : minimo.map((t, i) => t + (calmo[i] - t) * (b > a ? (util - a) / (b - a) : 0));
   return { tempos, menor: Math.ceil(menor), sugerido: Math.ceil(sugerido) };
 }
@@ -288,15 +291,15 @@ async function principal() {
     if (!emPe && tamanho[1] >= tamanho[0]) passos.forEach((p, i) => { if (i % 3 === 2) p.desenho += 1.6; });
     const { tempos, menor, sugerido } = dividirTempo(passos, duracao);
     if (duracao != null && duracao < menor) sair(`${relogio(duracao)} fica corrido demais. O mínimo para este quadro é ${relogio(menor)}; o tempo calmo é ${relogio(sugerido)}.`);
-    const total = duracao ?? tempos.reduce((a, b) => a + b, ABERTURA + FINAL), inicios = [];
-    tempos.reduce((t, d) => { inicios.push(t); return t + d; }, ABERTURA);
+    const total = duracao ?? tempos.reduce((a, d, i) => a + d + passos[i].truque, ABERTURA + FINAL), inicios = [];
+    tempos.reduce((t, d, i) => { inicios.push(t + passos[i].truque); return t + passos[i].truque + d; }, ABERTURA);
     console.log(`Vídeo de ${relogio(total)} (mínimo ${relogio(menor)}, tempo calmo ${relogio(sugerido)}), ${tamanho.join("x")}, ${fps} quadros por segundo.`);
     passos.forEach((p, i) => console.log(`  ${relogio(inicios[i])}  ${p.nome}  (${tempos[i].toFixed(1)} s${p.som ? ", com voz" : ""})`));
     if (o["so-tempo"]) return;
 
     const quadros = Math.round(total * fps), equipe = Math.max(1, Math.min(4, Math.floor(cpus().length / 3), Math.ceil(quadros / 90)));
-    const mudancas = [...inicios.map((t, i) => [t, i + 1, tempos[i]]), [total - FINAL, 0, FINAL]].map(([t, ...m]) => [Math.round(t * fps), ...m]);
-    const andar = `(de, ate) => { for (let q = de; q < ate; q++) { const m = ${JSON.stringify(mudancas)}.find(x => x[0] === q); __quadro(q * 1000 / ${fps}); if (m) { window.__plano?.(m[1], m[2]); ir(m[1]); __quadro(q * 1000 / ${fps}); } } }`;
+    const mudancas = [...inicios.map((t, i) => [t - passos[i].truque, i + 1, tempos[i]]), [total - FINAL, 0, FINAL]].map(([t, ...m]) => [Math.round(t * fps), ...m]);
+    const andar = `(de, ate) => { for (let q = de; q < ate; q++) { const m = ${JSON.stringify(mudancas)}.find(x => x[0] === q); __quadro(q * 1000 / ${fps}); if (m) { const plano = () => window.__plano?.(m[1], m[2]); if (m[1] && typeof tempoDoTruque === "function" && tempoDoTruque(m[1])) apresentador.aoEntregar = plano; else plano(); ir(m[1]); __quadro(q * 1000 / ${fps}); } } }`;
     let feitos = 0, dito = -1;
     const pedacos = await Promise.all(Array.from({ length: equipe }, async (_, n) => {
       const pagina = n ? await abrirPagina(n) : primeira, de = Math.round(quadros * n / equipe), ate = Math.round(quadros * (n + 1) / equipe), arquivo = join(pasta, `parte${n}.mp4`);

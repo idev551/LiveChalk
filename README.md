@@ -51,6 +51,7 @@ The screenshots show the [bakery example](exemplos/site-de-padaria.html), a fict
 | 🏋️ | Acting stick figures | write, pull an arrow, present, squat, lift, run and more (**Bonecos** tab, key `B`) |
 | 🧩 | Make your own | your agent can add actions, icons, animations, scenes and scripts with the [creation guide](skills/livechalk/references/criar.md) (in Portuguese) |
 | ▶️ | Auto (`A`) | advances by itself |
+| 🦵 | Stick-figure presenter | pulls, kicks, paints, spins or drops the board to bring in the next stage; ask "with the stick-figure presenter" |
 | 🎥 | [Video](#video) | the presentation becomes an MP4 in 16:9, 9:16 or square, in the length you choose |
 | 📚 | Study | study sheet, PDF, audio and transcription |
 

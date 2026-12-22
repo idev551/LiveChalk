@@ -30,6 +30,7 @@ A resposta 1 muda o **desenho**, não só a exportação. Resolva antes de monta
 
 - Pedido que já diz ("faz um Reels", "vídeo pro TikTok", "vou apresentar amanhã") responde a pergunta 1: não repita.
 - Para vídeo, combine o **tempo** antes: até 30 s, 1 ou 2 etapas; 1 min, 2 ou 3; 1:30 ou mais, até 6. Ritmo calmo, sem correr.
+- Reels, TikTok e divulgação ficam bem com o boneco que troca as etapas (`apresentador: true`): ligue e avise.
 - Mesmo quando é só vídeo, mostre o quadro para a pessoa aprovar antes de gerar.
 
 ## Se for estudo, escola ou sem marca
