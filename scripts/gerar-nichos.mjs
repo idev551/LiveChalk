@@ -1,11 +1,17 @@
-// Gera a página das cenas por nicho em um único HTML offline.
-//   node scripts/gerar-nichos.mjs   ->  docs/cenas-nichos.html
+// Gera a página das cenas por nicho.
+//   node scripts/gerar-nichos.mjs                       ->  docs/cenas-nichos.html (vitrine: só as amostras vão vivas)
+//   node scripts/gerar-nichos.mjs --completa pagina.html ->  as 50 cenas vivas, para conferir no computador
+// As outras cenas aparecem na vitrine como foto (docs/img/cenas/nome.webp); quem instala recebe todas.
 import { writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
 import vm from "node:vm";
 import { MARCA_CENAS, RAIZ, extrairScript, montar } from "./build.mjs";
+import { separar } from "./vitrine.mjs";
 
-const DESTINO = join(RAIZ, "docs", "cenas-nichos.html");
+const completa = process.argv[2] === "--completa";
+if (completa && !process.argv[3]) { console.error("Diga o arquivo: --completa pagina.html"); process.exit(1); }
+const DESTINO = completa ? resolve(process.argv[3]) : join(RAIZ, "docs", "cenas-nichos.html");
+
 
 const CSS = `
   :root { --fundo:#030806; --borda:#1d3227; --texto:#e8efe9; --suave:#93a89b; --verde:#4ade80; }
@@ -31,8 +37,19 @@ const CSS = `
   h2 { font-size:25px; font-weight:700; color:var(--verde); margin:36px 0 12px; }
   .grade { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(370px,100%),1fr)); gap:18px; }
   .cartao { background:var(--fundo); border:1.5px solid var(--borda); border-radius:16px 12px 17px 11px; padding:8px 8px 12px; text-align:left; }
-  .cartao svg { width:100%; aspect-ratio:8/5; display:block; }
+  .cartao :is(svg, img) { width:100%; height:auto; aspect-ratio:8/5; display:block; }
   .cartao strong { display:block; font-weight:normal; font-size:18px; padding:4px 8px 0; }
+  .cartao.presa img { opacity:.5; transition:opacity .2s; }
+  .cartao.presa:is(:hover, :focus-visible) img { opacity:.85; }
+  .cartao em { display:block; font-style:normal; font-size:14px; color:var(--suave); padding:0 8px; }
+  .cartao .viva { color:var(--verde); }
+  .instalar { display:inline-block; font-size:16px; color:#04130a; background:var(--verde); border-radius:11px 9px 12px 8px; padding:8px 18px; text-decoration:none; white-space:nowrap; }
+  .instalar:hover { background:#6ee79a; }
+  .instalar:focus-visible { outline:2px solid var(--texto); outline-offset:2px; }
+  header .instalar { margin-top:16px; }
+  dialog img { width:100%; aspect-ratio:8/5; max-height:62vh; object-fit:contain; display:block; }
+  .convite { display:flex; justify-content:space-between; align-items:center; gap:14px; }
+  .convite p { color:var(--suave); font-size:15px; }
   main { padding-bottom:60px; }
   dialog { margin:auto; width:min(1080px,96vw); max-height:96vh; background:var(--fundo); color:var(--texto); border:1.5px solid #3d5448; border-radius:18px; padding:14px 20px 20px; }
   dialog::backdrop { background:#000c; }
@@ -41,10 +58,8 @@ const CSS = `
   dialog svg { width:100%; aspect-ratio:8/5; max-height:62vh; display:block; }
   #campos { display:flex; flex-wrap:wrap; gap:10px; margin:10px 0; }
   #campos input { flex:1 1 150px; min-width:0; }
-  .copia { display:flex; gap:10px; align-items:center; }
-  .copia code { flex:1; min-width:0; font:13px/1.5 Consolas,monospace; color:#b1c7b9; overflow-wrap:anywhere; }
   #quadro { position:absolute; width:0; height:0; }
-  @media (max-width:600px) { .miolo { padding:0 14px; } .copia { flex-direction:column; align-items:stretch; } }
+  @media (max-width:600px) { .miolo { padding:0 14px; } .convite { flex-direction:column; align-items:stretch; text-align:center; } }
 `;
 
 const CORPO = `
@@ -52,7 +67,8 @@ const CORPO = `
 <header class="miolo">
   <div class="nome-marca">Live<span>Chalk</span></div>
   <h1>Cenas animadas para cada <span>tipo de negócio</span></h1>
-  <p>Clique em uma cena para ampliar, trocar os textos e copiar o código.</p>
+  <p id="resumo"></p>
+  <a class="instalar" href="index.html#instalar">Instalar e receber todas</a>
 </header>
 <nav aria-label="Nichos"><div class="miolo" id="filtros"></div></nav>
 <main class="miolo" id="galeria"></main>
@@ -60,12 +76,14 @@ const CORPO = `
   <div class="topo"><h3 id="titulo"></h3><button id="fechar">Fechar</button></div>
   <svg id="palco" viewBox="0 0 640 400"></svg>
   <div id="campos"></div>
-  <div class="copia"><code id="codigo"></code><button id="copiar">Copiar código</button></div>
+  <img id="foto" alt="" hidden>
+  <div class="convite"><p id="recado"></p><a class="instalar" href="index.html#instalar">Instalar o LiveChalk</a></div>
 </dialog>
 `;
 
 // Roda no navegador, depois do motor.
-function pagina() {
+function pagina(presas) {
+  document.title = "LiveChalk · cenas por nicho";
   const no = id => document.getElementById(id), criar = (tag, texto, pai) => { const n = document.createElement(tag); n.textContent = texto; pai?.appendChild(n); return n; };
   const vivas = [], secoes = {};
   let tocando = !matchMedia("(prefers-reduced-motion:reduce)").matches, aberta = null;
@@ -80,12 +98,37 @@ function pagina() {
       b.className = "cartao";
       const svg = el("svg", { viewBox: "0 0 640 400", "aria-hidden": "true" }, b);
       criar("strong", def.nome, b);
+      if (presas.length) criar("em", "amostra viva, clique e mexa", b).className = "viva";
       vivas.push({ svg, def, cena: cenaViva(svg, 320, 200, nome), t: def.parada, naTela: false });
       visivel.observe(svg);
       b.onclick = () => abrir(nome);
     }
+    for (const cena of presas.filter(c => c.nicho === chave)) {
+      const b = criar("button", "", grade);
+      b.className = "cartao presa";
+      const foto = criar("img", "", b);
+      Object.assign(foto, { loading: "lazy", width: 640, height: 400, alt: "", src: `img/cenas/${cena.nome}.webp` });
+      criar("strong", cena.titulo, b);
+      criar("em", "anima quando você instala", b);
+      b.onclick = () => mostrarFoto(cena);
+    }
+  }
+  const total = vivas.length + presas.length;
+  no("resumo").textContent = presas.length
+    ? `${vivas.length} amostras para mexer aqui. As ${total} cenas, animadas e com os seus textos, vêm quando você instala. É grátis.`
+    : `${total} cenas. Clique em uma para ampliar e trocar os textos.`;
+  function mostrarFoto(cena) {
+    aberta = null;
+    no("titulo").textContent = cena.titulo;
+    no("palco").toggleAttribute("hidden", true); no("foto").hidden = false;
+    no("foto").src = `img/cenas/${cena.nome}.webp`;
+    no("campos").replaceChildren();
+    no("recado").textContent = "Esta é só a foto. Instale, é grátis, e peça ao seu agente a cena animada com os seus textos.";
+    no("ampliada").showModal();
   }
   function abrir(nome) {
+    no("palco").toggleAttribute("hidden", false); no("foto").hidden = true;
+    no("recado").textContent = "Gostou? Instale, é grátis, para usar esta e as outras cenas no seu quadro.";
     const def = cenasVivas[nome], textos = [...def.textos];
     aberta = { def, t: 0 };
     no("titulo").textContent = def.nome;
@@ -93,8 +136,6 @@ function pagina() {
       no("palco").replaceChildren();
       aberta.cena = cenaViva(no("palco"), 320, 200, nome, 1, { textos });
       aberta.cena.definir(tocando ? aberta.t : def.parada);
-      const mudou = textos.some((x, i) => x !== def.textos[i]);
-      no("codigo").textContent = `cenaViva(g, 700, 390, "${nome}"${mudou ? `, 1, { textos: ${JSON.stringify(textos)} }` : ""});`;
     };
     no("campos").replaceChildren();
     textos.forEach((valor, i) => {
@@ -103,17 +144,12 @@ function pagina() {
       campo.setAttribute("aria-label", "Texto " + (i + 1));
       campo.oninput = () => { textos[i] = campo.value; redesenhar(); };
     });
-    no("copiar").textContent = "Copiar código";
     redesenhar();
     no("ampliada").showModal();
   }
   no("fechar").onclick = () => no("ampliada").close();
   no("ampliada").onclick = e => { if (e.target === no("ampliada")) no("ampliada").close(); };
   no("ampliada").onclose = () => { aberta = null; no("palco").replaceChildren(); };
-  no("copiar").onclick = async () => {
-    try { await navigator.clipboard.writeText(no("codigo").textContent); no("copiar").textContent = "Copiado"; }
-    catch { getSelection().selectAllChildren(no("codigo")); no("copiar").textContent = "Use Ctrl+C"; }
-  };
   for (const [chave, titulo] of [["", "Todos"], ...Object.entries(nichos)]) {
     const b = criar("button", titulo, no("filtros"));
     b.setAttribute("aria-pressed", String(!chave));
@@ -142,11 +178,13 @@ function pagina() {
 
 try {
   const script = extrairScript(montar().html);
-  const js = `${script.slice(0, script.indexOf(MARCA_CENAS)).trim()}
+  const motor = script.slice(0, script.indexOf(MARCA_CENAS)).trim();
+  const { saida, presas } = completa ? { saida: motor, presas: [] } : separar(motor);
+  const js = `${saida}
 
 // ===== PÁGINA =====
 function atualizarAtletas() {}
-(${pagina})();`;
+(${pagina})(${JSON.stringify(presas)});`;
   new vm.Script(js, { filename: "cenas-nichos.html" });
   const html = `<!DOCTYPE html>
 <html lang="pt-BR">

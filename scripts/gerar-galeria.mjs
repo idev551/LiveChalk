@@ -5,6 +5,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import vm from "node:vm";
 import { MARCA_CENAS, RAIZ, avisarFaltando, extrairScript, montar } from "./build.mjs";
+import { separar } from "./vitrine.mjs";
 
 const DESTINO = join(RAIZ, "docs", "galeria-animacoes.html");
 
@@ -61,7 +62,8 @@ const CSS = `
 const CORPO = `
 <svg id="quadro" aria-hidden="true"></svg><div id="marca" hidden></div>
 <header>
-  <h1>Live<span>Chalk</span> · biblioteca completa</h1>
+  <h1>Live<span>Chalk</span> · biblioteca</h1>
+  <p class="mais"><!--MAIS--></p>
   <input id="busca" type="search" placeholder="Buscar…" aria-label="Buscar na biblioteca">
   <button id="tocar">Pausar</button>
   <label>Velocidade <input id="velocidade" type="range" min="0.25" max="2" step="0.25" value="1"> <output id="valorVelocidade">1×</output></label>
@@ -76,7 +78,7 @@ const CORPO = `
 // Roda no navegador, logo depois do motor. ORIGINAIS chega pelo gerador.
 function galeria(ORIGINAIS) {
   const no = id => document.getElementById(id);
-  document.title = "LiveChalk · biblioteca completa";
+  document.title = "LiveChalk · biblioteca";
   const rotulosDaqui = { balancar: "balançar", ...(typeof rotulosExtras === "undefined" ? {} : rotulosExtras) };
   const itens = [];
   const somar = (categoria, nome, codigo, caixaDeVista, desenhar, termos = "", larga = false) =>
@@ -241,7 +243,7 @@ try {
   const { html, faltando, acoesOriginais, efeitosOriginais } = montar();
   avisarFaltando(faltando);
   const script = extrairScript(html);
-  const motor = script.slice(0, script.indexOf(MARCA_CENAS)).trim();
+  const { saida: motor, presas } = separar(script.slice(0, script.indexOf(MARCA_CENAS)).trim());
   const js = `${motor}
 
 // ===== GALERIA =====
@@ -254,13 +256,14 @@ function atualizarAtletas() {}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LiveChalk · biblioteca completa</title>
+<title>LiveChalk · biblioteca</title>
 <!-- Gerado por scripts/gerar-galeria.mjs. Não edite à mão. -->
 <style>${CSS}
+  .mais { color:#93a89b; font-size:15px; margin:4px 0 10px; } .mais a { color:#4ade80; }
   ${cssDasAnimacoes(html)}
 </style>
 </head>
-<body>${CORPO}<script>
+<body>${CORPO.replace("<!--MAIS-->", `Mais ${presas.length} cenas animadas chegam quando você instala. <a href="index.html#instalar">Instalar, é grátis</a>`)}<script>
 ${js}
 </script>
 </body>

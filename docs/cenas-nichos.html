@@ -29,8 +29,19 @@
   h2 { font-size:25px; font-weight:700; color:var(--verde); margin:36px 0 12px; }
   .grade { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(370px,100%),1fr)); gap:18px; }
   .cartao { background:var(--fundo); border:1.5px solid var(--borda); border-radius:16px 12px 17px 11px; padding:8px 8px 12px; text-align:left; }
-  .cartao svg { width:100%; aspect-ratio:8/5; display:block; }
+  .cartao :is(svg, img) { width:100%; height:auto; aspect-ratio:8/5; display:block; }
   .cartao strong { display:block; font-weight:normal; font-size:18px; padding:4px 8px 0; }
+  .cartao.presa img { opacity:.5; transition:opacity .2s; }
+  .cartao.presa:is(:hover, :focus-visible) img { opacity:.85; }
+  .cartao em { display:block; font-style:normal; font-size:14px; color:var(--suave); padding:0 8px; }
+  .cartao .viva { color:var(--verde); }
+  .instalar { display:inline-block; font-size:16px; color:#04130a; background:var(--verde); border-radius:11px 9px 12px 8px; padding:8px 18px; text-decoration:none; white-space:nowrap; }
+  .instalar:hover { background:#6ee79a; }
+  .instalar:focus-visible { outline:2px solid var(--texto); outline-offset:2px; }
+  header .instalar { margin-top:16px; }
+  dialog img { width:100%; aspect-ratio:8/5; max-height:62vh; object-fit:contain; display:block; }
+  .convite { display:flex; justify-content:space-between; align-items:center; gap:14px; }
+  .convite p { color:var(--suave); font-size:15px; }
   main { padding-bottom:60px; }
   dialog { margin:auto; width:min(1080px,96vw); max-height:96vh; background:var(--fundo); color:var(--texto); border:1.5px solid #3d5448; border-radius:18px; padding:14px 20px 20px; }
   dialog::backdrop { background:#000c; }
@@ -39,10 +50,8 @@
   dialog svg { width:100%; aspect-ratio:8/5; max-height:62vh; display:block; }
   #campos { display:flex; flex-wrap:wrap; gap:10px; margin:10px 0; }
   #campos input { flex:1 1 150px; min-width:0; }
-  .copia { display:flex; gap:10px; align-items:center; }
-  .copia code { flex:1; min-width:0; font:13px/1.5 Consolas,monospace; color:#b1c7b9; overflow-wrap:anywhere; }
   #quadro { position:absolute; width:0; height:0; }
-  @media (max-width:600px) { .miolo { padding:0 14px; } .copia { flex-direction:column; align-items:stretch; } }
+  @media (max-width:600px) { .miolo { padding:0 14px; } .convite { flex-direction:column; align-items:stretch; text-align:center; } }
 </style>
 </head>
 <body>
@@ -50,7 +59,8 @@
 <header class="miolo">
   <div class="nome-marca">Live<span>Chalk</span></div>
   <h1>Cenas animadas para cada <span>tipo de negócio</span></h1>
-  <p>Clique em uma cena para ampliar, trocar os textos e copiar o código.</p>
+  <p id="resumo"></p>
+  <a class="instalar" href="index.html#instalar">Instalar e receber todas</a>
 </header>
 <nav aria-label="Nichos"><div class="miolo" id="filtros"></div></nav>
 <main class="miolo" id="galeria"></main>
@@ -58,7 +68,8 @@
   <div class="topo"><h3 id="titulo"></h3><button id="fechar">Fechar</button></div>
   <svg id="palco" viewBox="0 0 640 400"></svg>
   <div id="campos"></div>
-  <div class="copia"><code id="codigo"></code><button id="copiar">Copiar código</button></div>
+  <img id="foto" alt="" hidden>
+  <div class="convite"><p id="recado"></p><a class="instalar" href="index.html#instalar">Instalar o LiveChalk</a></div>
 </dialog>
 <script>
 // ===== BLOCO 1: DADOS (troque tudo pelo projeto real) =====
@@ -2359,110 +2370,7 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
     }
   };
 
-  cenasVivas.iceberg = {
-    nome: "Iceberg do problema", nicho: "consultoria", busca: "causa raiz invisível submarino investigar análise diagnóstico profundo", duracao: 10000, parada: .84,
-    textos: ["o que você vê", "vendas caindo", "processo", "preço", "equipe"],
-    montar(g, nomes, id) {
-      const mar = recorte(g, id, 14, 0, 612, 400), berg = grupo(mar);
-      cheio(berg, "M226 128L262 74L284 90L322 30L352 76L378 62L416 128Z", BRANCO, { duplo: true });
-      cheio(berg, "M214 130L186 196L214 268L272 326L318 374L372 326L424 272L450 198L428 130Z", AZUL, { duplo: true });
-      tr(berg, "M322 32L312 70L330 92M284 92L278 112M378 64L370 96", SUAVE, { "stroke-width": 2 });
-      const foco = el("path", { fill: LARANJA, opacity: .15 }, mar);
-      const causas = nomes.slice(2).map((n, i) => {
-        const y = [186, 244, 302][i], c = grupo(berg);
-        const apagado = texto(c, 318, y, n, 27, "#28453a"), aceso = texto(c, 318, y, n, 27, LARANJA);
-        return { y, apagado, aceso, linha: tr(c, `M${270 + 6 * i} ${y + 10}Q318 ${y + 16} ${366 - 6 * i} ${y + 9}`, LARANJA, { "stroke-width": 2.4 }) };
-      });
-      const onda = "M-90 0" + "q20 -11 40 0t40 0".repeat(10);
-      const ondas = [0, 1].map(i => tr(mar, onda, i ? AZUL : VERDE, { "stroke-width": i ? 2.4 : 3.2 }));
-      texto(g, 108, 52, nomes[0], 21, SUAVE);
-      texto(g, 108, 80, nomes[1], 24, BRANCO);
-      tr(g, "M190 68Q222 58 252 76M241 67L253 77L238 82", SUAVE);
-      const sub = grupo(mar);
-      cheio(sub, "M-40 0C-40 -24 34 -26 46 -2C38 24 -38 26 -40 0Z", VERDE, { duplo: true });
-      cheio(sub, "M-8 -21L-5 -38H16L20 -21M8 -38V-52H-5", VERDE);
-      cheio(sub, "M-20 0" + "a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z", BRANCO);
-      cheio(sub, "M8 0a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z", BRANCO);
-      tr(sub, "M46 -2H54", VERDE);
-      const helice = tr(sub, "M56 -15V12", BRANCO);
-      const bolhas = [0, 1, 2, 3, 4, 5].map(k => tr(mar, bola(3 + k % 3 * 1.6), AZUL, { "stroke-width": 2 }));
-      const peixes = [[70, 220, LARANJA], [110, 262, VERDE], [58, 300, AZUL]].map(([x, y, c]) => {
-        const p = grupo(mar);
-        tr(p, "M-15 0Q0 -13 15 0Q0 13 -15 0L-25 -8V8L-15 0M7 -2h.4", c, { "stroke-width": 2.4 });
-        return [p, x, y];
-      });
-      const certo = grupo(g);
-      tr(certo, "M-13 0l10 12l20 -26", VERDE, { "stroke-width": 6 });
-      return (t, s) => {
-        const bal = 3 * sen(s * T / 5);
-        pos(berg, 0, bal, .5 * sen(s * T / 5 + 1));
-        ondas.forEach((o, i) => pos(o, (i ? 1 : -1) * 40 * sen(s * T / 10 * (i ? 1 : 1)), 130 + 7 * i));
-        const y = trilha([[0, 60], [.12, 184], [.24, 180], [.36, 240], [.48, 236], [.6, 298], [.72, 296], [.9, 210], [1, 60]])(t);
-        const x = 552 + 8 * sen(s * 1.3), giro = 3 * sen(s * 1.7);
-        pos(sub, x, y + 3 * sen(s * 2), giro);
-        helice.setAttribute("transform", `scale(1 ${Math.round(100 * cos(s * 19)) / 100})`);
-        foco.setAttribute("d", `M${fmt(x - 40)} ${fmt(y - 5)}L250 ${fmt(y - 36)}L250 ${fmt(y + 30)}L${fmt(x - 40)} ${fmt(y + 6)}Z`);
-        ver(foco, .17 * janela(t, .1, .14, .72, .77));
-        causas.forEach((c, i) => {
-          const u = ir(t, .15 + .2 * i, .19 + .2 * i);
-          ver(c.apagado, 1 - u); ver(c.aceso, u); revelar(c.linha, ir(t, .18 + .2 * i, .25 + .2 * i));
-        });
-        bolhas.forEach((b, k) => { const u = frac(s * .5 + k / 6); pos(b, x + 58 + 7 * sen(u * 9 + k), y - 74 * u); ver(b, y - 74 * u > 142 ? sen(Math.PI * u) : 0); });
-        peixes.forEach(([p, px, py], k) => pos(p, px + 26 * sen(s * T / 10 + k), py + 5 * sen(s * 2 + k), 0, cos(s * T / 10 + k) < 0 ? -1 : 1, 1));
-        const u = ir(t, .72, .8, "passa");
-        pos(certo, 462, 52, 0, u * 1.2); ver(certo, u);
-      };
-    }
-  };
 
-  cenasVivas.ponte_ate_a_meta = {
-    nome: "Ponte até a meta", nicho: "consultoria", busca: "caminho objetivo passo a passo processo mentoria bandeira", duracao: 9000, parada: .87,
-    textos: ["hoje", "meta"],
-    montar(g, [hoje, meta]) {
-      const Y = 262;
-      cheio(g, `M14 ${Y}H152L146 292L156 322L138 352L146 392`, BRANCO, { duplo: true, fill: "none" });
-      cheio(g, `M626 ${Y}H488L496 296L484 326L500 356L494 392`, BRANCO, { duplo: true, fill: "none" });
-      tr(g, "M40 284l14 -8M88 300l14 -8M54 340l14 -8M112 356l12 -7M520 290l14 -8M578 310l14 -8M536 350l14 -8", CINZA);
-      texto(g, 76, 326, hoje, 28, SUAVE);
-      texto(g, 562, 338, meta, 30, VERDE);
-      const nuvens = [[220, 352, 90], [400, 376, 110], [330, 60, 74]].map(([x, y, w], i) => [icone(grupo(g), 0, 0, "nuvem", w, i < 2 ? CINZA : SUAVE).parentNode, x, y]);
-      const n = 8, vao = 336 / n;
-      const mastro = grupo(g);
-      tr(mastro, "M0 0V-122", BRANCO, { "stroke-width": 3.6 });
-      const pano = el("path", { fill: "url(#h4ade80)", stroke: VERDE, "stroke-width": 3 }, mastro);
-      const tabuas = Array.from({ length: n }, (_, k) => {
-        const b = grupo(g);
-        cheio(b, `M${-vao / 2 + 2} -5H${vao / 2 - 2}V8H${-vao / 2 + 2}Z`, LARANJA);
-        tr(b, `M${-vao / 2 + 9} 1H${vao / 2 - 12}`, LARANJA, { "stroke-width": 1.6 });
-        return [b, 152 + vao * (k + .5)];
-      });
-      const pessoa = ator(g, { escala: .8, chave: "caminhante" }), festa = confetes(g, 22, 5);
-      return (t, s) => {
-        nuvens.forEach(([no, x, y], i) => pos(no, x + 22 * sen(s * T / 9 + i * 2), y));
-        const x = 60 + 452 * ir(t, .04, .74, "lin"), chegou = t >= .74;
-        tabuas.forEach(([b, bx], k) => {
-          const chega = .04 + .7 * (bx - 72 - 60) / 452, u = ir(t, chega - .06, chega, "entra2");
-          const depois = (t - chega) * 9, treme = depois > 0 ? 9 * Math.exp(-5 * depois) * cos(16 * depois) : 0;
-          const peso = Math.max(0, 1 - Math.abs(x - bx) / 46) * 4 * (chegou ? 0 : 1);
-          pos(b, bx, Y + 5 - 230 * (1 - u) + treme + peso, (1 - u) * (k % 2 ? 80 : -80) + treme * .8);
-          ver(b, u * 5);
-        });
-        if (!chegou) {
-          const p = acoes.caminhar.pose(frac((x - 60) / (112 * .8)));
-          const sobre = x > 152 && x < 488 ? 1.5 : 0;
-          pessoa({ ...p, cabeca: -.05 + .1 * sen(s) }, x, Y + sobre);
-        } else {
-          const u = ir(t, .74, .79), pulo = 20 * Math.abs(sen((t - .74) * 42)) * (t < .92);
-          pessoa(emPe(mistura([14, -76], [32, -198], u), mistura([-10, -76], [-32, -196], u), { boca: "aberto" }), x, Y - pulo);
-        }
-        const sobe = ir(t, .73, .81, "passa");
-        pos(mastro, 552, Y, 0, -1, Math.max(.001, sobe)); ver(mastro, sobe);
-        const h = k => 6 * sen(s * 6 - k);
-        pano.setAttribute("d", `M0 -120Q-18 ${fmt(-128 + h(1))} -34 ${fmt(-120 + h(2))}T-68 ${fmt(-120 + h(3.4))}L-66 ${fmt(-80 + h(3.4))}Q-50 ${fmt(-74 + h(2.6))} -34 ${fmt(-80 + h(2))}T0 -80Z`);
-        festa(530, 130, (t - .77) * 9);
-      };
-    }
-  };
 
   // =====================================================================
   //  TRÁFEGO E INTERNET
@@ -2583,51 +2491,6 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
     }
   };
 
-  cenasVivas.viralizou = {
-    nome: "Viralizou!", nicho: "trafego", busca: "rede social compartilhar viral conexões influência orgânico internet", duracao: 7500, parada: .8,
-    textos: ["pessoas alcançadas"],
-    montar(g, [legenda]) {
-      const r = sorteio(77), nos = [{ x: 320, y: 178, d: 0, pai: null }];
-      for (let i = 0; i < 6; i++) { const a = T * i / 6 + .3; nos.push({ x: 320 + 112 * cos(a), y: 178 + 74 * sen(a), d: 1, pai: 0 }); }
-      for (let i = 0; i < 18; i++) { const a = T * (i - .75) / 18 + .3; nos.push({ x: 320 + (242 + 16 * r()) * cos(a), y: 178 + (140 + 9 * r()) * sen(a), d: 2, pai: 1 + Math.floor(i / 3) }); }
-      const fios = grupo(g), ondas = [0, 1, 2].map(() => tr(g, "M-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z", VERDE, { amplitude: 0, "vector-effect": "non-scaling-stroke", "stroke-width": 2.4 }));
-      const cores = [LARANJA, VERDE, AZUL];
-      nos.forEach((n, i) => {
-        n.vez = n.d === 0 ? 0 : n.d === 1 ? .16 + i * .012 : .34 + (i - 7) * .012;
-        n.cor = cores[(i + n.d) % 3];
-        const p = nos[n.pai];
-        if (p) { n.fio = tr(fios, `M${fmt(p.x)} ${fmt(p.y)}Q${fmt((p.x + n.x) / 2 + 9 * r())} ${fmt((p.y + n.y) / 2 + 9 * r())} ${fmt(n.x)} ${fmt(n.y)}`, n.cor, { "stroke-width": 2.2, amplitude: .8 }); n.sinal = el("path", { d: bola(4), fill: n.cor }, fios); }
-      });
-      nos.forEach((n, i) => {
-        n.g = grupo(g);
-        const R = [36, 21, 15][n.d];
-        n.cinza = cheio(n.g, bola(R), CINZA);
-        n.aceso = grupo(n.g);
-        if (i) { cheio(n.aceso, bola(R), n.cor); tr(n.aceso, olhos, n.cor, { "stroke-width": 2.8, amplitude: .3, transform: `scale(${n.d === 1 ? 1.5 : 1.05})` }); }
-        else { cheio(n.aceso, bola(R), LARANJA, { duplo: true }); el("path", { d: amao("M-11 -17L20 0L-11 17Z", { amplitude: 1.2, fechar: true }), fill: LARANJA }, n.aceso); }
-      });
-      const num = placar(g, 306, 385, "1", 38, VERDE, "end"); texto(g, 320, 384, legenda, 22, SUAVE, "start");
-      const cor2 = Array.from({ length: 10 }, (_, k) => { const c = grupo(g); icone(c, 0, 0, "coracao", 26, k % 2 ? LARANJA : VERDE); return c; });
-      return (t, s) => {
-        let acesos = 0;
-        nos.forEach((n, i) => {
-          const inicio = .06 + n.vez, u = ir(t, inicio, inicio + .05, "passa"), p = nos[n.pai];
-          const bx = n.x + 2.5 * sen(s * 1.6 + i), by = n.y + 2.5 * cos(s * 1.4 + i * 2);
-          pos(n.g, bx, by, 0, i ? .8 + .2 * u : 1 + .09 * Math.max(0, sen(s * 6)));
-          ver(n.aceso, i ? u : 1); ver(n.cinza, 1 - u);
-          acesos += u > .5;
-          if (n.fio) {
-            revelar(n.fio, ir(t, inicio - .07, inicio, "lin"));
-            const v = t < inicio ? ir(t, inicio - .07, inicio, "lin") : frac(s * .9 + i * .37);
-            pos(n.sinal, mistura(p.x, n.x, v), mistura(p.y, n.y, v)); ver(n.sinal, t > inicio - .07 ? .95 : 0);
-          }
-        });
-        ondas.forEach((o, k) => { const u = ir(t, [.06, .2, .38][k], [.24, .44, .66][k], "sai2"); pos(o, 320, 178, 0, 30 + 270 * u, 20 + 160 * u); ver(o, u > 0 ? .7 * (1 - u) : 0); });
-        escreve(num, milhar(acesos < 2 ? 1 : 1 + 48000 * ir(t, .16, .84, "entra")));
-        cor2.forEach((c, k) => { const u = frac(s * .4 + k / 10); pos(c, 50 + k * 60 + 12 * sen(u * 8 + k), 350 - 320 * u, 14 * sen(u * 9)); ver(c, .75 * janela(u, 0, .15, .6, 1) * ir(t, .62, .7)); });
-      };
-    }
-  };
 
   // =====================================================================
   //  CURSOS
@@ -2688,56 +2551,6 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
     }
   };
 
-  cenasVivas.caiu_a_ficha = {
-    nome: "Caiu a ficha", nicho: "cursos", busca: "entender cérebro mente engrenagem lâmpada aprender ideia aulas", duracao: 8500, parada: .8,
-    textos: ["aula 1", "aula 2", "aula 3"],
-    montar(g, nomes) {
-      const rosto = grupo(g);
-      cheio(rosto, "M292 384L294 330C226 312 196 262 206 196C218 110 292 62 368 74C444 86 478 138 472 198L502 246C506 256 496 260 482 261L484 286C484 312 462 320 420 316L418 384", BRANCO, { duplo: true, fill: "none", "stroke-width": 3.4 });
-      const olhoF = tr(rosto, "M438 196Q448 204 460 197", BRANCO), olhoA = tr(rosto, "M438 196Q448 184 460 194Q450 206 438 196M449 195h.6", BRANCO);
-      const bocaT = tr(rosto, "M456 288Q468 284 482 288", BRANCO), bocaF = tr(rosto, "M446 280Q462 300 484 284", VERDE);
-      const rodas = [[276, 196, 112, AZUL, 1], [360, 250, 78, LARANJA, -1.45], [364, 146, 86, VERDE, -1.3]].map(([x, y, tam, cor, v]) => {
-        const p = grupo(g), apagada = grupo(p), acesa = grupo(p);
-        icone(apagada, 0, 0, "engrenagem", tam, CINZA); icone(acesa, 0, 0, "engrenagem", tam, cor);
-        return { p, apagada, acesa, x, y, v };
-      });
-      const fichas = nomes.map((n, i) => {
-        const cor = [AZUL, LARANJA, VERDE][i], f = grupo(g);
-        cheio(f, bola(31), cor, { duplo: true }); tr(f, bola(25), cor, { "stroke-width": 1.8 });
-        icone(f, 0, 0, ["livro", "camera", "lapis"][i], 30, cor);
-        const rot = texto(g, 68, 121 + i * 100, n, 21, cor);
-        return { f, rot, y: 62 + i * 100 };
-      });
-      const luz = grupo(g);
-      icone(luz, 0, 0, "lampada", 84, CINZA);
-      const acesa = grupo(luz); icone(acesa, 0, 0, "lampada", 84, AMARELO);
-      const raios = Array.from({ length: 9 }, (_, k) => { const a = (-120 + 30 * k) * GRAU; return tr(luz, `M${fmt(54 * sen(a))} ${fmt(-54 * cos(a))}L${fmt(80 * sen(a))} ${fmt(-80 * cos(a))}`, AMARELO, { "stroke-width": 3.6 }); });
-      const festa = confetes(g, 18, 31);
-      const quedas = [.12, .3, .48];
-      return (t, s) => {
-        let bate = 0;
-        fichas.forEach((o, i) => {
-          const a = quedas[i], v = ir(t, a, a + .1, "lin"), c = ir(t, a + .1, a + .15, "entra2"), destino = rodas[i];
-          const x = mistura(68, 316, EASE.io2(v)), y = mistura(o.y, 46, EASE.io2(v)) - 34 * sen(Math.PI * v);
-          pos(o.f, mistura(x, destino.x, c), mistura(y, destino.y, c) + 3 * sen(s * 2 + i) * (v === 0), 360 * v, 1 - .55 * c, 1 - .45 * c);
-          ver(o.f, 1 - ir(t, a + .14, a + .16)); ver(o.rot, 1 - .75 * ir(t, a, a + .04));
-          bate += janela(t, a + .115, a + .125, a + .13, a + .17);
-          const liga = ir(t, a + .15, a + .19);
-          ver(destino.acesa, liga); ver(destino.apagada, 1 - liga);
-          const q = Math.max(0, t - a - .15) * 8.5, ang = 95 * destino.v * (q - (1 - Math.exp(-2 * q)) / 2);
-          pos(destino.p, destino.x, destino.y, ang, 1 + .12 * sen(Math.PI * ir(t, a + .14, a + .2, "lin")));
-        });
-        const eureka = ir(t, .68, .75, "passa"), on = ir(t, .69, .72);
-        pos(rosto, 0, 4 * bate, 0);
-        pos(luz, 556, 92 + 4 * sen(s * 2), 6 * sen(s * 2.4) * on, .8 + .3 * eureka);
-        ver(acesa, on);
-        raios.forEach((r, k) => ver(r, on * (.65 + .35 * sen(s * 8 + k * 2))));
-        const pisca = frac(s * .4) > .95;
-        ver(olhoA, on > .5 && !pisca ? 1 : 0); ver(olhoF, on > .5 && !pisca ? 0 : 1); ver(bocaF, on); ver(bocaT, 1 - on);
-        festa(556, 110, (t - .7) * 8.5);
-      };
-    }
-  };
 
   function capelo(pai, cor) {
     const c = grupo(pai);
@@ -2852,127 +2665,7 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
     }
   };
 
-  cenasVivas.chefao = {
-    nome: "Batalha contra o chefão", nicho: "jogos", busca: "boss rpg espada monstro dragão luta herói vitória game", duracao: 9000, parada: .88,
-    textos: ["CHEFÃO", "vitória!"],
-    montar(g, [nomeChefe, vitoria]) {
-      const tela = grupo(g);
-      chaoReto(tela);
-      texto(tela, 612, 34, nomeChefe, 23, VERMELHO, "end");
-      const vida = grupo(tela, { transform: "translate(376 46)" });
-      const cheia = el("rect", { x: 3, y: 3, width: 230, height: 13, rx: 4, fill: VERMELHO }, vida); tr(vida, retangulo(0, 0, 236, 19, 6), BRANCO);
-      // chefão: olha para a esquerda; a base fica em 0,0
-      const chefe = grupo(tela), rabo = parte(tr(chefe, "", VERDE, { "stroke-width": 3.4 }), "rabo"), asa = grupo(chefe);
-      cheio(asa, "M0 0C18 -62 62 -92 108 -84C94 -66 98 -48 104 -34C86 -42 74 -30 72 -14C52 -26 34 -16 0 0Z", VERDE, { duplo: true });
-      cheio(chefe, "M-66 0C-84 -52 -64 -112 -22 -128C36 -140 84 -88 80 0Z", VERDE, { duplo: true, "stroke-width": 3.6 });
-      tr(chefe, "M-48 -14C-54 -50 -42 -86 -20 -92M-50 -36H-18M-46 -58H-16M-36 -78H-12", VERDE); cheio(chefe, "M-66 0l6 -13l9 13l8 -13l9 13M34 0l7 -13l9 13l8 -13l9 13", BRANCO, { "stroke-width": 2.4 });
-      const cara = grupo(chefe), queixo = grupo(cara);
-      cheio(queixo, "M20 4C-6 28 -56 28 -84 12L-80 2Z", VERDE); tr(queixo, "M-70 4l5 -9l6 10M-48 7l5 -9l6 10", BRANCO, { "stroke-width": 2.4 });
-      cheio(cara, "M32 12C44 -34 14 -62 -22 -54C-46 -50 -54 -34 -88 -26C-100 -18 -98 0 -84 2L20 6Z", VERDE, { duplo: true, "stroke-width": 3.6 });
-      cheio(cara, "M-6 -54L-16 -88L10 -58M16 -50L24 -84L32 -40", BRANCO); tr(cara, "M-88 -17h.6M-74 4l5 9l5 -9M-54 4l5 9l5 -9", BRANCO, { "stroke-width": 2.6 });
-      const olho = tr(cara, "M-42 -36L-22 -28M-34 -26h.8", VERMELHO, { "stroke-width": 4 }), tonto = tr(cara, "M-40 -36L-26 -24M-26 -36L-40 -24", BRANCO);
-      const clarao = grupo(chefe); cheio(clarao, "M-66 0C-84 -52 -64 -112 -22 -128C36 -140 84 -88 80 0Z", BRANCO, { fill: BRANCO });
-      const bolas = [0, 1, 2].map(() => { const b = grupo(tela); cheio(b, "M-19 0C-19 -20 10 -22 36 -6C24 -4 30 2 42 4C28 6 24 8 30 14C8 22 -19 18 -19 0Z", LARANJA); tr(b, "M-9 0C-8 -8 4 -8 14 -2", AMARELO); return b; });
-      const heroi = ator(tela, { escala: .78, chave: "cavaleiro" });
-      cheio(heroi.cabeca, "M-23 -2C-25 -30 24 -32 23 -4L10 -6L8 -14Z", AZUL); tr(heroi.cabeca, "M-2 -25Q-14 -46 -34 -34Q-22 -32 -18 -20", VERMELHO);
-      const espada = grupo(heroi.L.longe.parentNode); heroi.g.insertBefore(espada, heroi.L.perto);
-      cheio(espada, "M-4 -10L-4 -72L0 -82L4 -72V-10Z", BRANCO); tr(espada, "M-13 -10H13M0 -10V8", LARANJA, { "stroke-width": 4 });
-      const escudo = grupo(heroi.L.frente); cheio(escudo, "M-21 -27Q0 -33 21 -27C23 6 13 22 0 31C-13 22 -23 6 -21 -27Z", AZUL, { duplo: true }); icone(escudo, 0, -3, "estrela", 24, LARANJA);
-      const faisca = [0, 1, 2].map(() => tr(tela, "M0 -10V-26M8 -7L20 -18M10 2H26M8 9L18 19M-8 -7L-18 -18", AMARELO));
-      const cortes = [0, 1].map(k => tr(tela, k ? "M352 120Q470 170 512 318" : "M512 116Q452 236 352 304", AMARELO, { "stroke-width": 7 }));
-      const dano = placar(tela, 0, 0, "CRÍTICO!", 31, AMARELO), estouro = confetes(tela, 26, 19), trofeu = grupo(tela); icone(trofeu, 0, 0, "trofeu", 122, AMARELO);
-      const brilho = Array.from({ length: 8 }, (_, k) => { const a = T * k / 8; return tr(trofeu, `M${fmt(80 * cos(a))} ${fmt(80 * sen(a))}L${fmt(102 * cos(a))} ${fmt(102 * sen(a))}`, AMARELO); });
-      const fim = texto(tela, 270, 92, vitoria, 52, VERDE);
-      const tiros = [.1, .2, .3];
-      return (t, s) => {
-        const morto = ir(t, .7, .77, "entra2"), golpe = [.5, .585].map(q => janela(t, q, q + .004, q + .01, q + .05)), dor = Math.max(...golpe);
-        const abre = Math.max(0, ...tiros.map(q => janela(t, q - .035, q - .008, q + .01, q + .035)));
-        const resp = sen(s * 2.6), cx = 482 + 12 * dor * sen(s * 80) + 10 * abre;
-        pos(chefe, cx, CHAO, 0, (1 + .012 * resp) * (1 + .5 * morto), (1 + .022 * resp) * (1 - .97 * morto)); ver(chefe, 1 - ir(t, .755, .775));
-        pos(cara, -30, -138 + 3 * resp, 9 * abre - 14 * dor); pos(queixo, 0, 0, -20 * abre);
-        ver(olho, dor > .1 || morto > 0 ? 0 : 1); ver(tonto, dor > .1 || morto > 0 ? 1 : 0); ver(clarao, dor * .8);
-        pos(asa, 28, -92, 11 * sen(s * 4)); tracar(rabo, `M70 -20C110 -4 ${p1([128, -26 + 9 * sen(s * 3)])} ${p1([134 + 6 * sen(s * 3), -62 + 12 * cos(s * 3)])}`);
-        cheia.setAttribute("width", fmt(230 * (1 - .45 * ir(t, .5, .54) - .55 * ir(t, .585, .64))));
-        // golpes: corre, salta em cima, volta e finaliza
-        const x = trilha([[0, 120], [.4, 120], [.485, 338, "entra2"], [.545, 300, "sai2"], [.58, 352, "entra2"], [.66, 280, "sai2"], [1, 280]])(t);
-        const alto = janelas(t, [[.43, .53]], 92) + janelas(t, [[.545, .6]], 34) + (t > .79 ? 14 * Math.abs(sen(s * 6)) * (t < .93) : 0);
-        const guarda = 1 - ir(t, .37, .41), venceu = ir(t, .77, .82), empurra = Math.max(...tiros.map(q => janela(t, q + .072, q + .078, q + .08, q + .12)));
-        const giroEsp = t < .4 ? -38 : trilha([[.4, -38], [.47, -48], [.505, 148, "entra2"], [.55, 150], [.575, -30], [.592, 140, "entra2"], [.68, 60], [.8, 0], [1, 0]])(t);
-        const corre = entre(t, .4, .45);
-        const b = corre ? acoes.correr.pose(frac(s * 2.2)) : null;
-        const maoEsp = mistura(mistura([-20, -112], soma([0, -134], vezes(direcao(giroEsp * GRAU), 52)), ir(t, .4, .44)), [16, -196], venceu);
-        const j = heroi({ quadril: [-3 * empurra, -80 + 5 * guarda], tronco: .1 * guarda - .12 * empurra + (alto > 5 && t < .7 ? .28 : 0), cabeca: -.04, boca: venceu > .5 ? "aberto" : "esforco",
-          bracos: [mao(mistura([44, -112], [26, -98], ir(t, .4, .44))), mao(maoEsp)],
-          pernas: b ? b.pernas : alto > 5 && t < .7 ? [{ tornozelo: [24, -26] }, { tornozelo: [-26, -12], theta: .7 }] : pes(-20, 20) }, x - 9 * empurra, CHAO - alto);
-        const me = j.bracos[0].mao, ms = j.bracos[1].mao;
-        pos(escudo, me[0] + 6, me[1], 6 * empurra); pos(espada, ms[0], ms[1], giroEsp * (1 - venceu));
-        tiros.forEach((q, i) => {
-          const v = limitar((t - q) / .075, 0, 1), alvoX = 190;
-          pos(bolas[i], mistura(388, alvoX, v), mistura(224, 262, v) - 20 * sen(Math.PI * v), 6 * sen(s * 30), .5 + .5 * Math.min(1, v * 4)); ver(bolas[i], v > 0 && v < 1 ? 1 : 0);
-          const w = ir(t, q + .074, q + .12, "sai2"); pos(faisca[i], 178, 262, i * 30, .6 + w); ver(faisca[i], w > 0 ? 1 - w : 0);
-        });
-        cortes.forEach((c, i) => { const q = [.495, .578][i], u = ir(t, q, q + .022, "lin"); revelar(c, u); ver(c, u > 0 ? 1 - ir(t, q + .025, q + .06) : 0); });
-        const d = ir(t, .585, .68, "sai2"); dano.setAttribute("transform", `translate(470 ${fmt(150 - 40 * d)}) rotate(-6)`); ver(dano, d > 0 ? (1 - d) * 3 : 0);
-        estouro(482, 300, (t - .755) * 9, 1.8);
-        const tf = ir(t, .77, .84, "passa"); pos(trofeu, 484, 262 + 5 * sen(s * 3), 0, Math.max(.001, tf)); ver(trofeu, tf); brilho.forEach((l, k) => ver(l, .5 + .5 * sen(s * 7 + k * 2.4)));
-        fim.setAttribute("transform", `translate(270 92) rotate(-4) scale(${Math.max(.001, ir(t, .8, .86, "passa")).toFixed(3)}) translate(-270 -92)`); ver(fim, ir(t, .8, .82));
-      };
-    }
-  };
 
-  cenasVivas.fliperama = {
-    nome: "Fliperama", nicho: "jogos", busca: "arcade invasores nave tiro retro controle jogar space", duracao: 10000, parada: .45,
-    textos: ["ARCADE", "VOCÊ VENCEU"],
-    montar(g, [letreiro, venceu], id) {
-      chaoReto(g);
-      // gabinete com a tela grande; o jogo dentro dela é jogado de verdade pelo boneco
-      cheio(g, "M232 350V270L210 250V34L240 10H596L620 34V250L598 270V350", BRANCO, { duplo: true, "stroke-width": 3.4 });
-      tr(g, "M212 48H618M210 250H620L598 270H232Z", BRANCO); texto(g, 415, 40, letreiro, 26, LARANJA);
-      const lampadas = Array.from({ length: 8 }, (_, k) => el("circle", { cx: k < 4 ? 250 + k * 22 : 514 + (k - 4) * 22, cy: 30, r: 4.5 }, g));
-      tr(g, "M300 296H530V334H300ZM392 306V324M438 306V324", CINZA);
-      cheio(g, retangulo(232, 60, 366, 178, 14), AZUL, { duplo: true });
-      const tela = recorte(g, id, 238, 66, 354, 166);
-      const estrelas = Array.from({ length: 16 }, (_, k) => tr(tela, "M0 0h.6", SUAVE, { "stroke-width": 2.4 }));
-      const cols = 5, lins = 3, CX = 415, sway = t => 26 * sen(T * 3 * t);
-      const formas = ["M-11 5V-3L-6 -9H6L11 -3V5L6 1L3 8L0 2L-3 8L-6 1ZM-4 -3h.5M4 -3h.5", "M-9 -8L-5 -3H5L9 -8M-11 3V-3H11V3M-6 3L-10 9M6 3L10 9M-4 0h.5M4 0h.5", "M0 -9L11 0L5 8L0 3L-5 8L-11 0ZM-3 -1h.5M3 -1h.5"];
-      // ordem dos tiros: sempre o invasor mais baixo de cada coluna
-      const colunas = [2, 0, 1, 3, 4, 3, 1, 0, 2, 4, 1, 2, 3, 4, 0], usados = Array(cols).fill(0);
-      const alvos = colunas.map((c, i) => {
-        const l = lins - 1 - usados[c]++, inicio = .07 + i * .05, no = grupo(tela), v = grupo(no), cor = [VERDE, LARANJA, AZUL][l];
-        tr(v, formas[l], cor, { "stroke-width": 2.6, amplitude: .4 });
-        return { l, no, v, x0: CX + (c - 2) * 40, inicio, bate: inicio + .022 + .006 * l, tiro: tr(tela, "M0 -6V6", AMARELO, { "stroke-width": 4 }), pum: tr(tela, "M0 -5V-14M5 -3L12 -10M6 3L14 7M0 6V14M-6 3L-14 7M-5 -3L-12 -10", cor, { "stroke-width": 2.6 }) };
-      });
-      const rota = trilha([[0, CX], ...alvos.map(a => [a.inicio, a.x0 + sway(a.bate)]), [.86, CX], [1, CX]]);
-      const nave = grupo(tela); cheio(nave, "M0 -12L5 -2L17 5V10H-17V5L-5 -2Z", BRANCO);
-      const pts = placar(tela, 582, 224, "0", 16, AMARELO, "end"), fim = placar(tela, CX, 150, venceu, 29, VERDE);
-      const base = grupo(g); cheio(base, "M196 262H232M214 262V252", BRANCO);
-      const alavanca = grupo(g, { transform: "translate(208 254)" }), haste = grupo(alavanca); tr(haste, "M0 0V-27", BRANCO, { "stroke-width": 4 }); cheio(haste, "M-8 -34a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z", VERMELHO);
-      const jogador = ator(g, { chave: "jogador", cor: LARANJA, escala: .9 }); tr(jogador.cabeca, "M-20 -10Q-2 -34 21 -8M-20 -10L-30 -8", VERDE, { "stroke-width": 4 });
-      const festa = confetes(g, 20, 44);
-      return (t, s) => {
-        lampadas.forEach((l, k) => { l.setAttribute("fill", [AMARELO, VERMELHO, VERDE][k % 3]); ver(l, (Math.floor(s * 5) + k) % 3 ? .3 : 1); });
-        estrelas.forEach((e, k) => pos(e, 246 + (k * 97) % 340, 66 + (k * 53 + s * (14 + k % 3 * 12)) % 166));
-        let mortos = 0;
-        alvos.forEach(a => {
-          const x = a.x0 + sway(Math.min(t, a.bate)), y = 92 + a.l * 26, vivo = t < a.bate;
-          pos(a.no, x, y, 0, 1, Math.floor(s * 3) % 2 ? 1 : .86); ver(a.v, vivo ? 1 : 0); mortos += !vivo;
-          const u = (t - a.inicio) / (a.bate - a.inicio); pos(a.tiro, x, mistura(206, y, limitar(u, 0, 1))); ver(a.tiro, u > 0 && u < 1 ? 1 : 0);
-          // o tiro sai reto da nave: a coluna do alvo no instante do acerto
-          if (u > 0 && u < 1) pos(a.tiro, a.x0 + sway(a.bate), mistura(206, y, u));
-          const w = ir(t, a.bate, a.bate + .035, "sai2"); pos(a.pum, x, y, 40 * w, .5 + w); ver(a.pum, w > 0 ? 1 - w : 0);
-        });
-        const nx = rota(t), dir = limitar((rota(Math.min(1, t + .008)) - rota(Math.max(0, t - .008))) / 26, -1, 1), ganhou = ir(t, .83, .87, "passa");
-        pos(nave, nx, 218 - 5 * sen(s * 8) * ganhou); escreve(pts, String(mortos * 40).padStart(4, "0"));
-        fim.setAttribute("transform", `translate(${CX} 150) scale(${Math.max(.001, ganhou).toFixed(3)}) translate(${-CX} -150)`); ver(fim, ganhou * (.7 + .3 * sen(s * 12)));
-        haste.setAttribute("transform", `rotate(${fmt(24 * dir * (1 - limitar(ganhou, 0, 1)))})`);
-        const g2 = limitar(ganhou, 0, 1), pega = [208 + 14 * dir, 224], atirando = alvos.some(a => t > a.inicio && t < a.inicio + .014), pulo = 16 * Math.abs(sen(s * 6)) * g2;
-        // posiciona antes para mirar a mão na alavanca
-        const X = 128, alvo = [(pega[0] - X) / .9, (pega[1] - CHAO) / .9];
-        jogador(emPe(mistura(alvo, [34, -200], g2), mistura([62, -103 + (atirando ? 5 : 0)], [-30, -198], g2), { quadril: [4 + 3 * dir, -80], tronco: .16 + .07 * dir - .16 * g2, cabeca: -.06, boca: ganhou > .3 ? "aberto" : atirando ? "o" : "reto", pernas: pes(-16, 16) }), X, CHAO - pulo);
-        festa(128, 120, (t - .84) * 10);
-      };
-    }
-  };
 
   // =====================================================================
   //  RESTAURANTES E LANCHES
@@ -3024,95 +2717,7 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
     }
   };
 
-  cenasVivas.pizzaiolo = {
-    nome: "Pizzaiolo", nicho: "restaurantes", busca: "pizza pizzaria massa queijo forno chef italiano fatia", duracao: 9500, parada: .85,
-    textos: ["pizza na mesa!"],
-    montar(g, [frase]) {
-      chaoReto(g);
-      const chef = ator(g, { vista: "frente", chave: "chef", escala: .92 }), avental = parte(caminho(chef.L.roupa, "", BRANCO, { fill: FUNDO }), "avental"), laco = parte(caminho(chef.L.roupa, "", LARANJA), "laco");
-      cheio(chef.cabeca, "M-19 -14L-21 -30C-44 -36 -32 -62 -14 -55C-8 -70 14 -69 16 -55C36 -60 42 -34 21 -30L19 -14Q0 -9 -19 -14Z", BRANCO, { duplo: true }); tr(chef.cabeca, "M0 3Q-8 -2 -14 5M0 3Q8 -2 14 5", LARANJA, { "stroke-width": 4.2 });
-      cheio(g, "M318 296H622V312H318ZM340 312V350M600 312V350", LARANJA, { duplo: true });
-      const massa = grupo(g), disco = cheio(massa, "M-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z", AMARELO, { amplitude: 0, "vector-effect": "non-scaling-stroke", "stroke-width": 3.6 });
-      const pintas = Array.from({ length: 5 }, () => tr(massa, "M-4 0H4", AMARELO));
-      // pizza pronta, em perspectiva (rx 118, ry 38); a fatia da frente sai
-      const pizza = grupo(g, { transform: "translate(470 276)" }), RX = 118, RY = 38, em = (a, r = 1) => [RX * r * cos(a), RY * r * sen(a)];
-      const a0 = .95, a1 = 1.95, arcoP = (de, ate, r) => { const p = []; for (let i = 0; i <= 26; i++) p.push(em(mistura(de, ate, i / 26), r)); return p; };
-      const corpo = grupo(pizza);
-      cheio(corpo, linhas([[0, 0], ...arcoP(a1, a0 + T, 1)]) + "Z", LARANJA, { "stroke-width": 3.4 }); tr(corpo, linhas(arcoP(a1, a0 + T, .86)), AMARELO);
-      const fios = [0, 1, 2, 3].map(() => tr(pizza, "", AMARELO, { reto: true })), fatia = grupo(pizza);
-      cheio(fatia, linhas([[0, 0], ...arcoP(a0, a1, 1)]) + "Z", LARANJA, { "stroke-width": 3.4 }); tr(fatia, linhas(arcoP(a0, a1, .86)), AMARELO);
-      const cobertura = [[2.5, .6, 0], [3.4, .66, 0], [4.3, .6, 0], [5.2, .66, 0], [6.1, .62, 0], [1.45, .62, 1], [2.9, .28, 0], [5.6, .26, 0]].map(([a, r, f], i) => { const c = grupo(f ? fatia : corpo), p = em(a, r); cheio(c, "M-12 0C-12 -7 12 -7 12 0C12 7 -12 7 -12 0ZM-4 -1h.5M4 1h.5", VERMELHO, { "stroke-width": 2.6 }); return { c, p, i }; });
-      const folhas = [[2.1, .72], [3.9, .36], [4.8, .74], [.4, .5]].map(([a, r], i) => { const c = grupo(corpo), p = em(a, r); tr(c, "M-9 2Q0 -9 9 0Q0 6 -9 2L4 0", VERDE, { "stroke-width": 2.6 }); return { c, p, i: i * 2 + 1 }; });
-      const solta = vapor(g, [420, 470, 520], 226), dizer = texto(g, 470, 74, frase, 29, VERDE);
-      const farinha = Array.from({ length: 12 }, () => tr(g, "M0 0h.6", BRANCO, { "stroke-width": 3.4 })), CXF = 168;
-      const lances = [[.06, .17, 78], [.2, .31, 100], [.34, .45, 118]];
-      return (t, s) => {
-        const vai = ir(t, .48, .56, "lin"), naMesa = vai >= 1;
-        let h = 0, noAr = false, mola = 0;
-        lances.forEach(([a, b, alto]) => { if (entre(t, a, b)) { const v = (t - a) / (b - a); h = alto * 4 * v * (1 - v); noAr = true; } mola += janelas(t, [[a - .03, a], [b, b + .03]], 15); });
-        const raio = 34 + 24 * ir(t, .07, .16) + 26 * ir(t, .21, .3) + 32 * ir(t, .35, .44), y0 = 142;
-        const mx = mistura(CXF, 470, vai), my = naMesa ? 276 : vai > 0 ? mistura(y0, 276, vai) - 90 * sen(Math.PI * vai) : y0 + mola - h;
-        const inclina = noAr ? .34 + .16 * sen(s * 5) : vai > 0 && !naMesa ? .34 : .27;
-        pos(massa, mx, my, noAr ? 12 * sen(s * 4) : 0);
-        const rx = Math.min(118, raio + 2 * vai), ry = naMesa ? 38 : rx * inclina; disco.setAttribute("transform", `scale(${fmt(rx)} ${fmt(ry)})`);
-        pintas.forEach((p, k) => { const a = s * 9 + T * k / 5; pos(p, rx * .62 * cos(a), ry * .62 * sen(a)); });
-        ver(massa, 1 - ir(t, .57, .6));
-        const abre = Math.min(46, raio * .62), solto = ir(t, .5, .56), orgulho = ir(t, .74, .79), alto = noAr ? -186 : -194 + mola;
-        const j = chef(emPe(mistura([-abre, alto], [-26, -92], solto), mistura(mistura([abre, alto], [26, -92], solto), [58, -128], orgulho), { quadril: [0, -82 + mola * .5], cabeca: noAr ? .05 * sen(s * 5) : .1 * solto, boca: noAr ? "o" : orgulho > .5 ? "aberto" : "sorriso",
-          bracos: [mao(mistura([-abre, alto], [-26, -88], solto), solto > .5 ? 1 : -1), mao(mistura(mistura([abre, alto], [26, -88], solto), [60, -132], orgulho), solto > .5 && orgulho < .5 ? -1 : 1)] }), CXF, CHAO);
-        const q = j.quadril; tracar(avental, `M${p1([q[0] - 11, q[1] - 38])}H${fmt(q[0] + 11)}L${p1([q[0] + 21, q[1] - 6])}L${p1([q[0] + 23, q[1] + 36])}H${fmt(q[0] - 23)}L${p1([q[0] - 21, q[1] - 6])}Z`); tracar(laco, `M${p1([q[0] - 21, q[1] - 6])}H${fmt(q[0] + 21)}`);
-        ver(pizza, ir(t, .57, .6));
-        [...cobertura, ...folhas].forEach(o => { const a = .59 + .014 * o.i, u = ir(t, a, a + .035, "entra2"), d = (t - a - .035) * 9.5, quica = d > 0 ? 6 * Math.exp(-6 * d) * Math.abs(sen(14 * d)) : 0; pos(o.c, o.p[0], o.p[1] - 210 * (1 - u) - quica, 160 * (1 - u)); ver(o.c, u * 6); });
-        const puxa = ir(t, .77, .84), dx = 24 * puxa, dy = -74 * puxa + 4 * sen(s * 3) * puxa; pos(fatia, dx, dy, -5 * puxa);
-        fios.forEach((f, k) => { const a = mistura(a0 + .12, a1 - .12, k / 3), p = em(a, .42 + .1 * (k % 2)), z = soma(p, [dx, dy]), m = [(p[0] + z[0]) / 2 + (k - 1.5) * -5, (p[1] + z[1]) / 2 + 16]; f.setAttribute("d", `M${p1(p)}Q${p1(m)} ${p1(z)}`); f.setAttribute("stroke-width", fmt(6 - 3.6 * puxa)); ver(f, puxa * 3); });
-        solta(s, ir(t, .7, .76)); const u = ir(t, .72, .78, "passa"); dizer.setAttribute("transform", `translate(470 74) scale(${Math.max(.001, u).toFixed(3)}) translate(-470 -74)`); ver(dizer, u);
-        farinha.forEach((f, k) => { const d = (t - .56) * 9.5, a = Math.PI * (k + .5) / 12; pos(f, 470 + (110 + 60 * d) * cos(a), 284 - 60 * d * sen(a) + 60 * d * d); ver(f, d > 0 ? 1 - d : 0); });
-      };
-    }
-  };
 
-  cenasVivas.entrega_a_jato = {
-    nome: "Entrega a jato", nicho: "restaurantes", busca: "delivery moto motoboy ifood pedido lanche rápido rua cidade", duracao: 6400, parada: .2, ciclo: true,
-    textos: ["seu pedido está chegando"],
-    montar(g, [aviso], id) {
-      const D = 1280, RUA = 344, tela = recorte(g, id, 14, 8, 612, 384);
-      const r = sorteio(9), cidade = (pai, larg, altos, cor, janelas) => { const c = grupo(pai); let x = 0, d = "", j = ""; altos.forEach(([w, h]) => { d += `M${x} ${RUA - 26}V${RUA - 26 - h}H${x + w}V${RUA - 26}`; if (janelas) for (let y = RUA - 12 - h; y < RUA - 60; y += 34) for (let k = 14; k < w - 14; k += 26) if (r() > -.3) j += `M${x + k} ${y}h10v13h-10Z`; x += w + 10; }); tr(c, d, cor, { "stroke-width": 2.6 }); if (j) tr(c, j, "#8a6034", { "stroke-width": 1.8, amplitude: .5 }); return c; };
-      const longe = [0, 1].map(() => cidade(tela, 640, [[82, 128], [64, 176], [96, 106], [58, 196], [88, 140], [70, 168], [122, 116]], "#22392d"));
-      const perto = [0, 1].map(() => cidade(tela, 640, [[96, 84], [70, 118], [110, 62], [84, 100], [74, 76], [146, 92]], CINZA, true));
-      const lua = grupo(tela); cheio(lua, "M0 -26C-34 -26 -34 26 0 26C-14 14 -14 -14 0 -26Z", AMARELO); pos(lua, 74, 60);
-      tr(tela, `M0 ${RUA - 26}H640M0 ${RUA + 30}H640`, BRANCO, { duplo: true }); const faixas = [0, 1].map(() => { let d = ""; for (let x = 0; x < 640; x += 80) d += `M${x} ${RUA + 14}h42`; return tr(tela, d, AMARELO); });
-      const postes = [0, 1].map(() => { const p = grupo(tela); tr(p, `M0 ${RUA - 26}V150Q0 132 18 132H34`, SUAVE); cheio(p, "M24 132H50L45 142H29Z", AMARELO); el("path", { d: `M28 143L-6 ${RUA - 28}H82L46 143Z`, fill: AMARELO, opacity: .05 }, p); return p; });
-      const vento = Array.from({ length: 6 }, (_, k) => tr(tela, `M0 0H${46 + 14 * (k % 3)}`, k % 2 ? VERDE : SUAVE)), fumaca = Array.from({ length: 6 }, () => cheio(tela, bola(9), SUAVE, { "stroke-width": 2 }));
-      const pedra = grupo(tela); cheio(pedra, "M-20 0Q-14 -14 0 -13Q15 -13 20 0Z", BRANCO);
-      const moto = grupo(tela), rodas = [-62, 66].map(x => { const o = grupo(moto, { transform: `translate(${x} -24)` }); cheio(o, bola(24), BRANCO, { "stroke-width": 4 }); return tr(o, bola(7) + "M0 -19V-8M0 8V19M-19 0H-8M8 0H19", SUAVE, { "stroke-width": 2.4 }); });
-      const corpo = grupo(moto);
-      cheio(corpo, "M-92 -46C-88 -74 -34 -76 -16 -66L-8 -34H22L40 -96L54 -100L76 -48C54 -52 44 -40 40 -20H-34C-36 -44 -62 -56 -92 -46Z", LARANJA, { duplo: true, "stroke-width": 3.6 }); cheio(corpo, "M-76 -68Q-46 -84 -10 -70L-14 -62Q-46 -70 -74 -62Z", BRANCO); tr(corpo, "M44 -98L36 -116L20 -118", BRANCO, { "stroke-width": 4 }); cheio(corpo, "M52 -92a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z", AMARELO);
-      const farol = el("path", { d: "M68 -96L330 -132V6L68 -86Z", fill: AMARELO, opacity: .09 }, corpo);
-      const bau = grupo(corpo), lanche = grupo(bau); cheio(lanche, "M-21 0H21Q21 9 12 9H-12Q-21 9 -21 0ZM-23 -5H23M-21 -10C-20 -30 20 -30 21 -10ZM-8 -20l4 -1M6 -21l4 2", AMARELO, { "stroke-width": 2.6 });
-      cheio(bau, "M-31 -54H31V0H-31Z", VERDE, { duplo: true, "stroke-width": 3.4 }); icone(bau, 0, -26, "coracao", 32, VERDE); const tampa = grupo(bau); cheio(tampa, "M0 0H66V-9H0Z", VERDE);
-      const piloto = ator(corpo, { escala: .78, cor: BRANCO, chave: "piloto" }); cheio(piloto.cabeca, "M-24 5C-29 -34 24 -36 25 -8L6 -9L4 6Z", VERDE, { duplo: true }); const cachecol = parte(tr(piloto.L.fundo, "", VERMELHO, { "stroke-width": 5 }), "cachecol");
-      const balao = grupo(g); caixa(balao, 246, 22, 366, 74, VERDE, { vazia: true }); texto(balao, 429, 51, aviso, 20, VERDE); tr(balao, "M282 76H560", CINZA, { "stroke-dasharray": "none" });
-      const feito = tr(balao, "M282 76H560", VERDE, { "stroke-width": 4.4, amplitude: .8 }), ponto = grupo(balao); el("path", { d: bola(7), fill: LARANJA }, ponto); const pino = grupo(balao); icone(pino, 0, 0, "pino_de_mapa", 32, LARANJA);
-      return (t, s) => {
-        longe.forEach((c, i) => pos(c, 640 * i - 640 * t, 0)); perto.forEach((c, i) => pos(c, 640 * i - 640 * frac(2 * t), 0)); faixas.forEach((f, i) => pos(f, 640 * i - 640 * frac(4 * t), 0));
-        postes.forEach((p, i) => pos(p, 700 - 800 * frac(2 * t + i / 2), 0));
-        vento.forEach((v, k) => { const u = frac(t * 8 + k * .37); pos(v, 660 - 760 * u, 128 + (k * 47) % 190); ver(v, .55 * sen(Math.PI * u)); });
-        // a pedra passa em t = 0.5: a roda da frente sobe, depois a de trás, e o lanche pula da caixa
-        const xp = 292 + 66 + 2400 * (.5 - t); pos(pedra, xp, RUA); ver(pedra, xp > -40 && xp < 680 ? 1 : 0);
-        const salto = janelas(t, [[.5, .64]], 46), giro = -13 * sen(Math.PI * limitar((t - .49) / .09, 0, 1)) + 7 * sen(Math.PI * limitar((t - .58) / .08, 0, 1)), chega = t > .64 ? 7 * Math.exp(-22 * (t - .64)) * cos(90 * (t - .64)) : 0;
-        pos(moto, 292, RUA - salto, giro); rodas.forEach(o => o.setAttribute("transform", `rotate(${fmt(360 * 14 * t % 360)})`));
-        pos(corpo, 0, 1.4 * sen(T * 24 * t) + chega);
-        const v = limitar((t - .52) / .2, 0, 1), voa = 4 * v * (1 - v); pos(bau, -68, -74, 0, 1, 1); pos(lanche, 0, -34 - 108 * voa, 360 * EASE.io2(v)); ver(lanche, v > 0 && v < 1 ? 1 : 0);
-        pos(tampa, -33, -54, -105 * ir(t, .515, .545) * (1 - ir(t, .7, .725, "entra2")));
-        const olha = janela(t, .55, .58, .68, .72);
-        const j = piloto({ quadril: [-6, -46 - .25 * salto], tronco: .2 - .1 * olha, cabeca: -.16 - .3 * olha, boca: v > 0 && v < 1 ? "o" : "sorriso", bracos: [mao([53, -96]), mao([57, -98])], pernas: [{ tornozelo: [44, 12] }, { tornozelo: [38, 12] }] }, -24, -32);
-        const n = j.pescoco, o = k => 7 * sen(T * 12 * t - k); tracar(cachecol, `M${p1(n)}Q${p1([n[0] - 18, n[1] + o(1)])} ${p1([n[0] - 34, n[1] + 4 + o(2)])}T${p1([n[0] - 66, n[1] + 6 + o(3.6)])}`);
-        ver(farol, .1);
-        fumaca.forEach((f, k) => { const u = frac(t * 10 + k / 6); pos(f, 196 - 100 * u, RUA - 22 - 16 * u - salto * (1 - u), 0, .4 + u); ver(f, .8 * (1 - u)); });
-        const a = .04 + .96 * t, volta = janela(t, 0, .04, .97, 1); revelar(feito, a); pos(ponto, 282 + 278 * a, 76); pos(pino, 572, 66 - 5 * Math.abs(sen(T * 4 * t))); ver(feito, volta); ver(ponto, volta);
-      };
-    }
-  };
 
   // ----- ferramentas para os outros arquivos de cenas (cenas-consultoria.js etc.) -----
   const cresce = (no, x, y, u, giro = 0) => { pos(no, x, y, giro, Math.max(.001, u)); ver(no, u * 4); };
@@ -3134,52 +2739,7 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
   const { CHAO, SUAVE, AMARELO, VERMELHO, T, sen, cos, grupo, tr, cheio, pos, ver, ir, janela, revelar, bola, linhas, ator, emPe, confetes, chaoReto, cresce, letreiro, moedinha, raios } = kitCenas;
   const nicho = "consultoria";
 
-  cenasVivas.quebra_cabeca = {
-    nome: "Peças que se encaixam", nicho, busca: "quebra-cabeça solução completa integrar áreas empresa", duracao: 8000, parada: .8,
-    textos: ["pessoas", "processos", "produto", "preço"],
-    montar(g, nomes) {
-      const brilho = raios(g, 16, 172, 205), tudo = grupo(g);
-      const pecas = nomes.map((n, k) => {
-        const cor = [VERDE, LARANJA, AZUL, AMARELO][k], p = grupo(tudo), [sx, sy] = [[-1, -1], [1, -1], [1, 1], [-1, 1]][k];
-        cheio(grupo(p, { transform: `rotate(${90 * k})` }), "M-112 -112H0V-68C-6 -78 26 -84 26 -55C26 -26 -6 -32 0 -42V0H-42C-32 6 -26 -26 -55 -26C-84 -26 -78 6 -68 0H-112Z", cor, { duplo: true });
-        icone(p, sx * 66, sy * 57, ["equipe", "engrenagem", "caixa", "dinheiro"][k], 38, cor);
-        texto(p, sx * 58, sy < 0 ? -89 : 100, n, 17, cor);
-        return [p, sx, sy];
-      });
-      const festa = confetes(g, 24, 15);
-      return (t, s) => {
-        const fim = ir(t, .62, .7, "passa"), pulo = 1 + .08 * sen(Math.PI * ir(t, .62, .72, "lin"));
-        pos(tudo, 320, 202, 0, pulo);
-        pecas.forEach(([p, sx, sy], k) => { const a = .05 + .14 * k, u = ir(t, a, a + .12, "passa"); pos(p, sx * 300 * (1 - u), sy * 120 * (1 - u) + (1 - u) * 14 * sen(s * 3 + k), (1 - u) * 130 * sx); ver(p, ir(t, a, a + .03)); });
-        pos(brilho, 320, 202, s * 14, .8 + .2 * fim); ver(brilho, fim * (.6 + .3 * sen(s * 5)));
-        festa(320, 170, (t - .63) * 8);
-      };
-    }
-  };
 
-  cenasVivas.bussola = {
-    nome: "Rumo certo", nicho, busca: "bússola direção norte estratégia foco objetivo", duracao: 8500, parada: .85,
-    textos: ["sem rumo", "rumo certo", "meta"],
-    montar(g, [antes, depois, meta]) {
-      const X = 270, Y = 200, A = 68;
-      cheio(g, `M${X - 146} ${Y}` + "a146 146 0 1 0 292 0a146 146 0 1 0 -292 0Z", BRANCO, { duplo: true, "stroke-width": 3.6 });
-      const aro = grupo(g); tr(aro, bola(124), CINZA);
-      for (let k = 0; k < 24; k++) { const a = T * k / 24, r = k % 6 ? 114 : 104; tr(aro, `M${fmt(124 * sen(a))} ${fmt(-124 * cos(a))}L${fmt(r * sen(a))} ${fmt(-r * cos(a))}`, k % 6 ? CINZA : VERDE); }
-      ["N", "L", "S", "O"].forEach((l, k) => texto(aro, 84 * sen(T * k / 4), 9 - 84 * cos(T * k / 4), l, 25, k ? SUAVE : VERDE));
-      const agulha = grupo(g); cheio(agulha, "M0 -100L15 0H-15Z", LARANJA, { duplo: true }); cheio(agulha, "M0 100L15 0H-15Z", SUAVE); cheio(agulha, bola(7), BRANCO);
-      const ex = 545, ey = Y - (545 - X) / Math.tan(A * GRAU), estrela = grupo(g); icone(estrela, 0, 0, "estrela", 66, AMARELO);
-      const via = tr(g, `M${fmt(X + 152 * sen(A * GRAU))} ${fmt(Y - 152 * cos(A * GRAU))}L${fmt(ex - 50 * sen(A * GRAU))} ${fmt(ey + 50 * cos(A * GRAU))}`, VERDE, { "stroke-width": 4 });
-      const nomeMeta = letreiro(g, 545, 172, meta, 25, AMARELO), a1 = letreiro(g, 545, 330, antes, 27, VERMELHO), a2 = letreiro(g, 545, 330, depois, 27, VERDE);
-      const halo = raios(g, 10, 44, 58);
-      return (t, s) => {
-        const calma = ir(t, .32, .62), ang = A + (1 - calma) * (170 * sen(s * 2.3) + 95 * sen(s * 3.9)) + 2.5 * sen(s * 4) * calma;
-        pos(agulha, X, Y, ang); pos(aro, X, Y, (1 - calma) * 7 * sen(s * 5));
-        a1((1 - ir(t, .52, .58)) * (1 + .03 * sen(s * 9)), 3 * sen(s * 9)); a2(ir(t, .58, .65, "passa"));
-        revelar(via, ir(t, .64, .74)); const u = ir(t, .72, .79, "passa"); cresce(estrela, ex, ey, .55 + .45 * u, 8 * sen(s * 2)); ver(estrela, .25 + .75 * u);
-        nomeMeta(u); pos(halo, ex, ey, s * 20); ver(halo, u * (.6 + .4 * sen(s * 6)));
-      };
-    }
-  };
 
   cenasVivas.xeque_mate = {
     nome: "Jogada de mestre", nicho, busca: "xadrez estratégia concorrência cavalo rei decisão", duracao: 8000, parada: .85,
@@ -3210,108 +2770,9 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
     }
   };
 
-  cenasVivas.balanca = {
-    nome: "Balança do lucro", nicho, busca: "custos lucro cortar gastos margem finanças equilíbrio", duracao: 9000, parada: .84,
-    textos: ["custos", "lucro"],
-    montar(g, [custos, lucro]) {
-      chaoReto(g, 200, 440); cheio(g, "M312 118H328L334 326H306ZM256 350Q262 326 306 326H334Q378 326 384 350Z", BRANCO, { duplo: true });
-      const trave = grupo(g); cheio(trave, "M-190 -4Q0 -18 190 -4V4Q0 -4 -190 4Z", BRANCO); cheio(trave, bola(12), LARANJA);
-      const pratos = [LARANJA, VERDE].map(cor => { const p = grupo(g); tr(p, "M0 0L-58 96M0 0L58 96", SUAVE); const itens = grupo(p); cheio(p, "M-72 96H72Q56 126 0 126Q-56 126 -72 96Z", cor, { duplo: true }); return { p, itens }; });
-      texto(pratos[0].p, 0, 154, custos, 25, LARANJA); texto(pratos[1].p, 0, 154, lucro, 25, VERDE);
-      const caixas = [[-34, 78, 30], [30, 78, 30], [-2, 40, 34]].map(([x, y, m]) => { const c = grupo(pratos[0].itens); cheio(c, `M${-m} -17H${m}V17H${-m}Z`, LARANJA, { duplo: true }); tr(c, "M-12 0H12", VERMELHO, { "stroke-width": 5 }); return [c, x, y]; });
-      const moedas = Array.from({ length: 9 }, (_, k) => [moedinha(pratos[1].itens), [-42, -14, 14, 42, -28, 0, 28, -14, 14][k], 83 - 23 * [0, 0, 0, 0, 1, 1, 1, 2, 2][k]]);
-      const seta = grupo(g); tr(seta, "M0 28V-26M-14 -10L0 -28L14 -10", VERDE, { "stroke-width": 5 });
-      const giro = trilha([[0, -15], [.14, -15], [.26, -9, "mola"], [.4, -2, "mola"], [.6, 12, "mola"], [.7, 14], [1, 14]]);
-      return (t, s) => {
-        const a = giro(t) + .8 * sen(s * 2), r = a * GRAU; pos(trave, 320, 112, a);
-        pratos.forEach(({ p }, i) => { const k = i ? 1 : -1; pos(p, 320 + k * 188 * cos(r), 112 + k * 188 * sen(r), 2.5 * sen(s * 2.2 + i) * (t < .75 ? 1.6 : .6)); });
-        [2, 1, 0].forEach((j, i) => { const [c, x, y] = caixas[j], u = ir(t, .13 + .13 * i, .23 + .13 * i, "entra2"); pos(c, x - 90 * u, y - 190 * u, -50 * u); ver(c, 1 - ir(t, .19 + .13 * i, .23 + .13 * i)); });
-        moedas.forEach(([m, x, y], k) => { const a0 = .2 + .05 * k, u = ir(t, a0, a0 + .07, "entra2"); pos(m, x, y - 200 * (1 - u), 0, cos((1 - u) * 9), 1); ver(m, u * 5); });
-        const u = ir(t, .7, .77, "passa"); cresce(seta, 598, 200 - 7 * sen(s * 4), u);
-      };
-    }
-  };
 
-  cenasVivas.efeito_domino = {
-    nome: "Efeito dominó", nicho, busca: "primeiro passo impulso consequência resultado crescer", duracao: 7500, parada: .8,
-    textos: ["1º passo", "resultado"],
-    montar(g, [passo, resultado]) {
-      chaoReto(g); const n = 8, alt = Array.from({ length: n }, (_, i) => 32 * 1.25 ** i), xs = []; alt.reduce((x, h) => (xs.push(x), x + .6 * h), 96);
-      const base = grupo(g); cheio(base, "M534 350V338H604V350Z", LARANJA, { duplo: true }); const botao = grupo(g); cheio(botao, "M-24 0V-13H24V0Z", VERMELHO);
-      const pedras = alt.map((h, i) => { const p = grupo(g), w = h * .2, cor = [VERDE, AZUL, LARANJA, BRANCO][i % 4]; cheio(p, `M0 0V${fmt(-h)}H${fmt(-w)}V0Z`, cor, { duplo: true }); tr(p, `M${fmt(-w * .8)} ${fmt(-h / 2)}H${fmt(-w * .2)}M${fmt(-w / 2)} ${fmt(-h * .74)}h.5M${fmt(-w / 2)} ${fmt(-h * .27)}h.5`, cor); return p; });
-      pedras.slice().reverse().forEach(p => g.appendChild(p));
-      const dedo = grupo(g); cheio(dedo, "M0 0C-2 -8 -10 -8 -14 -7H-44V10H-20C-10 10 0 9 0 0Z", BRANCO); texto(g, 84, 382, passo, 22, SUAVE);
-      const foguete = grupo(g); icone(grupo(foguete, { transform: "rotate(-45)" }), 0, 0, "foguete", 70, VERDE); const fim = letreiro(g, 410, 84, resultado, 42), festa = confetes(g, 26, 4), poeira = raios(g, 7, 14, 32, SUAVE);
-      return (t, s) => {
-        const toque = .16, passoT = i => toque + .24 * (1 - Math.pow(.86, i)) / .55;
-        pedras.forEach((p, i) => { const a = passoT(i), u = ir(t, a, a + .05 + .012 * i, "entra2"); pos(p, xs[i], CHAO, (i === n - 1 ? 82 : 66) * u); });
-        const chega = passoT(n - 1) + .13, bate = ir(t, chega, chega + .012);
-        pos(dedo, 40 + 52 * ir(t, .06, toque, "entra2") - 60 * ir(t, .22, .3), 326);
-        pos(botao, 569, 338, 0, 1, 1 - .7 * bate); pos(poeira, 540, 340, 0, 1 + ir(t, chega, chega + .08)); ver(poeira, bate * (1 - ir(t, chega + .02, chega + .1)));
-        const v = ir(t, chega + .02, chega + .25, "sai2"); pos(foguete, 586 + 4 * sen(s * 30) * (1 - v), 320 - 200 * v, 0, .3 + .9 * v); ver(foguete, bate);
-        fim(ir(t, chega + .06, chega + .14, "passa"), -3); festa(586, 150, (t - chega - .1) * 7.5);
-      };
-    }
-  };
 
-  cenasVivas.saida_do_labirinto = {
-    nome: "Saída do labirinto", nicho, busca: "caminho perdido tentativa erro solução atalho", duracao: 10000, parada: .86,
-    textos: ["tentando sozinho", "com direção"],
-    montar(g, [sozinho, direcao2]) {
-      const C = 13, L = 7, Q = 38, X0 = 73, Y0 = 66, r = sorteio(20260), k = (c, l) => l * C + c, abertos = new Set(), visto = new Set([0]), pilha = [[0, 0]], pai = { 0: null };
-      while (pilha.length) {
-        const [c, l] = pilha[pilha.length - 1], viz = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [c + a, l + b]).filter(([a, b]) => a >= 0 && b >= 0 && a < C && b < L && !visto.has(k(a, b)));
-        if (!viz.length) { pilha.pop(); continue; }
-        const v = viz[Math.floor((r() + 1) / 2 * .9999 * viz.length)]; visto.add(k(...v)); pai[k(...v)] = k(c, l); abertos.add(k(c, l) + "|" + k(...v)); abertos.add(k(...v) + "|" + k(c, l)); pilha.push(v);
-      }
-      const centro = i => [X0 + Q * (i % C + .5), Y0 + Q * (Math.floor(i / C) + .5)], rota = i => { const p = []; for (let a = i; a != null; a = pai[a]) p.unshift(a); return p; };
-      const certa = rota(k(C - 1, L - 1)), fora = [...visto].filter(i => !certa.includes(i)).map(rota).sort((a, b) => Math.abs(a.length - 17) - Math.abs(b.length - 17))[0];
-      let d = `M${X0} ${Y0 + Q}V${Y0 + L * Q}H${X0 + C * Q}M${X0 + C * Q} ${Y0 + (L - 1) * Q}V${Y0}H${X0}`;
-      for (let l = 0; l < L; l++) for (let c = 0; c < C; c++) { const x = X0 + c * Q, y = Y0 + l * Q; if (c < C - 1 && !abertos.has(k(c, l) + "|" + k(c + 1, l))) d += `M${x + Q} ${y}V${y + Q}`; if (l < L - 1 && !abertos.has(k(c, l) + "|" + k(c, l + 1))) d += `M${x} ${y + Q}H${x + Q}`; }
-      tr(g, d, AZUL, { amplitude: .7 });
-      const pe = poli(kitCenas.tortos([[X0 - 22, Y0 + Q / 2], ...fora.map(centro)])), pc = poli(kitCenas.tortos([[X0 - 22, Y0 + Q / 2], ...certa.map(centro), [X0 + C * Q + 30, Y0 + (L - .5) * Q]]));
-      const errado = tr(g, "", VERMELHO, { reto: true, "stroke-width": 4 }), bom = tr(g, "", VERDE, { reto: true, "stroke-width": 5 });
-      const cara = grupo(g); cheio(cara, bola(13), BRANCO); tr(cara, "M-4 -3h.4M5 -3h.4", BRANCO); const feliz = tr(cara, "M-5 4Q0 9 6 4", BRANCO), triste = tr(cara, "M-5 7Q0 2 6 7", BRANCO);
-      const t1 = letreiro(g, 320, 44, sozinho, 28, VERMELHO), t2 = letreiro(g, 320, 44, direcao2, 28), festa = confetes(g, 20, 6), nao = grupo(g); icone(nao, 0, 0, "x", 32, VERMELHO);
-      return (t, s) => {
-        const u = ir(t, .05, .32), volta = ir(t, .39, .46), v = ir(t, .5, .8);
-        errado.setAttribute("d", pe.fatia(u)); ver(errado, 1 - .8 * volta); if (u <= 0) ver(errado, 0);
-        bom.setAttribute("d", pc.fatia(v)); ver(bom, v > 0 ? 1 : 0);
-        const p = t < .48 ? pe.em(u * (1 - volta)) : pc.em(v), bravo = janela(t, .32, .33, .4, .46);
-        pos(cara, p[0] + 3 * sen(s * 50) * bravo, p[1] - 9 * Math.abs(sen(s * 7)) * (v >= 1)); ver(feliz, t > .48 || t < .05 ? 1 : 0); ver(triste, t > .48 || t < .05 ? 0 : 1);
-        cresce(nao, p[0], p[1] - 28, bravo); t1(1 - ir(t, .44, .48)); t2(ir(t, .48, .54, "passa")); festa(598, 300, (t - .8) * 10);
-      };
-    }
-  };
 
-  cenasVivas.raio_x = {
-    nome: "Raio-X da empresa", nicho, busca: "diagnóstico auditoria scanner problema escondido análise", duracao: 9500, parada: .85,
-    textos: ["sua empresa", "achamos!", "resolvido"],
-    montar(g, [empresa, achou, ok], id) {
-      chaoReto(g); const casca = grupo(g); cheio(casca, "M150 350V92H420V350Z", BRANCO, { duplo: true, "stroke-width": 3.6 }); tr(casca, "M134 92H436M258 350V296H312V350M150 178H420M150 264H420", BRANCO);
-      [[176, 112], [232, 112], [316, 112], [372, 112], [176, 198], [232, 198], [316, 198], [372, 198], [180, 284], [366, 284]].forEach(([x, y]) => tr(casca, `M${x} ${y}h26v42h-26z`, CINZA));
-      texto(g, 285, 70, empresa, 27);
-      const clip = el("clipPath", { id }, g), janelaX = el("rect", { x: 152, y: 94, width: 0, height: 254 }, clip), dentro = grupo(g, { "clip-path": `url(#${id})` });
-      el("rect", { x: 152, y: 94, width: 266, height: 254, fill: "#06170f" }, dentro); tr(dentro, "M150 178H420M150 264H420M285 94V264", VERDE);
-      const rodas = [[195, 136, 56, VERDE], [246, 142, 38, AZUL]].map(([x, y, tam, c]) => { const r = grupo(dentro); icone(r, 0, 0, "engrenagem", tam, c); return [r, x, y]; });
-      icone(dentro, 352, 136, "equipe", 58, AZUL); icone(dentro, 218, 222, "computador", 56, VERDE); icone(dentro, 215, 306, "caminhao", 60, AZUL); icone(dentro, 360, 306, "caixa", 52, VERDE);
-      const cofre = grupo(dentro); icone(cofre, 0, 0, "dinheiro", 52, LARANJA);
-      const notas = [0, 1, 2, 3].map(() => { const m = grupo(dentro); tr(m, "M-9 -5H9V5H-9ZM0 0h.4", LARANJA, { "stroke-width": 2.2 }); return m; });
-      const barra = grupo(g); tr(barra, "M0 80V362", VERDE, { "stroke-width": 5 }); cheio(barra, "M-13 78H13V98H-13Z", VERDE); el("path", { d: "M0 92L-46 92V350H0Z", fill: VERDE, opacity: .09 }, barra);
-      const alvo = grupo(g), mira = tr(alvo, bola(43), VERMELHO, { "stroke-width": 4.5 }), certo = grupo(g); cheio(certo, bola(21), VERDE, { duplo: true }); tr(certo, "M-9 0l7 8l12 -16", VERDE, { "stroke-width": 5 });
-      const a1 = letreiro(g, 530, 122, achou, 27, VERMELHO), a2 = letreiro(g, 530, 122, ok, 27), quem = ator(g, { cor: VERDE, virado: true, chave: "auditor" }), prancheta = grupo(quem.L.frente); cheio(prancheta, "M-13 -18H13V18H-13ZM-6 -8H6M-6 0H6M-6 8H2", BRANCO, { "stroke-width": 2.4 });
-      return (t, s) => {
-        const u = ir(t, .1, .5), x = 152 + 268 * u; janelaX.setAttribute("width", fmt(268 * u)); pos(barra, x, 0); ver(barra, janela(t, .06, .1, .5, .55));
-        rodas.forEach(([r, rx, ry], i) => pos(r, rx, ry, s * (i ? -75 : 50)));
-        const conserta = ir(t, .68, .74), vaza = (1 - conserta) * ir(t, .4, .45); pos(cofre, 352 + 2.5 * sen(s * 30) * vaza, 220);
-        notas.forEach((n, k) => { const v = frac(s * .7 + k / 4); pos(n, 372 + 36 * v, 224 + 30 * v * v * 1.2, 90 * v); ver(n, vaza * sen(Math.PI * v)); });
-        const m = ir(t, .5, .56, "passa"); pos(alvo, 352, 220, 0, 2 - m + .06 * sen(s * 9)); ver(alvo, m * (1 - conserta)); cresce(certo, 392, 192, ir(t, .72, .78, "passa"));
-        a1(ir(t, .52, .58, "passa") * (1 - ir(t, .7, .73))); a2(ir(t, .74, .8, "passa"));
-        const ap = janela(t, .5, .56, .7, .74), f = ir(t, .75, .8), j = quem(emPe(mistura(mistura([30, -104], [60, -142], ap), [34, -194], f), [26, -100], { boca: f > .5 ? "aberto" : "sorriso", cabeca: .1 * (1 - ap) * (1 - f) }), 540, CHAO - 14 * f * Math.abs(sen(s * 5)));
-        const mm = j.bracos[1].mao; pos(prancheta, mm[0] + 6, mm[1] - 10, 8);
-      };
-    }
-  };
 })();
 
 // ===== ADDON: MAIS CENAS DE TRÁFEGO E INTERNET (usa as ferramentas de cenas-nichos.js) =====
@@ -3319,152 +2780,12 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
   const { CHAO, SUAVE, AMARELO, VERMELHO, T, sen, cos, grupo, tr, cheio, pos, ver, ir, janela, revelar, bola, escreve, milhar, placar, recorte, ator, mao, emPe, confetes, olhos, chaoReto, cresce, letreiro, moedinha, cursor, coroa, raios } = kitCenas;
   const nicho = "trafego";
 
-  cenasVivas.ima_de_clientes = {
-    nome: "Ímã de clientes", nicho, busca: "atrair leads magnético público campanha", duracao: 6000, parada: .3, ciclo: true,
-    textos: ["sua marca"],
-    montar(g, [marca]) {
-      const campo = [44, 88, 132].flatMap(a => [-1, 1].map(k => tr(g, `M236 ${200 + k * 38}C330 ${200 + k * (38 + a)} 470 ${200 + k * a} 620 ${200 + k * a * .9}`, CINZA, { pathLength: 100, "stroke-dasharray": "5 7" })));
-      const gente = Array.from({ length: 15 }, (_, k) => { const p = grupo(g), c = [BRANCO, VERDE, LARANJA, AZUL][k % 4]; cheio(p, bola(17), c); tr(p, olhos, c, { "stroke-width": 2.8, amplitude: .3, transform: "scale(1.25)" }); return p; });
-      const ima = grupo(g); cheio(ima, "M112 -66H10C-78 -66 -78 66 10 66H112V26H14C-22 26 -22 -26 14 -26H112Z", VERMELHO, { duplo: true, "stroke-width": 3.8 }); cheio(ima, "M112 -66H84V-26H112ZM112 66H84V26H112Z", BRANCO);
-      texto(g, 128, 318, marca, 30, VERMELHO); const cor = Array.from({ length: 4 }, () => { const c = grupo(g); icone(c, 0, 0, "coracao", 28, VERDE); return c; }), choque = [-1, 1].map(k => tr(g, `M242 ${200 + k * 46}l12 -9l-3 14l13 -7`, AMARELO));
-      return (t, s) => {
-        campo.forEach(c => c.setAttribute("stroke-dashoffset", fmt(24 * 6 * t % 12))); let puxao = 0;
-        gente.forEach((p, k) => { const u = frac(t * 2 + k / 15), lado = k % 2 ? 1 : -1, v = u ** 1.9, a = 26 + 58 * ((k * 7) % 5) / 4;
-          pos(p, 664 - 432 * v, 200 + lado * mistura(a * 1.9, 46, EASE.io2(v)) + 6 * sen(T * (2 * t + k * .3)) * (1 - v), lado * 200 * v, 1 + .25 * sen(Math.PI * v), 1 - .12 * sen(Math.PI * v)); ver(p, Math.min(u * 6, (1 - u) * 24)); if (u > .96) puxao = Math.max(puxao, (u - .96) * 25); });
-        pos(ima, 128 + 5 * puxao, 200, 2.5 * sen(T * 3 * t), 1 + .03 * puxao); choque.forEach((c, i) => ver(c, .4 + .6 * sen(T * (15 * t) + i * 2)));
-        cor.forEach((c, k) => { const u = frac(t * 3 + k / 4); pos(c, 70 + 32 * k + 9 * sen(T * u + k), 126 - 96 * u, 12 * sen(T * u)); ver(c, sen(Math.PI * u)); });
-      };
-    }
-  };
 
-  cenasVivas.pescando_leads = {
-    nome: "Pescando leads", nicho, busca: "isca digital pesca captação cadastro oferta anzol", duracao: 9000, parada: .72,
-    textos: ["oferta", "lead!"],
-    montar(g, [oferta, lead], id) {
-      cheio(g, "M14 196H214V212H14Z", LARANJA, { duplo: true }); tr(g, "M40 212V384M150 212V384M188 212V384M40 250L150 236", LARANJA);
-      const balde = grupo(g); const mar = recorte(g, id, 14, 226, 612, 166);
-      const peixe = (cor, tam = 1) => { const p = grupo(mar), q = grupo(p, { transform: `scale(${tam})` }); cheio(q, "M-26 0Q0 -23 26 0Q0 23 -26 0L-43 -13V13Z", cor); texto(q, 0, 7, "@", 19, cor); return p; };
-      const cardume = [[LARANJA, 300, .8, 350], [AZUL, 210, .7, 312], [VERDE, 420, .65, 372]].map(([c, x, e, y], i) => [peixe(c, e), x, y, i]);
-      const pego = grupo(g); cheio(pego, "M-26 0Q0 -23 26 0Q0 23 -26 0L-43 -13V13Z", VERDE, { duplo: true }); texto(pego, 0, 7, "@", 19, VERDE); tr(pego, "M17 -4h.5", VERDE);
-      g.insertBefore(pego, balde);
-      const ondas = [0, 1].map(i => tr(g, "M-60 0" + "q17 -9 34 0t34 0".repeat(11), i ? AZUL : VERDE, { "stroke-width": i ? 2.2 : 3 }));
-      cheio(balde, "M-27 -46H27L20 0H-20Z", BRANCO, { duplo: true }); tr(balde, "M-27 -46Q0 -84 27 -46", BRANCO); pos(balde, 38, 195);
-      const linha = tr(g, "", SUAVE, { reto: true, "stroke-width": 1.8 }), vara = tr(g, "", LARANJA, { reto: true, "stroke-width": 4 });
-      const isca = grupo(g); cheio(isca, "M-37 -14H37V14H-37Z", AMARELO); texto(isca, 0, 6, oferta, 17, AMARELO); tr(isca, "M0 14V26Q0 36 9 32", SUAVE);
-      const quem = ator(g, { chave: "pescador", escala: .84 }); cheio(quem.cabeca, "M-37 -11Q0 -19 37 -11M-20 -13C-20 -36 20 -36 20 -13", AMARELO); const agua = [-2, -1, 0, 1, 2].map(() => tr(g, "M0 0v-8", AZUL)), grito = letreiro(g, 450, 110, lead, 50);
-      return (t, s) => {
-        const morde = ir(t, .36, .39), puxa = ir(t, .46, .56, "entra2"), voo = ir(t, .54, .68, "lin"), luta = janela(t, .37, .39, .5, .55), feliz = ir(t, .69, .74);
-        const j = quem(emPe(mistura([48, -112 - 26 * puxa], [36, -194], feliz), mistura([34, -100 - 20 * puxa], [-32, -192], feliz), { tronco: -.18 * (luta + puxa) * (1 - feliz) + .05, boca: feliz > .5 ? "aberto" : luta > .3 ? "esforco" : "sorriso", cabeca: .05 }), 150, 194 - 12 * feliz * Math.abs(sen(s * 5)));
-        const m = quem.em(j.bracos[0].mao), base = feliz > .3 ? [176, 128] : m, ponta = [base[0] + 142 - 34 * puxa - 12 * luta, base[1] - 74 - 30 * puxa + 26 * luta + 4 * sen(s * 26) * luta];
-        vara.setAttribute("d", `M${p1([base[0] - 22, base[1] + 14])}Q${p1([base[0] + 74, base[1] - 58])} ${p1(ponta)}`);
-        const fx = 368 + 9 * sen(s * 19) * luta, fy = mistura(286, 262, luta) + 5 * sen(s * 2), b = [mistura(fx, 38, voo), mistura(fy, 146, voo) - 150 * 4 * voo * (1 - voo) * .9 - 40 * puxa * (1 - voo)];
-        const solto = voo >= 1, ip = solto ? [ponta[0] + 5 * sen(s * 3), ponta[1] + 70] : b; pos(isca, ip[0], ip[1] - (morde ? 18 : 0), 4 * sen(s * 2.4));
-        linha.setAttribute("d", `M${p1(ponta)}Q${p1([(ponta[0] + ip[0]) / 2, Math.max(ponta[1], ip[1] - 40)])} ${p1([ip[0], ip[1] - (morde ? 32 : 14)])}`);
-        const vem = ir(t, .1, .36); pos(pego, solto ? 38 : morde ? b[0] - 6 : mistura(690, 402, vem), solto ? 156 : morde ? b[1] + 22 : 318 + 8 * sen(s * 3), solto ? 90 + 7 * sen(s * 9) : morde ? -60 + 320 * voo + 9 * sen(s * 30) * luta : 0, morde ? 1 : -1, 1);
-        cardume.forEach(([p, x, y, i]) => pos(p, x + 90 * sen(s * .7 + i * 2), y + 5 * sen(s * 2 + i), 0, cos(s * .7 + i * 2) > 0 ? 1 : -1, 1)); ondas.forEach((o, i) => pos(o, (i ? -1 : 1) * 30 * sen(s * .7), 230 + 7 * i));
-        agua.forEach((a, k) => { const q = ir(t, .54, .62, "lin"); pos(a, 368 + (k - 2) * 34 * q, 230 - 190 * q * (1 - q) * (1.4 - .2 * Math.abs(k - 2)), (k - 2) * 20); ver(a, q > 0 && q < 1 ? 1 : 0); });
-        const cai = janela(t, .68, .69, .7, .75); pos(balde, 38, 195, 6 * sen(s * 40) * cai, 1 + .1 * cai, 1 - .1 * cai); grito(ir(t, .69, .75, "passa"), -4);
-      };
-    }
-  };
 
-  cenasVivas.teste_ab = {
-    nome: "Teste A/B", nicho, busca: "comparar criativo anúncio vencedor conversão otimizar", duracao: 8500, parada: .85,
-    textos: ["vencedor!"],
-    montar(g, [venceu]) {
-      const fones = [["A", 170, AZUL, "caixa"], ["B", 470, LARANJA, "presente"]].map(([letra, x, cor, ic]) => {
-        const f = grupo(g); cheio(f, retangulo(-66, -118, 132, 222, 18), BRANCO, { duplo: true }); tr(f, "M-16 -106H16", SUAVE); caixa(f, -50, -92, 100, 88, cor); const m = grupo(f); icone(m, 0, -48, ic, 62, cor); tr(f, "M-48 16H40M-48 32H12", SUAVE); caixa(f, -48, 50, 96, 34, VERDE); texto(f, 0, 74, letra, 25, VERDE);
-        const n = placar(g, x, 384, "0", 28, cor), barra = grupo(g), nivel = el("rect", { x: 0, y: 0, width: 18, height: 200, fill: cor, opacity: .55 }, barra); tr(barra, "M0 0H18V200H0Z", cor); pos(barra, letra === "A" ? 262 : 360, 100); return { f, x, cor, m, n, nivel };
-      });
-      texto(g, 320, 214, "x", 40, SUAVE); const cliques = Array.from({ length: 12 }, (_, k) => { const c = grupo(g); icone(c, 0, 0, k % 3 ? "coracao" : "check", 25, k % 3 ? VERMELHO : VERDE); return c; });
-      const rei = coroa(g), luz = raios(g, 12, 138, 164), festa = confetes(g, 26, 2), dizer = letreiro(g, 320, 52, venceu, 36);
-      g.insertBefore(luz, g.firstChild);
-      return (t, s) => {
-        const corre = ir(t, .1, .62, "lin"), fim = ir(t, .66, .73, "passa"), f1 = limitar(fim, 0, 1), notas = [corre * .46 + .04 * sen(corre * 9), corre ** 1.7];
-        fones.forEach((o, i) => { const toque = Math.max(0, sen(s * (i ? 9 : 5))) * (corre > 0 && corre < 1); pos(o.f, o.x, 222 + (i ? 0 : 16 * f1), i ? 2 * sen(s * 3) * f1 : -7 * f1, i ? 1 + .06 * f1 : 1 - .16 * f1); ver(o.f, i ? 1 : 1 - .6 * f1); pos(o.m, 0, 0, 0, 1 + .05 * toque);
-          const v = limitar(notas[i], 0, 1); o.nivel.setAttribute("y", fmt(200 - 200 * v)); o.nivel.setAttribute("height", fmt(200 * v)); escreve(o.n, milhar(v * 1240)); });
-        cliques.forEach((c, k) => { const i = k % 4 ? 1 : 0, u = frac(s * .8 + k / 12), lado = k % 2 ? 1 : -1; pos(c, fones[i].x + lado * (70 + 16 * sen(u * 7 + k)), 260 - 170 * u, 0, .6 + .5 * u); ver(c, sen(Math.PI * u) * (corre > 0 && corre < 1)); });
-        cresce(rei, 470, 82 - 60 * (1 - f1) + 3 * sen(s * 4), fim, 4 * sen(s * 3)); pos(luz, 470, 222, s * 12); ver(luz, f1 * .5); dizer(ir(t, .7, .77, "passa"), -3); festa(470, 120, (t - .68) * 8.5);
-      };
-    }
-  };
 
-  cenasVivas.carrinho_que_volta = {
-    nome: "Carrinho que volta", nicho, busca: "remarketing abandonado recuperar venda e-mail loja virtual", duracao: 9500, parada: .87,
-    textos: ["esqueceu algo?", "compra feita!"],
-    montar(g, [lembrete, feita]) {
-      chaoReto(g); icone(g, 92, 286, "loja", 136, LARANJA);
-      const car = grupo(g); cheio(car, "M-52 -78H-36L-22 -28H34L46 -66H-32", BRANCO, { duplo: true, "stroke-width": 3.6 }); tr(car, "M-27 -48H-18M32 -48H40", SUAVE); icone(car, -2, -84, "presente", 40, VERDE); icone(car, 28, -82, "livro", 30, AZUL);
-      const rodas = [-16, 28].map(x => { const r = grupo(car); cheio(r, "M-10 0a10 10 0 1 0 20 0a10 10 0 1 0 -20 0ZM0 -5V5", BRANCO); return [r, x]; }), cara = grupo(car), triste = tr(cara, "M-7 -54h.5M15 -54h.5M-5 -37Q4 -46 13 -37", LARANJA, { "stroke-width": 3.8 }), feliz = tr(cara, "M-7 -54h.5M15 -54h.5M-6 -44Q4 -33 14 -44", VERDE, { "stroke-width": 3.8 });
-      const carta = grupo(g), asas = [-1, 1].map(k => { const a = grupo(carta); cheio(a, `M${k * 26} -4C${k * 40} -34 ${k * 66} -36 ${k * 78} -26C${k * 70} -20 ${k * 72} -12 ${k * 62} -10C${k * 56} 0 ${k * 40} 6 ${k * 26} 6Z`, BRANCO); return [a, k]; }); cheio(carta, "M-30 -20H30V22H-30ZM-30 -20L0 6L30 -20", AMARELO, { duplo: true });
-      const balao = grupo(g); caixa(balao, -96, -28, 192, 52, AMARELO); texto(balao, 0, 6, lembrete, 23, AMARELO); const zs = [0, 1, 2].map(k => tr(g, "M0 0H44", SUAVE)), moedas = Array.from({ length: 6 }, () => moedinha(g)), fim = letreiro(g, 370, 128, feita, 42), poeira = [0, 1, 2, 3].map(() => cheio(g, bola(9), SUAVE, { "stroke-width": 2 }));
-      return (t, s) => {
-        const x = trilha([[0, 210], [.06, 210], [.3, 540, "io2"], [.55, 540], [.59, 556], [.74, 226, "io"], [1, 226]])(t), vel = (trilha([[0, 210], [.06, 210], [.3, 540, "io2"], [.55, 540], [.59, 556], [.74, 226, "io"], [1, 226]])(t + .004) - x), acorda = ir(t, .5, .54), pula = 18 * sen(Math.PI * ir(t, .5, .55, "lin")) + 14 * Math.abs(sen(s * 5)) * (t > .78 && t < .93);
-        pos(car, x, 338 - pula, limitar(-vel * 1.3, -9, 9)); rodas.forEach(([r, rx]) => pos(r, rx, -8, x * 5.5)); ver(triste, 1 - acorda); ver(feliz, acorda);
-        const c = ir(t, .28, .42, "io2"), p = [mistura(96, 470, c), mistura(200, 170, c) - 70 * sen(Math.PI * c) + 7 * sen(s * 4)]; pos(carta, p[0], p[1], 7 * sen(s * 3), .3 + .7 * Math.min(1, c * 4)); ver(carta, c > 0 ? 1 - ir(t, .57, .62) : 0); asas.forEach(([a, k]) => a.setAttribute("transform", `rotate(${fmt(k * 24 * sen(s * 15))} ${k * 26} 0)`));
-        cresce(balao, 470, 96, ir(t, .42, .47, "passa") * (1 - ir(t, .56, .6)));
-        zs.forEach((z, k) => { pos(z, x + 74 + 20 * k, 268 + 24 * k); ver(z, limitar(-vel / 5, 0, 1)); }); poeira.forEach((q, k) => { const u = frac(s * 2 + k / 4); pos(q, x + 60 * u * Math.sign(-vel || 1), 340 - 14 * u, 0, .4 + u); ver(q, Math.min(1, Math.abs(vel) / 3) * (1 - u)); });
-        moedas.forEach((m, k) => { const u = ir(t, .75 + .018 * k, .87 + .018 * k, "lin"); pos(m, 220 - 120 * u, 270 - 190 * Math.sin(Math.PI * u), 0, cos(u * 12), 1); ver(m, u > 0 && u < 1 ? 1 : 0); }); fim(ir(t, .77, .84, "passa"), -3);
-      };
-    }
-  };
 
-  cenasVivas.primeiro_na_busca = {
-    nome: "Primeiro na busca", nicho, busca: "seo google topo resultado pesquisa site ranking", duracao: 9000, parada: .84,
-    textos: ["pizzaria perto de mim", "seu negócio"],
-    montar(g, [busca, nome], id) {
-      cheio(g, retangulo(110, 18, 420, 48, 24), BRANCO, { duplo: true }); icone(g, 500, 42, "lupa", 28, AZUL);
-      const clip = el("clipPath", { id }, g), larg = el("rect", { x: 120, y: 20, width: 0, height: 44 }, clip); const escrita = texto(grupo(g, { "clip-path": `url(#${id})` }), 136, 50, busca, 23, BRANCO, "start"); let medida = 0; const barra = tr(g, "M0 28V56", VERDE);
-      const Y = i => 92 + 60 * i, linhas = [0, 1, 2, 3, 4].map(i => { const l = grupo(g), meu = i === 4, cor = meu ? VERDE : CINZA; if (meu) caixa(l, 0, 0, 380, 50, VERDE); else cheio(l, retangulo(0, 0, 380, 50, 10), CINZA); icone(l, 28, 25, meu ? "loja" : "globo", 32, meu ? LARANJA : CINZA); if (meu) texto(l, 58, 33, nome, 24, VERDE, "start"); else tr(l, `M58 18H${210 + 26 * (i % 3)}M58 33H${300 - 22 * i}`, CINZA); return l; });
-      g.appendChild(linhas[4]); [0, 1, 2, 3, 4].forEach(i => texto(g, 84, Y(i) + 34, String(i + 1), 26, i ? SUAVE : AMARELO)); const rei = coroa(g), luz = raios(g, 8, 32, 46), dedo = cursor(g), sobe = [0, 1, 2].map(() => tr(g, "M-9 6L0 -5L9 6", VERDE, { "stroke-width": 4 })), visitas = Array.from({ length: 7 }, (_, k) => { const v = grupo(g); icone(v, 0, 0, "usuario", 34, [VERDE, AZUL, LARANJA][k % 3]); return v; });
-      return (t, s) => {
-        if (!medida) try { medida = escrita.getBBox().width; } catch { /* fora da tela */ }
-        const fimTexto = limitar(medida || 270, 20, 340), d = ir(t, .03, .18, "lin"); larg.setAttribute("width", fmt(12 + (fimTexto + 12) * d)); pos(barra, 138 + fimTexto * d, 0); ver(barra, sen(s * 9) > 0 || (d > 0 && d < 1) ? 1 : 0);
-        let lugar = 4; for (let k = 0; k < 4; k++) lugar -= ir(t, .3 + .095 * k, .365 + .095 * k, "passa");
-        linhas.forEach((l, i) => { const surge2 = ir(t, .19 + .02 * i, .24 + .02 * i), meu = i === 4, y = meu ? Y(lugar) : Y(i) + 60 * ir(t, .3 + .095 * (3 - i), .365 + .095 * (3 - i), "passa"); const e = meu ? 1 + .05 * janela(t, .28, .31, .66, .7) : 1; pos(l, 114 - 190 * (e - 1) + 40 * (1 - surge2), y, 0, e); ver(l, surge2); });
-        sobe.forEach((a, k) => { const u = frac(s * 1.6 + k / 3); pos(a, 520, Y(lugar) + 40 - 40 * u); ver(a, sen(Math.PI * u) * janela(t, .27, .3, .64, .67)); });
-        const u = ir(t, .69, .75, "passa"); cresce(rei, 492, 90, u * .85, 20 + 3 * sen(s * 5)); pos(luz, 492, 88, s * 25); ver(luz, limitar(u, 0, 1) * .8);
-        const q = ir(t, .73, .8), clica = janela(t, .8, .81, .815, .83); pos(dedo, 640 - 250 * q, 330 - 206 * q, 0, 1 - .16 * clica); ver(dedo, q * 5);
-        visitas.forEach((v, k) => { const w = frac(s * .55 + k / 7); pos(v, 660 - 150 * w, 150 + 27 * k - 30 * w, 0, 1 - .5 * w); ver(v, ir(t, .82, .85) * sen(Math.PI * w)); });
-      };
-    }
-  };
 
-  cenasVivas.painel_ao_vivo = {
-    nome: "Painel ao vivo", nicho, busca: "dashboard métricas relatório gráfico resultados notebook", duracao: 8500, parada: .86,
-    textos: ["visitas", "nova venda!"],
-    montar(g, [visitas, venda]) {
-      cheio(g, retangulo(96, 26, 448, 286, 16), BRANCO, { duplo: true, "stroke-width": 3.6 }); cheio(g, "M52 332L96 312H544L588 332Q586 350 566 350H74Q54 350 52 332Z", BRANCO, { duplo: true }); tr(g, "M280 334H360", SUAVE);
-      const num = placar(g, 122, 76, "0", 34, VERDE, "start"); texto(g, 122, 100, visitas, 19, SUAVE, "start"); tr(g, "M120 118V210H350", CINZA);
-      const linha = tr(g, "M122 202L150 188L178 194L208 164L236 172L266 142L296 150L340 118", VERDE, { "stroke-width": 4.2 }), ponta = grupo(g); cheio(ponta, bola(6), VERDE);
-      const area = el("path", { d: "M122 202L150 188L178 194L208 164L236 172L266 142L296 150L340 118V208H122Z", fill: "url(#h4ade80)" }, g);
-      const barras = [24, 38, 30, 52, 46, 64, 74].map((h, i) => { const b = grupo(g); caixa(b, 0, -h, 22, h, [LARANJA, AZUL][i % 2]); return [b, 124 + i * 31]; }); tr(g, "M118 298H346", CINZA);
-      const rosca = grupo(g, { transform: "translate(448 118) rotate(-90)" }); tr(rosca, bola(48), CINZA, { "stroke-width": 15, amplitude: .4 }); const fatias = [[0, .52, VERDE], [.54, .26, LARANJA], [.82, .15, AZUL]].map(([a, b, c]) => [el("path", { d: amao("M48 0A48 48 0 1 1 48 -.01", { semente: 7, amplitude: 2.6 }), fill: "none", stroke: c, "stroke-width": 15, pathLength: 1 }, rosca), a, b]);
-      const pct = placar(g, 448, 128, "0%", 27, BRANCO), avisos = [0, 1, 2].map(() => { const a = grupo(g); caixa(a, -82, -19, 164, 38, VERDE); icone(a, -60, 0, "dinheiro", 26, LARANJA); texto(a, 16, 7, venda, 18, VERDE); return a; }), notas = Array.from({ length: 8 }, () => moedinha(g)), pts = poli(kitCenas.tortos([[122, 202], [150, 188], [178, 194], [208, 164], [236, 172], [266, 142], [296, 150], [340, 118]], 3.4)); linha.setAttribute("d", pts.fatia(1)); area.setAttribute("d", pts.fatia(1) + "V208H122Z");
-      return (t, s) => {
-        const u = ir(t, .06, .42), p = pts.em(u); revelar(linha, u); pos(ponta, p[0], p[1], 0, 1 + .25 * sen(s * 8)); ver(ponta, u * 9); ver(area, ir(t, .4, .5)); escreve(num, milhar(8450 * ir(t, .05, .9, "sai2")));
-        barras.forEach(([b, x], i) => { const v = ir(t, .14 + .035 * i, .25 + .035 * i, "passa"); pos(b, x, 298, 0, 1, Math.max(.001, v * (1 + .05 * sen(s * 3 + i)))); ver(b, v * 5); });
-        fatias.forEach(([f, a, b], i) => { const v = ir(t, .2 + .08 * i, .36 + .08 * i); f.setAttribute("stroke-dasharray", `${(b * v).toFixed(3)} 2`); f.setAttribute("stroke-dashoffset", String(-a)); ver(f, v > 0 ? 1 : 0); }); escreve(pct, Math.round(52 * ir(t, .2, .36)) + "%");
-        avisos.forEach((a, i) => { const v = ir(t, .5 + .1 * i, .55 + .1 * i, "passa"); pos(a, 448 + 200 * (1 - v), 203 + 40 * i, 0, .96); ver(a, v * 3); });
-        notas.forEach((m, k) => { const v = ir(t, .5 + .04 * k, .62 + .04 * k, "lin"), l = k % 2 ? 1 : -1; pos(m, 320 + l * (60 + 210 * v), 316 - 190 * Math.sin(Math.PI * v) * (.6 + .05 * k), 0, cos(v * 14), 1); ver(m, v > 0 && v < 1 ? 1 : 0); });
-      };
-    }
-  };
 
-  cenasVivas.celular_que_nao_para = {
-    nome: "Celular que não para", nicho, busca: "notificações vendas mensagens whatsapp pix pedidos", duracao: 6000, parada: .55, ciclo: true,
-    textos: ["nova venda", "novo cliente", "nova mensagem"],
-    montar(g, nomes) {
-      const tremor2 = [-1, 1].flatMap(k => [0, 1].map(i => tr(g, `M${320 + k * (96 + 16 * i)} ${130 - 8 * i}Q${320 + k * (110 + 18 * i)} 200 ${320 + k * (96 + 16 * i)} ${270 + 8 * i}`, AMARELO)));
-      const avisos = Array.from({ length: 6 }, (_, k) => { const a = grupo(g), c = [VERDE, AZUL, LARANJA][k % 3]; caixa(a, -98, -24, 196, 48, c); icone(a, -76, 0, ["dinheiro", "usuario", "chat"][k % 3], 30, c); texto(a, 18, 7, nomes[k % 3], 17, c); return a; });
-      const fone = grupo(g); cheio(fone, retangulo(-76, -142, 152, 284, 22), BRANCO, { duplo: true, "stroke-width": 3.8 }); tr(fone, "M-20 -128H20", SUAVE); const sino = grupo(fone); cheio(sino, "M-32 20Q-24 8 -24 -12C-24 -46 24 -46 24 -12Q24 8 32 20ZM-8 26Q0 36 8 26M0 -38V-46", AMARELO, { duplo: true, "stroke-width": 3.6 }); const conta = grupo(fone); cheio(conta, bola(20), VERMELHO); const n = placar(conta, 0, 8, "1", 22, VERMELHO);
-      tr(fone, "M-22 124H22", SUAVE); [0, 1, 2].forEach(k => tr(fone, `M-54 ${64 + 16 * k}H${40 - 22 * (k % 2)}`, CINZA));
-      return t => {
-        let toque = 0; avisos.forEach((a, k) => { const u = frac(t - k / 6), lado = k % 2 ? 1 : -1, v = ir(u, 0, .1, "passa"), cima = [0, 0, 1, 1, 2, 2][k]; toque = Math.max(toque, Math.exp(-26 * u)); pos(a, 320 + lado * (40 + 152 * v), 300 - 92 * cima - 14 * ir(u, .1, .85, "lin"), lado * (3 - 3 * v), .3 + .7 * v); ver(a, Math.min(1, u * 20) * (1 - ir(u, .78, .9))); });
-        pos(fone, 320 + 5 * sen(T * 90 * t) * toque, 200, 3.5 * sen(T * 72 * t) * toque); pos(sino, 0, -8, 22 * sen(T * 30 * t) * toque); escreve(n, 1 + Math.floor(t * 6 + 1e-6)); pos(conta, 30, -52, 0, 1 + .4 * toque); tremor2.forEach((l, i) => ver(l, toque * (i % 2 ? .6 : 1)));
-      };
-    }
-  };
 })();
 
 // ===== ADDON: MAIS CENAS DE CURSOS (usa as ferramentas de cenas-nichos.js) =====
@@ -3473,155 +2794,12 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
   const nicho = "cursos";
   const sentado = (m1, m2, extra = {}) => ({ quadril: [0, -49], tronco: .1, cabeca: 0, boca: "sorriso", bracos: [mao(m1), mao(m2)], pernas: [{ tornozelo: [35, -4] }, { tornozelo: [46, -4] }], ...extra });
 
-  cenasVivas.aula_online = {
-    nome: "Aula que sai da tela", nicho, busca: "ead professor vídeo notebook play alunos ao vivo", duracao: 9000, parada: .72,
-    textos: ["aula ao vivo"],
-    montar(g, [titulo]) {
-      chaoReto(g); cheio(g, retangulo(70, 40, 330, 212, 14), BRANCO, { duplo: true, "stroke-width": 3.6 }); cheio(g, "M40 272L70 252H400L430 272Q428 288 412 288H58Q42 288 40 272Z", BRANCO); tr(g, "M110 288V348M360 288V348M60 348H410", SUAVE);
-      const quadro = grupo(g); texto(quadro, 206, 84, titulo, 25, VERDE); const conta = tr(quadro, "M100 206L142 176L178 188L232 130", LARANJA, { "stroke-width": 4 }), eixo = tr(quadro, "M96 112V214H250", CINZA);
-      const play = grupo(g); cheio(play, bola(36), VERDE, { duplo: true }); cheio(play, "M-10 -17L20 0L-10 17Z", VERDE, { fill: "url(#h4ade80)" });
-      const vivo = grupo(g); el("path", { d: bola(6), fill: VERMELHO }, vivo); pos(vivo, 382, 60);
-      const prof = ator(g, { cor: VERDE, virado: true, chave: "professor" }); tr(prof.cabeca, "M1 -7h14v8h-13zM-8 -5h9", VERDE, { "stroke-width": 2.4 }); const vara = parte(tr(prof.L.frente, "", LARANJA), "vara");
-      const alunos = [452, 520, 588].map((x, i) => { const c = [LARANJA, AZUL, BRANCO][i], a = grupo(g); tr(a, "M0 22V70M-22 90Q-24 46 0 40Q24 46 22 90", c); const braco = tr(a, "M12 46L26 16L24 -30", c); cheio(a, bola(20), c); tr(a, "M-8 -3h.5M5 -3h.5M-7 6Q-1 11 5 6", c); return { a, x, braco }; });
-      const falas = Array.from({ length: 6 }, (_, k) => { const f = grupo(g); icone(f, 0, 0, ["lampada", "coracao", "check"][k % 3], 34, [AMARELO, VERMELHO, VERDE][k % 3]); return f; }), dedo = cursor(g);
-      return (t, s) => {
-        const clica = janela(t, .13, .145, .15, .17), abriu = ir(t, .16, .21); cresce(play, 236, 148, (1 - abriu) * (1 - .15 * clica)); const q = ir(t, .03, .12); pos(dedo, 500 - 258 * q, 330 - 178 * q, 0, 1 - .15 * clica); ver(dedo, 1 - ir(t, .18, .21));
-        ver(quadro, abriu); revelar(eixo, ir(t, .2, .28)); revelar(conta, ir(t, .48, .62)); ver(vivo, abriu * (sen(s * 6) > -.3 ? 1 : .2));
-        const u = ir(t, .22, .3), pulo = ir(t, .32, .43), e = .5 + .42 * pulo; ver(prof.g, u);
-        const aponta = ir(t, .45, .5) * (1 - ir(t, .88, .93)), ale = t > .32 && t < .43, m = mistura([24, -80], [58, -156 - 10 * sen(s * 3)], aponta);
-        const j = prof({ ...emPe(m, [-14, -78 - 14 * aponta]), boca: aponta > .5 && sen(s * 11) > 0 ? "aberto" : "sorriso", ...(ale ? { bracos: [mao([44, -170]), mao([-40, -166])], pernas: [{ tornozelo: [22, -26] }, { tornozelo: [-22, -20], theta: .5 }] } : {}) }, mistura(330, 366, pulo), mistura(244, CHAO, pulo) - 74 * sen(Math.PI * pulo));
-        prof.g.setAttribute("transform", prof.g.getAttribute("transform").replace(/scale\(.*\)/, `scale(${fmt(-e * 100) / 100} ${fmt(e * 100) / 100})`));
-        const p = j.bracos[0].mao; tracar(vara, `M${p1(p)}L${p1(soma(p, [34, -22]))}`); ver(vara, aponta);
-        alunos.forEach((o, i) => { const ergue = janela(t, .56 + .05 * i, .6 + .05 * i, .86, .9); pos(o.a, o.x, 262 - 6 * ergue * Math.abs(sen(s * 5 + i)) + 1.5 * sen(s * 2 + i), 3 * sen(s * 1.6 + i)); ver(o.braco, ergue); });
-        falas.forEach((f, k) => { const w = frac(s * .42 + k / 6), i = k % 3; pos(f, 452 + 68 * i + 10 * sen(w * 7), 214 - 150 * w, 10 * sen(w * 8), .6 + .4 * w); ver(f, sen(Math.PI * w) * ir(t, .52, .58)); });
-      };
-    }
-  };
 
-  cenasVivas.arvore_do_saber = {
-    nome: "Árvore do saber", nicho, busca: "crescer regar cultivar semente evolução constância", duracao: 9500, parada: .82,
-    textos: ["estudo de hoje", "colheita"],
-    montar(g, [hoje, colheita]) {
-      chaoReto(g); cheio(g, "M300 350Q350 320 392 342Q434 320 484 350Q434 338 392 356Q350 338 300 350Z", LARANJA, { duplo: true }); const X = 392;
-      const galhos = ["M392 340C386 290 396 250 390 196C388 170 392 150 392 128", "M391 258C364 246 344 226 334 198", "M392 236C424 226 446 206 456 180", "M391 200C370 186 358 164 354 140", "M392 188C414 176 424 156 430 130"].map((d, i) => tr(g, d, i ? LARANJA : LARANJA, { "stroke-width": i ? 4 : 6, duplo: !i }));
-      const copa = [[334, 178, 40], [456, 162, 42], [352, 118, 44], [432, 108, 44], [392, 88, 48], [394, 158, 36]].map(([x, y, r], i) => { const c = grupo(g); cheio(c, `M${-r} 6C${-r * 1.25} ${-r * .5} ${-r * .6} ${-r} ${-r * .1} ${-r * .82}C${r * .5} ${-r * 1.2} ${r * 1.25} ${-r * .5} ${r} 4C${r * 1.1} ${r * .7} ${r * .3} ${r * .9} 0 ${r * .66}C${-r * .5} ${r} ${-r * 1.1} ${r * .6} ${-r} 6Z`, VERDE, { duplo: i % 2 === 0 }); return [c, x, y, i]; });
-      const frutos = [["lampada", 338, 180, AMARELO], ["codigo", 456, 164, BRANCO], ["musica", 336, 106, LARANJA], ["grafico", 452, 100, AZUL], ["trofeu", 392, 72, AMARELO], ["globo", 396, 154, AZUL]].map(([n, x, y, c], i) => { const f = grupo(g); icone(f, 0, 0, n, 38, c); return [f, x, y, i]; });
-      const quem = ator(g, { chave: "aluno_rega" }), regador = grupo(g); cheio(regador, "M-20 -22H18V18H-20ZM18 6L48 -20M42 -28L56 -14", AZUL, { duplo: true }); tr(regador, "M-20 -14Q-44 -8 -20 12M-16 -22Q0 -40 14 -22", AZUL);
-      const gotas = Array.from({ length: 9 }, () => tr(g, "M0 -5V5", AZUL, { "stroke-width": 3.4 })), a1 = letreiro(g, 130, 104, hoje, 24, AZUL), a2 = letreiro(g, 130, 104, colheita, 34, VERDE), folhas = [0, 1, 2, 3, 4].map(() => tr(g, "M-7 2Q0 -8 8 0Q0 6 -7 2", VERDE));
-      return (t, s) => {
-        const rega = ir(t, .08, .13) * (1 - ir(t, .52, .57)), feliz = ir(t, .64, .7);
-        const j = quem(emPe(mistura(mistura([42, -92], [50, -128], rega), [34, -195], feliz), mistura(mistura([24, -84], [32, -112], rega), [-32, -193], feliz), { tronco: .1 * rega, boca: feliz > .5 ? "aberto" : "sorriso", cabeca: -.1 }), 196, CHAO - 14 * feliz * Math.abs(sen(s * 5)));
-        const m = quem.em(j.bracos[0].mao), chao2 = ir(t, .57, .63); pos(regador, mistura(m[0] + 18, 262, chao2), mistura(m[1] + 6, 330, chao2), 26 * rega);
-        gotas.forEach((o, k) => { const u = frac(s * 1.7 + k / 9); pos(o, 306 + (k % 3) * 7 + 58 * u, m[1] + 14 + (336 - m[1]) * u * u, -20 * (1 - u)); ver(o, rega > .8 ? 1 - u * .4 : 0); });
-        galhos.forEach((l, i) => revelar(l, ir(t, i ? .24 + .03 * i : .14, i ? .36 + .03 * i : .36)));
-        const vento = 2.2 * sen(s * 1.6); copa.forEach(([c, x, y, i]) => cresce(c, x + vento * (1.5 - y / 200), y, ir(t, .34 + .035 * i, .43 + .035 * i, "passa"), vento + 2 * sen(s * 2 + i)));
-        frutos.forEach(([f, x, y, i]) => cresce(f, x + vento, y, ir(t, .58 + .03 * i, .65 + .03 * i, "passa") * (1 + .04 * sen(s * 5 + i)), 7 * sen(s * 2.4 + i)));
-        a1(ir(t, .09, .15, "passa") * (1 - ir(t, .54, .58))); a2(ir(t, .7, .77, "passa"), -3);
-        folhas.forEach((f, k) => { const u = frac(s * .26 + k / 5); pos(f, X - 70 + 36 * k + 30 * sen(u * 8), 170 + 170 * u, 300 * u); ver(f, ir(t, .6, .65) * sen(Math.PI * u)); });
-      };
-    }
-  };
 
-  cenasVivas.mapa_do_tesouro = {
-    nome: "Mapa do tesouro", nicho, busca: "módulos trilha jornada etapas baú certificado", duracao: 9500, parada: .86,
-    textos: ["começo", "certificado"],
-    montar(g, [comeco, fim2]) {
-      cheio(g, "M40 52C90 34 130 64 190 46C260 28 330 60 400 44C470 30 540 58 600 42L608 352C550 370 500 340 430 358C350 374 290 342 220 358C150 372 100 346 34 360Z", AMARELO, { duplo: true, "stroke-width": 3.4 });
-      tr(g, "M92 120l16 -30l16 30M112 104l12 -22l22 38M470 300q10 -9 20 0t20 0M486 316q10 -9 20 0t20 0M300 306v-22M300 288q-18 -20 -28 -6M300 288q18 -20 28 -4M300 284q-2 -20 10 -24", "#7d7045");
-      const P = [[92, 300], [178, 218], [270, 262], [330, 146], [430, 208], [520, 152]]; let d = "M92 300"; for (let i = 1; i < P.length; i++) { const [a, b] = [P[i - 1], P[i]], k = i % 2 ? -34 : 34; d += `Q${(a[0] + b[0]) / 2 + 8} ${(a[1] + b[1]) / 2 + k} ${b[0]} ${b[1]}`; }
-      el("path", { d, fill: "none", stroke: "#7d7045", "stroke-width": 4, "stroke-dasharray": "10 12", "stroke-linecap": "round" }, g); const feito = tr(g, d, VERDE, { reto: true, "stroke-width": 5 });
-      const pontos = P.slice(1, 5).map(([x, y], i) => { const p = grupo(g), n = grupo(p), c = grupo(p); cheio(p, bola(22), AMARELO); p.append(n, c); texto(n, 0, 9, String(i + 1), 25, AMARELO); tr(c, "M-9 1l7 8l13 -17", VERDE, { "stroke-width": 5 }); return { p, n, c, x, y }; });
-      texto(g, 104, 340, comeco, 21, "#b8a768"); const bau = grupo(g), tampa = grupo(bau), dentro = grupo(bau), rolo = grupo(dentro); cheio(rolo, "M-26 -19H26V19H-26ZM-16 -8H16M-16 2H8", BRANCO); cheio(rolo, "M10 10a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z", LARANJA); cheio(bau, "M-42 0H42V38H-42ZM-8 0V14H8V0", LARANJA, { duplo: true }); cheio(tampa, "M0 0V-10Q0 -30 22 -30H62Q84 -30 84 -10V0Z", LARANJA, { duplo: true });
-      const luz = raios(g, 14, 62, 88), pino = grupo(g); cheio(pino, "M0 0C-24 -28 -26 -58 0 -60C26 -58 24 -28 0 0Z", VERMELHO, { duplo: true }); cheio(pino, "M-9 -38a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z", BRANCO); const fim = letreiro(g, 510, 266, fim2, 28, VERDE), festa = confetes(g, 22, 13);
-      const comp = [0]; const q = (i, u) => { const a = P[i], b = P[i + 1], k = (i + 1) % 2 ? -34 : 34, c = [(a[0] + b[0]) / 2 + 8, (a[1] + b[1]) / 2 + k], v = 1 - u; return [v * v * a[0] + 2 * v * u * c[0] + u * u * b[0], v * v * a[1] + 2 * v * u * c[1] + u * u * b[1]]; };
-      for (let i = 0; i < 5; i++) { let n = 0, a = q(i, 0); for (let k = 1; k <= 20; k++) { const b = q(i, k / 20); n += Math.hypot(b[0] - a[0], b[1] - a[1]); a = b; } comp.push(comp[i] + n); }
-      return (t, s) => {
-        let i = 0, u = 0; for (let k = 0; k < 5; k++) { const v = ir(t, .06 + .125 * k, .145 + .125 * k); if (v > 0) { i = k; u = v; } }
-        const p = q(i, u), salto = 34 * Math.abs(sen(Math.PI * u * 2)); pos(pino, p[0], p[1] - 6 - salto - (u >= 1 || u <= 0 ? 3 * sen(s * 5) : 0), 8 * sen(T * u)); revelar(feito, mistura(comp[i], comp[i + 1], u) / comp[5]);
-        pontos.forEach((o, k) => { const v = ir(t, .14 + .125 * k, .18 + .125 * k, "passa"); pos(o.p, o.x, o.y, 0, 1 + .22 * sen(Math.PI * limitar(v, 0, 1))); ver(o.n, 1 - v); ver(o.c, v); o.p.firstChild.setAttribute("stroke", v > .5 ? VERDE : AMARELO); });
-        const a = ir(t, .68, .74, "passa"), treme = janela(t, .645, .655, .67, .69); pos(bau, 520 + 4 * treme * sen(s * 60), 138); pos(tampa, -42, -14 * a, 0, 1, 1 - .5 * a); pos(rolo, 0, 12 - 62 * a, 6 * sen(s * 3), .6 + .5 * a); ver(rolo, a * 3); pos(luz, 520, 112, s * 16); ver(luz, limitar(a, 0, 1) * .7);
-        ver(pino, 1 - ir(t, .66, .69)); fim(ir(t, .74, .8, "passa"), -3); festa(520, 100, (t - .7) * 9.5);
-      };
-    }
-  };
 
-  cenasVivas.subiu_de_nivel = {
-    nome: "Subiu de nível", nicho, busca: "gamificação xp experiência estudar evolução progresso", duracao: 9000, parada: .84,
-    textos: ["nível", "subiu de nível!"],
-    montar(g, [nivel, subiu]) {
-      chaoReto(g); const feixe = grupo(g); el("path", { d: "M236 352L262 20H378L404 352Z", fill: AMARELO, opacity: .1 }, feixe); [-72, -34, 34, 72].forEach(x => tr(feixe, `M${320 + x} 344L${320 + x * .74} 30`, AMARELO));
-      cheio(g, retangulo(150, 22, 340, 26, 12), BRANCO, { duplo: true }); const xp = el("rect", { x: 154, y: 26, width: 0, height: 18, rx: 8, fill: VERDE }, g); placar(g, 132, 45, nivel, 25, SUAVE, "end"); const num = placar(g, 502, 45, "1", 31, AMARELO, "start");
-      const cap = grupo(g), manto = parte(tr(cap, "", VERMELHO, { fill: FUNDO }), "manto"), quem = ator(g, { chave: "estudante", vista: "frente", escala: .95 }), rei = capelo(quem.cabeca, AMARELO);
-      const mesa = grupo(g); cheio(mesa, "M224 282H416V296H224ZM240 296V350M400 296V350", LARANJA, { duplo: true }); const livro = grupo(mesa); cheio(livro, "M0 0Q-26 -14 -54 -6V-34Q-26 -42 0 -28Q26 -42 54 -34V-6Q26 -14 0 0ZM0 -28V0", BRANCO, { duplo: true }); pos(livro, 320, 281); const pag = tr(livro, "M0 -28Q20 -46 40 -38V-12Q20 -18 0 0", SUAVE);
-      const pilha = ["livro", "lapis", "codigo", "lampada", "globo", "grafico", "musica", "livro"].map((n, k) => { const p = grupo(g); icone(p, 0, 0, n, 38, [VERDE, LARANJA, AZUL, AMARELO][k % 4]); return p; }), faisca = Array.from({ length: 14 }, (_, k) => tr(g, "M0 -7V7M-7 0H7", k % 2 ? AMARELO : VERDE)), dizer = letreiro(g, 320, 92, subiu, 38, AMARELO), anel = tr(g, "M-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z", AMARELO, { amplitude: 0, "vector-effect": "non-scaling-stroke" });
-      return (t, s) => {
-        let ganho = 0; pilha.forEach((p, k) => { const a = .05 + .062 * k, u = ir(t, a, a + .1, "io2"), l = k % 2 ? 1 : -1, v = 1 - u; pos(p, v * v * (320 + l * 260) + 2 * v * u * (320 + l * 170) + u * u * (170 + 38 * k), v * v * 200 + 2 * v * u * 90 + u * u * 34, 200 * u * l, 1 - .55 * u); ver(p, u > 0 ? 1 - ir(t, a + .09, a + .1) : 0); ganho += ir(t, a + .095, a + .125) / 8; });
-        const up = ir(t, .6, .66), cheiaU = t > .6 ? ir(t, .7, .8) * .25 : ganho; xp.setAttribute("width", fmt(332 * cheiaU)); escreve(num, t > .6 ? "2" : "1");
-        ver(mesa, 1 - ir(t, .57, .61)); ver(feixe, janela(t, .59, .62, .92, .96) * (.75 + .25 * sen(s * 12))); const flut = 34 * up + 6 * sen(s * 2.6) * up, le = 1 - up, virada = frac(s * .5); pag.setAttribute("transform", `scale(${cos(Math.PI * Math.min(1, virada * 3)).toFixed(2)} 1)`);
-        const j = quem({ quadril: [0, -83], tronco: 0, cabeca: .06 * sen(s * 2) * le, boca: up > .4 ? "aberto" : "reto", bracos: [mao(mistura([-34, -92], [-54, -168], up), up > .5 ? -1 : 1), mao(mistura([34, -92], [54, -168], up), up > .5 ? 1 : -1)], pernas: [-1, 1].map(k => ({ tornozelo: [k * (14 + 3 * up), -4] })) }, 320, CHAO - flut);
-        const o = j.ombros.map(quem.em), h = quem.em([0, -40]), b = k => 9 * sen(s * 4 + k); tracar(manto, `M${p1(o[0])}Q${p1([o[0][0] - 34, h[1] - 20])} ${p1([o[0][0] - 48 + b(0), h[1] + 28])}Q${p1([320, h[1] + 44 + b(1)])} ${p1([o[1][0] + 48 + b(2), h[1] + 28])}Q${p1([o[1][0] + 34, h[1] - 20])} ${p1(o[1])}Z`); ver(cap, up);
-        pos(rei, 0, -21 - 60 * (1 - ir(t, .66, .72, "entra2"))); ver(rei, ir(t, .66, .68)); dizer(ir(t, .64, .71, "passa"), 2 * sen(s * 4)); const w = ir(t, .6, .72, "sai2"); pos(anel, 320, 330, 0, 20 + 270 * w, 5 + 40 * w); ver(anel, w > 0 ? 1 - w : 0);
-        faisca.forEach((f, k) => { const u = frac(s * .6 + k * .37); pos(f, 320 + (k % 2 ? 1 : -1) * (52 + (k * 37) % 48), 340 - 290 * u, 90 * u, .6 + .6 * (k % 3) / 2); ver(f, up * sen(Math.PI * u) * (t < .95)); });
-      };
-    }
-  };
 
-  cenasVivas.quiz_valendo = {
-    nome: "Quiz valendo", nicho, busca: "pergunta resposta prova questão teste acertou", duracao: 8500, parada: .85,
-    textos: ["Quanto é 7 x 8?", "54", "56", "63", "48", "acertou!"],
-    montar(g, [pergunta, ...resto]) {
-      const acertou = resto.pop(), carta = grupo(g); caixa(carta, 90, 24, 460, 78, AZUL); texto(carta, 320, 74, pergunta, 32); cheio(g, retangulo(90, 120, 460, 14, 7), CINZA); const tempo = el("rect", { x: 92, y: 122, width: 456, height: 10, rx: 5, fill: LARANJA }, g);
-      const ops = resto.map((r, i) => { const o = grupo(g), c = [LARANJA, VERDE, AZUL, BRANCO][i]; caixa(o, -108, -36, 216, 72, c); cheio(o, "M-92 0a16 16 0 1 0 32 0a16 16 0 1 0 -32 0Z", c); texto(o, -76, 8, "ABCD"[i], 21, c); texto(o, 18, 11, r, 30, c); return { o, x: 200 + 240 * (i % 2), y: 194 + 92 * Math.floor(i / 2), i }; }), certa = ops[1];
-      const aura = tr(g, retangulo(-116, -44, 232, 88, 18), VERDE, { "stroke-width": 5 }), dedo = cursor(g), festa = confetes(g, 34, 28), dizer = letreiro(g, 320, 368, acertou, 44), selo = grupo(g); cheio(selo, bola(23), VERDE, { duplo: true }); tr(selo, "M-9 1l7 8l13 -17", VERDE, { "stroke-width": 5 });
-      const rota = trilha([[0, [620, 380]], [.16, [250, 206]], [.26, [262, 210]], [.36, [460, 300]], [.44, [464, 302]], [.55, [474, 208]], [1, [474, 208]]]);
-      return (t, s) => {
-        pos(carta, 0, -80 * (1 - ir(t, .02, .08, "passa"))); const resta = 1 - .72 * ir(t, .1, .58, "lin"); tempo.setAttribute("width", fmt(456 * resta)); tempo.setAttribute("fill", resta < .5 && t < .6 ? VERMELHO : LARANJA);
-        const p = rota(t), clica = janela(t, .575, .59, .595, .615), foi = ir(t, .6, .66, "passa"), f = limitar(foi, 0, 1), meio = ir(t, .62, .7);
-        ops.forEach(o => { const u = ir(t, .06 + .03 * o.i, .13 + .03 * o.i, "passa"), perto = t < .58 && Math.abs(p[0] - o.x) < 110 && Math.abs(p[1] - o.y) < 40; pos(o.o, (o === certa ? mistura(o.x, 320, meio) : o.x) + (o.i % 2 ? 1 : -1) * 260 * (1 - u), o.y + (o === certa ? 46 * meio : 50 * ir(t, .62, .74, "entra2")), o === certa ? 0 : (o.i % 2 ? 9 : -9) * f, o === certa ? 1 + .4 * f + .03 * sen(s * 7) * f : perto ? 1.05 : 1); ver(o.o, u * 3 * (o === certa ? 1 : 1 - ir(t, .63, .73))); });
-        pos(dedo, p[0], p[1], 0, 1 - .18 * clica); ver(dedo, 1 - ir(t, .66, .7)); pos(aura, certa.x, certa.y, 0, 1.1 + .5 * ir(t, .6, .74, "sai2")); ver(aura, f * (1 - ir(t, .62, .74))); cresce(selo, mistura(certa.x + 112, 474, meio), mistura(certa.y - 36, 190, meio), foi); dizer(ir(t, .66, .73, "passa"), -2); festa(320, 200, (t - .605) * 8.5, 2);
-      };
-    }
-  };
 
-  cenasVivas.certificado_na_mao = {
-    nome: "Certificado na mão", nicho, busca: "diploma assinatura carimbo selo conclusão aluno", duracao: 9000, parada: .86,
-    textos: ["certificado", "Seu Aluno", "APROVADO"],
-    montar(g, [titulo, aluno, aprovado], id) {
-      const papel = grupo(g); cheio(papel, "M-236 -156H236V156H-236Z", BRANCO, { duplo: true, "stroke-width": 3.6 }); tr(papel, "M-218 -138H218V138H-218Z", LARANJA); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => tr(papel, `M${a * 218} ${b * 104}Q${a * 184} ${b * 104} ${a * 184} ${b * 138}`, LARANJA));
-      texto(papel, 0, -76, titulo, 43, LARANJA); tr(papel, "M-90 -52Q0 -44 90 -53", SUAVE); const clip = el("clipPath", { id }, g), larg = el("rect", { x: -160, y: -36, width: 0, height: 76 }, clip); texto(grupo(papel, { "clip-path": `url(#${id})` }), 0, 18, aluno, 47, VERDE); tr(papel, "M-160 34H160M-190 104H-50", SUAVE);
-      const rubrica = tr(papel, "M-178 92C-168 60 -152 58 -154 84C-156 108 -138 76 -130 78C-122 82 -132 98 -120 92C-108 84 -104 70 -98 82C-92 96 -80 84 -58 72", AZUL, { "stroke-width": 3.4 }), assin = poli([[-178, 92], [-160, 64], [-154, 84], [-130, 78], [-120, 92], [-98, 82], [-58, 72]]);
-      const selo = grupo(papel); cheio(selo, "M-12 26L-22 66L-4 56L4 72L12 28ZM12 26L30 62L14 58L6 72L-4 28Z", VERMELHO); cheio(selo, bola(34), LARANJA, { duplo: true }); icone(selo, 0, 0, "estrela", 38, AMARELO); const marca = grupo(papel); tr(marca, "M-92 -25H92V25H-92ZM-85 -18H85V18H-85Z", VERMELHO, { "stroke-width": 3.6 }); texto(marca, 0, 11, aprovado, 29, VERMELHO);
-      const carimbo2 = grupo(g); cheio(carimbo2, "M-46 0V-18H-14Q-10 -40 -18 -58Q-16 -80 0 -80Q16 -80 18 -58Q10 -40 14 -18H46V0Z", LARANJA, { duplo: true }); const caneta = grupo(g); cheio(caneta, "M0 0L8 -18L58 -78L72 -66L22 -8Z", AZUL, { duplo: true }); const po = raios(g, 12, 100, 128, VERMELHO), festa = confetes(g, 22, 41);
-      return (t, s) => {
-        const u = ir(t, .1, .36, "lin"), a = ir(t, .42, .54, "lin"), bate = t - .7, treme = bate > 0 ? 7 * Math.exp(-40 * bate) * sen(bate * 420) : 0, entra2 = ir(t, .01, .08, "passa"), gira = -2 + 2 * sen(s * .8);
-        pos(papel, 320, 196 + treme + 260 * (1 - entra2), gira * .4); larg.setAttribute("width", fmt(320 * u)); revelar(rubrica, a);
-        const pn = t < .39 ? [160 + 320 * u, 206 + 13 * sen(s * 17) * (u > 0 && u < 1)] : [320 + assin.em(a)[0], 196 + assin.em(a)[1]], sai = ir(t, .56, .62), vem = ir(t, .05, .1), troca = ir(t, .37, .42); const alvo = t < .42 && t >= .36 ? mistura([480, 206], [142, 288], troca) : pn; pos(caneta, alvo[0] + 200 * (1 - vem) + 260 * sai, alvo[1] - 140 * sai); ver(caneta, vem * (1 - sai));
-        cresce(selo, 172, 84, ir(t, .57, .64, "passa"), 5 * sen(s * 2)); const d = ir(t, .66, .7, "entra2"), sobe = ir(t, .72, .79); pos(carimbo2, 360 + 90 * sobe, 268 - 210 * (1 - d) - 240 * sobe, -9); ver(carimbo2, ir(t, .63, .66) * (1 - sobe)); pos(marca, 40, 66, -9, .88); ver(marca, bate > 0 ? 1 : 0); pos(po, 360, 262, 0, .8 + ir(t, .7, .77)); ver(po, bate > 0 ? 1 - ir(t, .71, .78) : 0); festa(320, 130, (t - .74) * 9);
-      };
-    }
-  };
 
-  cenasVivas.laboratorio = {
-    nome: "Laboratório de ideias", nicho, busca: "experiência química ciência cientista prática explosão", duracao: 9000, parada: .86,
-    textos: ["eureca!"],
-    montar(g, [eureca]) {
-      chaoReto(g); const quem = ator(g, { chave: "cientista" }), calmo = tr(quem.cabeca, "M-20 -10Q-16 -30 2 -28Q18 -28 20 -12", LARANJA, { "stroke-width": 4 }), louco = tr(quem.cabeca, "M-21 -8L-38 -16L-24 -20L-32 -38L-14 -30L-10 -50L2 -32L14 -48L15 -28L32 -34L21 -12", LARANJA, { "stroke-width": 4 }); cheio(quem.cabeca, "M1 -4a8 8 0 1 0 16 0a8 8 0 1 0 -16 0ZM1 -5H-20", BRANCO, { "stroke-width": 2.6 });
-      cheio(g, "M214 268H606V284H214ZM236 284V350M584 284V350", BRANCO, { duplo: true }); [[520, AZUL], [548, VERDE], [576, LARANJA]].forEach(([x, c]) => cheio(g, `M${x - 8} 214V258Q${x} 268 ${x + 8} 258V214M${x - 11} 214H${x + 11}M${x - 7} 238H${x + 7}`, c)); tr(g, "M504 246H592", BRANCO);
-      const frasco = grupo(g), liquido = el("path", { d: "", opacity: .5 }, frasco); cheio(frasco, "M-15 -118V-70L-58 -10Q-60 0 -48 0H48Q60 0 58 -10L15 -70V-118M-21 -118H21", BRANCO, { duplo: true, fill: "none", "stroke-width": 3.6 }); const bolhas = Array.from({ length: 9 }, () => tr(frasco, bola(5), BRANCO, { "stroke-width": 2 }));
-      const tubo = grupo(g); cheio(tubo, "M-8 -26V22Q0 32 8 22V-26M-12 -26H12M-7 -4H7", LARANJA); const fio = tr(g, "", LARANJA, { reto: true, "stroke-width": 4 });
-      const nuvens = Array.from({ length: 13 }, (_, k) => { const n = grupo(g); cheio(n, "M-30 8C-46 -6 -30 -28 -14 -22C-8 -42 22 -38 22 -20C42 -24 46 6 28 10C18 24 -14 24 -30 8Z", [SUAVE, BRANCO, VERDE][k % 3]); return n; }), luz = raios(g, 12, 58, 84), lamp = grupo(g); icone(lamp, 0, 0, "lampada", 100, AMARELO); const dizer = letreiro(g, 510, 116, eureca, 42, AMARELO);
-      return (t, s) => {
-        const vem = ir(t, .06, .14), vira = ir(t, .16, .2) * (1 - ir(t, .34, .38)), mex = ir(t, .4, .62, "lin"), bum = t > .64, m = ir(t, .64, .7, "sai2"), susto = janela(t, .64, .65, .72, .76), feliz = ir(t, .76, .81);
-        const j = quem(emPe(mistura(mistura([42, -112], [50, -188], vem * (1 - ir(t, .38, .42))), [34, -196], Math.max(susto, feliz)), mistura([30, -100], [-32, -194], Math.max(susto, feliz)), { quadril: [-14 * susto, -82], tronco: .08 - .26 * susto, boca: susto > .4 ? "o" : feliz > .4 ? "aberto" : "sorriso" }), 200 - 46 * m, CHAO - 13 * feliz * Math.abs(sen(s * 5)));
-        ver(calmo, bum ? 0 : 1); ver(louco, bum ? 1 : 0); const h = quem.em(j.bracos[0].mao), solta = ir(t, .37, .42); pos(tubo, mistura(h[0] + 6, 470, solta), mistura(h[1] - 6, 240, solta), 112 * vira); ver(tubo, 1 - ir(t, .4, .42));
-        const cheio2 = 18 + 34 * ir(t, .19, .36), cor = ir(t, .22, .34) < .5 ? AZUL : mex > .6 ? VERMELHO : VERDE, l = 58 - 43 * Math.max(0, cheio2 - 10) / 60; liquido.setAttribute("d", `M${fmt(-l)} ${fmt(-cheio2)}Q0 ${fmt(-cheio2 + 7 * sen(s * 8) * (.3 + mex))} ${fmt(l)} ${fmt(-cheio2)}L57 -8Q58 -2 48 -2H-48Q-58 -2 -57 -8Z`); liquido.setAttribute("fill", cor);
-        const tr2 = mex * (bum ? 0 : 1); pos(frasco, 330 + 7 * tr2 * sen(s * 55), 267 - 4 * tr2 * Math.abs(sen(s * 31)), 4 * tr2 * sen(s * 47), .78 + .08 * tr2); bolhas.forEach((b, k) => { const u = frac(s * (.6 + mex) + k / 9); pos(b, (k % 5 - 2) * 11 * (1 - u * .8), -8 - 140 * u, 0, .5 + u); ver(b, t > .2 ? sen(Math.PI * u) * (.4 + mex) : 0); });
-        fio.setAttribute("d", `M${fmt(h[0] + 32)} ${fmt(h[1] + 4)}Q330 ${fmt(h[1] + 2)} 330 236`); ver(fio, vira > .8 ? 1 : 0);
-        nuvens.forEach((n, k) => { const a = T * k / 13, r = 30 + (70 + 18 * (k % 3)) * m; pos(n, 330 + r * cos(a) * 1.25, 170 + r * sen(a) * .8 - 40 * ir(t, .68, .86), 30 * sen(s + k), .3 + 1.2 * m); ver(n, bum ? 1 - ir(t, .7, .82) : 0); }); const e = ir(t, .71, .78, "passa"); cresce(lamp, 330, 110 + 5 * sen(s * 3), e); ver(lamp, e); pos(luz, 330, 110, s * 18); ver(luz, limitar(e, 0, 1) * .8);
-        dizer(ir(t, .77, .84, "passa"), 3);
-      };
-    }
-  };
 })();
 
 // ===== ADDON: MAIS CENAS DE JOGOS (usa as ferramentas de cenas-nichos.js) =====
@@ -3629,87 +2807,9 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
   const { CHAO, SUAVE, AMARELO, VERMELHO, T, sen, cos, grupo, tr, cheio, pos, ver, ir, entre, janela, revelar, bola, linhas, escreve, placar, recorte, ator, pes, mao, emPe, confetes, chaoReto, cresce, letreiro, cursor, raios } = kitCenas;
   const nicho = "jogos";
 
-  cenasVivas.corrida_turbo = {
-    nome: "Corrida turbo", nicho, busca: "carro pista velocidade arcade racing curva", duracao: 8000, parada: .2, ciclo: true,
-    textos: ["km/h"],
-    montar(g, [unidade], id) {
-      const H = 168, tela = recorte(g, id, 14, 14, 612, 372); const sol = grupo(tela); tr(sol, bola(46), LARANJA, { "stroke-width": 3.4 }); tr(sol, "M-42 10H42M-37 22H37M-28 34H28", LARANJA); const serra = grupo(tela); cheio(serra, `M-260 ${H}L-190 112L-150 138L-90 84L-30 142L20 118L70 ${H - 6}L130 104L190 144L250 92L330 150L400 108L470 142L540 96L620 150L700 112L780 ${H}Z`, AZUL); tr(tela, `M0 ${H}H640`, BRANCO);
-      const chao = Array.from({ length: 9 }, () => el("path", { fill: "#0b2216" }, tela)), pista = el("path", { fill: "#0a1210" }, tela), zebra = Array.from({ length: 16 }, (_, k) => el("path", { fill: k % 2 ? VERMELHO : BRANCO }, tela)), faixa = Array.from({ length: 8 }, () => el("path", { fill: AMARELO }, tela));
-      const lados = Array.from({ length: 10 }, (_, k) => { const p = grupo(tela); if (k % 2) { cheio(p, "M-4 0V-54H4V0Z", LARANJA); cheio(p, "M0 -54C-44 -76 -40 -40 -40 -40C-26 -54 -10 -54 0 -52C10 -54 26 -54 40 -40C40 -40 44 -76 0 -54Z", VERDE); } else { cheio(p, "M-3 0V-34H3V0ZM-30 -34H30V-66H-30Z", BRANCO); tr(p, "M-14 -58L-2 -50L-14 -42M4 -58L16 -50L4 -42", VERMELHO); } return p; });
-      const carro = grupo(tela); cheio(carro, "M-72 0V-26L-58 -44H58L72 -26V0ZM-46 -44L-34 -70H34L46 -44M-62 0V12H-38V0M38 0V12H62V0", VERMELHO, { duplo: true, "stroke-width": 3.6 }); tr(carro, "M-60 -26H-36V-14H-60ZM36 -26H60V-14H36ZM-22 -18H22", AMARELO); cheio(carro, "M-60 -76H60V-68H-60ZM-44 -68V-46M44 -68V-46", VERMELHO); const fogo = [-26, 26].map(x => { const f = grupo(grupo(carro, { transform: `translate(${x} 2)` })); tr(f, "M-8 0Q0 38 8 0", LARANJA, { "stroke-width": 4 }); return f; });
-      tr(g, retangulo(14, 14, 612, 372, 14), CINZA, { duplo: true }); const kmh = placar(g, 520, 58, "0", 40, VERDE, "end"); texto(g, 530, 58, unidade, 22, SUAVE, "start"); const vento = Array.from({ length: 10 }, () => tr(tela, "M0 0L46 0", SUAVE));
-      return t => {
-        const curva2 = 230 * sen(T * t) + 90 * sen(T * 2 * t + 1), nx = z => 1 / (1 + 7 * (1 - z)), y = p => H + 222 * p, cx = p => 320 + curva2 * (1 - p) ** 2 * .9 - 46 * sen(T * t) * p, w = p => 6 + 262 * p, quad = (a, b, l, r) => `M${fmt(cx(a) + l * w(a))} ${fmt(y(a))}L${fmt(cx(a) + r * w(a))} ${fmt(y(a))}L${fmt(cx(b) + r * w(b))} ${fmt(y(b))}L${fmt(cx(b) + l * w(b))} ${fmt(y(b))}Z`;
-        const z = (k, n, voltas) => (k + frac(t * voltas)) / n, P = v => limitar((nx(v) - .125) / .875, 0, 1.12); let e = "", d = ""; for (let k = 0; k <= 16; k++) { const p = k / 16 * 1.02; e += `${k ? "L" : "M"}${fmt(cx(p) - w(p))} ${fmt(y(p))}`; d = `L${fmt(cx(p) + w(p))} ${fmt(y(p))}` + d; } pista.setAttribute("d", e + d + "Z");
-        chao.forEach((c, k) => { const a = P(z(k, 9, 36)), b = P(z(k + .5, 9, 36)); c.setAttribute("d", `M0 ${fmt(y(a))}H640V${fmt(y(b))}H0Z`); });
-        const passoZ = frac(t * 36); zebra.forEach((q, i) => { const k = i >> 1, a = P((k + passoZ) / 8), b = P((k + .5 + passoZ) / 8), l = i % 2 ? 1 : -1; q.setAttribute("d", l < 0 ? quad(a, b, -1.1, -1) : quad(a, b, 1, 1.1)); }); faixa.forEach((q, k) => q.setAttribute("d", quad(P((k + passoZ) / 8), P((k + .45 + passoZ) / 8), -.025, .025)));
-        lados.forEach((o, k) => { const v = frac(k / 10 + t * 24), p = P(v), l = k % 2 ? 1 : -1; pos(o, cx(p) + l * 1.5 * w(p), y(p), 0, Math.max(.02, 1.7 * p)); ver(o, v * 8); });
-        [...lados].map((o, k) => [frac(k / 10 + t * 24), o]).sort((a, b) => a[0] - b[0]).forEach(([v, o]) => { if (o.dataset.z !== String(Math.floor(v * 10))) { o.dataset.z = Math.floor(v * 10); tela.insertBefore(o, carro); } });
-        pos(serra, -curva2 * .32, 0); pos(sol, 320 - curva2 * .2, 122); const vira = cos(T * t); pos(carro, 320 + 78 * sen(T * t + .5), 340 + 1.6 * sen(T * 64 * t), 5 * vira, 1); const turbo = .5 + .5 * sen(T * 2 * t); fogo.forEach((f, i) => pos(f, 0, 0, 0, 1, .4 + turbo + .3 * sen(T * 80 * t + i))); escreve(kmh, String(Math.round(210 + 90 * turbo)));
-        vento.forEach((v, k) => { const u = frac(t * 14 + k * .37), a = T * k / 10 + .3; pos(v, 320 + (120 + 260 * u) * cos(a), 210 + (90 + 170 * u) * sen(a), a / GRAU, u); ver(v, turbo * u * .7); });
-      };
-    }
-  };
 
-  cenasVivas.cobrinha = {
-    nome: "Cobrinha", nicho, busca: "snake celular antigo retrô maçã crescer", duracao: 9500, parada: .8,
-    textos: ["pontos"],
-    montar(g, [rotulo]) {
-      const Q = 30, X = 80, Y = 62; cheio(g, retangulo(X - 8, Y - 8, 16 * Q + 16, 10 * Q + 16, 10), VERDE, { duplo: true }); for (let l = 0; l < 10; l++) for (let c = l % 2; c < 16; c += 2) el("path", { d: `M${X + c * Q + 13} ${Y + l * Q + 15}h4`, stroke: "#1b3327", "stroke-width": 3 }, g);
-      const quinas = [[0, 8], [6, 8], [6, 2], [2, 2], [2, 5], [11, 5], [11, 1], [14, 1], [14, 8], [8, 8], [8, 3], [4, 3], [4, 7], [12, 7], [12, 3]], cel = ([c, l]) => [X + (c + .5) * Q, Y + (l + .5) * Q], via = poli(kitCenas.tortos(quinas.map(cel), 4)), passo = c => c * Q / via.total;
-      const marcos = [5, 11, 18, 29, 38, 49, 60], frutas = marcos.map((m, i) => { const f = grupo(g), p = via.em(passo(m)); cheio(f, "M0 -7C-16 -14 -18 11 0 12C18 11 16 -14 0 -7Z", VERMELHO); tr(f, "M0 -7Q1 -14 8 -16", VERDE); return [f, p, i]; });
-      const fora = el("path", { fill: "none", stroke: VERDE, "stroke-width": 23, "stroke-linecap": "round", "stroke-linejoin": "round" }, g), dentro = el("path", { fill: "none", stroke: "#0c2a19", "stroke-width": 16, "stroke-linecap": "round", "stroke-linejoin": "round" }, g), pintas = el("path", { fill: "none", stroke: VERDE, "stroke-width": 5, "stroke-linecap": "round", "stroke-dasharray": ".1 16" }, g);
-      const cab = grupo(g); cheio(cab, "M-14 -14Q16 -18 19 0Q16 18 -14 14Q-20 0 -14 -14Z", VERDE, { duplo: true }); tr(cab, "M4 -7h.6M4 7h.6", BRANCO, { "stroke-width": 5 }); const lingua = tr(cab, "M19 0H29L34 -4M29 0L34 4", VERMELHO); tr(cab, "M8 0H19", VERDE);
-      placar(g, 84, 40, rotulo, 23, SUAVE, "start"); const n = placar(g, 560, 40, "0", 29, AMARELO, "end"), pops = frutas.map(([, p]) => { const r = raios(g, 7, 12, 25); return [r, p]; }), total = via.total / Q;
-      return (t, s) => {
-        const c = 3 + (total - 3.2) * ir(t, .03, .93, "lin"); let comeu = 0; marcos.forEach(m => { if (c > m) comeu += 1; }); let cresceu = 3; marcos.forEach(m => cresceu += 1.8 * limitar((c - m) / 1.5, 0, 1));
-        const a = Math.max(0, c - cresceu), pts = []; for (let i = 0; i <= 90; i++) pts.push(via.em(passo(mistura(a, c, i / 90)))); const d = linhas(pts); fora.setAttribute("d", d); dentro.setAttribute("d", d); pintas.setAttribute("d", linhas([...pts].reverse()));
-        const h = via.em(passo(c)), v = menos(h, via.em(passo(c - .3))); pos(cab, h[0], h[1], Math.atan2(v[1], v[0]) / GRAU); ver(lingua, sen(s * 7) > .3 ? 1 : 0);
-        frutas.forEach(([f, p, i]) => { const antes = i ? marcos[i - 1] : 0; cresce(f, p[0], p[1], c > marcos[i] - .2 ? 0 : EASE.passa(limitar((c - antes) / 1.2, 0, 1)) * (1 + .07 * sen(s * 6))); }); pops.forEach(([r, p], i) => { const u = (c - marcos[i]) / 2.4; pos(r, p[0], p[1], 0, .5 + u); ver(r, u > 0 && u < 1 ? 1 - u : 0); }); escreve(n, comeu * 10);
-      };
-    }
-  };
 
-  cenasVivas.blocos_que_encaixam = {
-    nome: "Blocos que encaixam", nicho, busca: "puzzle peças linha encaixe retrô combo", duracao: 9500, parada: .6,
-    textos: ["COMBO x4"],
-    montar(g, [combo]) {
-      const Q = 27, X = 212, Y = 26, L = 13, cores = [VERDE, LARANJA, AZUL, AMARELO, VERMELHO]; cheio(g, `M${X - 8} ${Y - 6}V${Y + L * Q + 6}H${X + 8 * Q + 8}V${Y - 6}`, BRANCO, { duplo: true, "stroke-width": 4 }); for (let c = 1; c < 8; c++) tr(g, `M${X + c * Q} ${Y}V${Y + L * Q}`, "#14241c", { "stroke-width": 1.4 });
-      // [coluna, linha a partir do fundo] de cada quadradinho; a última peça fecha as quatro linhas
-      const formas = [[[0, 0], [1, 0], [0, 1], [1, 1]], [[2, 0], [3, 0], [4, 0], [5, 0]], [[2, 1], [3, 1], [4, 1], [5, 1]], [[0, 2], [1, 2], [0, 3], [1, 3]], [[6, 0], [6, 1], [6, 2], [6, 3]], [[2, 2], [3, 2], [4, 2], [2, 3]], [[5, 2], [3, 3], [4, 3], [5, 3]], [[7, 0], [7, 1], [7, 2], [7, 3]]];
-      const pecas2 = formas.map((f, k) => { const p = grupo(g), cor = cores[k % 5], giro = grupo(p), mx = f.reduce((a, b) => a + b[0] + .5, 0) / 4, my = f.reduce((a, b) => a + b[1] + .5, 0) / 4; f.forEach(([c, l]) => { cheio(giro, `M${(c - mx) * Q + 2} ${-(l + 1 - my) * Q + 2}h${Q - 4}v${Q - 4}h${4 - Q}Z`, cor, { fill: "none", amplitude: .8 }); el("path", { d: `M${(c - mx) * Q + 7} ${-(l + 1 - my) * Q + 7}h${Q - 14}v${Q - 14}h${14 - Q}Z`, fill: cor, opacity: .35 }, giro); }); return { p, giro, x: X + mx * Q, y: Y + L * Q - my * Q, k }; });
-      const clarao = [0, 1, 2, 3].map(l => el("rect", { x: X - 2, y: Y + L * Q - (l + 1) * Q, width: 8 * Q + 4, height: Q, fill: BRANCO }, g)), cacos = Array.from({ length: 32 }, (_, k) => { const c = el("path", { d: "M-6 -6H6V6H-6Z", fill: "none", stroke: cores[k % 5], "stroke-width": 3 }, g); return [c, X + (k % 8 + .5) * Q, Y + L * Q - (Math.floor(k / 8) + .5) * Q]; });
-      const dizer = letreiro(g, 104, 176, combo, 33, AMARELO), pts = placar(g, 536, 96, "0000", 34, VERDE); texto(g, 536, 62, "pontos", 21, SUAVE); const setas = [[486, "M8 -12L-8 0L8 12"], [536, "M-12 -8L0 8L12 -8"], [586, "M-8 -12L8 0L-8 12"]].map(([x, d]) => { const s2 = grupo(g); cheio(s2, retangulo(-21, -21, 42, 42, 8), CINZA); const a = tr(s2, d, BRANCO); return [s2, x, a]; });
-      return (t, s) => {
-        const some = t > .745; let aperta = -1; pecas2.forEach(o => { const a = .03 + .083 * o.k, u = ir(t, a, a + .076, "lin"), q = Math.floor(u * 14) / 14, desce = u > .72 ? EASE.entra2((u - .72) / .28) * .5 + .5 : q * .69, lado = ir(t, a + .015, a + .04), de = X + 4 * Q; if (u > 0 && u < 1) aperta = u > .7 ? 1 : u < .5 ? (o.x < de ? 0 : 2) : -1; const chega = t - a - .076; pos(o.p, mistura(de, o.x, lado), mistura(Y + 44, o.y, desce) + (chega > 0 ? 3 * Math.exp(-160 * chega) : 0)); pos(o.giro, 0, 0, 90 * (1 - ir(t, a + .02, a + .034)) * (o.k % 3 ? 1 : 0)); ver(o.p, u > 0 && !some ? 1 : 0); });
-        setas.forEach(([b, x, a], i) => { pos(b, x, 200, 0, aperta === i ? .86 : 1); a.setAttribute("stroke", aperta === i ? VERDE : BRANCO); }); const pisca = entre(t, .7, .745); clarao.forEach(c => ver(c, pisca ? .35 + .55 * (sen(s * 38) > 0) : 0));
-        cacos.forEach(([c, x, y], k) => { const u = (t - .745) * 9.5, vx = ((k * 53) % 17 - 8) * 34, vy = -120 - ((k * 29) % 9) * 26; pos(c, x + vx * u, y + vy * u + 330 * u * u, 400 * u * (k % 2 ? 1 : -1)); ver(c, u > 0 ? 1.5 - u : 0); }); dizer(ir(t, .75, .81, "passa"), -9 + 3 * sen(s * 6)); escreve(pts, String(Math.round(1600 * ir(t, .75, .86) + 10 * pecas2.filter(o => t > .1 + .083 * o.k).length)).padStart(4, "0"));
-      };
-    }
-  };
 
-  cenasVivas.virou_o_jogo = {
-    nome: "Virou o jogo", nicho, busca: "labirinto fuga monstrinhos perseguição poder pílula", duracao: 8500, parada: .3,
-    textos: ["TURBO!"],
-    montar(g, [turbo], id) {
-      const tela = recorte(g, id, 14, 30, 612, 340); [[30, 60, 160, 66], [230, 60, 180, 66], [450, 60, 160, 66], [30, 274, 160, 66], [230, 274, 180, 66], [450, 274, 160, 66]].forEach(([x, y, w, h]) => { tr(tela, retangulo(x, y, w, h, 18), AZUL); tr(tela, retangulo(x + 9, y + 9, w - 18, h - 18, 11), "#234a78", { "stroke-width": 2 }); }); tr(g, retangulo(14, 30, 612, 340, 18), AZUL, { duplo: true });
-      const pontos = Array.from({ length: 13 }, (_, k) => [el("circle", { cx: 60 + 40 * k, cy: 200, r: 5, fill: AMARELO }, tela), 60 + 40 * k]), pilula = grupo(tela); el("path", { d: amao("M-14 0a14 14 0 1 0 28 0a14 14 0 1 0 -28 0Z", { fechar: true }), fill: VERDE }, pilula);
-      const comilao = grupo(tela), corpo = el("path", { fill: FUNDO, stroke: AMARELO, "stroke-width": 4.5, "stroke-linejoin": "round" }, comilao); tr(comilao, "M4 -17h.6", AMARELO, { "stroke-width": 6 });
-      const monstros = [VERMELHO, LARANJA, VERDE].map((cor, i) => { const m = grupo(tela), bravo = grupo(m), medo = grupo(m), forma = "M-23 20V-4C-23 -34 23 -34 23 -4V20L15 11L8 20L0 11L-8 20L-15 11Z"; cheio(bravo, forma, cor, { duplo: true }); tr(bravo, "M-11 -26L-17 -39M11 -26L17 -39M-12 -11L-4 -7M12 -11L4 -7M-8 -2h.5M8 -2h.5", cor, { "stroke-width": 3.6 }); cheio(medo, forma, AZUL, { duplo: true }); tr(medo, "M-9 -9h.5M9 -9h.5M-11 5l5 -4l5 4l5 -4l5 4", BRANCO, { "stroke-width": 3.6 }); return { m, bravo, medo, i }; });
-      const notas = [200, 400, 800].map(n => placar(tela, 0, 0, "+" + n, 25, VERDE)), dizer = letreiro(g, 320, 114, turbo, 42, VERDE), onda = tr(g, "M-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z", VERDE, { amplitude: 0, "vector-effect": "non-scaling-stroke" });
-      const comeX = t => t < .45 ? mistura(-40, 566, ir(t, .02, .43, "lin")) : mistura(mistura(566, 120, ir(t, .5, .8, "lin")), 320, ir(t, .82, .88));
-      const monstroX = (t, i) => mistura(-40, 566, ir(t, .02, .43, "lin")) - 96 - 66 * i - 190 * ir(t, .47, .95, "lin");
-      // instante em que cada monstrinho é alcançado (calculado uma vez, a cena continua sem memória)
-      const pega = monstros.map((_, i) => { let t = .5; while (t < .8 && comeX(t) > monstroX(t, i) + 28) t += .001; return { t, x: monstroX(t, i) }; });
-      return (t, s) => {
-        const vira = t > .45, x = comeX(t), forca = ir(t, .43, .5, "passa") * (1 + .35 * ir(t, .84, .9)), a = (6 + 32 * Math.abs(sen(s * 11))) * GRAU, r = 26;
-        corpo.setAttribute("d", `M-3 0L${fmt(r * cos(a))} ${fmt(-r * sen(a))}A${r} ${r} 0 1 0 ${fmt(r * cos(a))} ${fmt(r * sen(a))}Z`); pos(comilao, x, 200 - 12 * Math.abs(sen(s * 5)) * ir(t, .88, .9), 0, (vira && t < .82 ? -1 : 1) * (1 + .34 * forca), 1 + .34 * forca); corpo.setAttribute("stroke", forca > .4 && sen(s * 24) > 0 ? VERDE : AMARELO);
-        pontos.forEach(([p, px]) => ver(p, t < .45 && x > px - 8 ? 0 : t >= .45 ? 0 : 1)); pos(pilula, 582, 200, 0, 1 + .22 * sen(s * 8)); ver(pilula, t < .43 ? 1 : 0);
-        monstros.forEach((o, i) => { const mx = monstroX(t, i), morto = t > pega[i].t; pos(o.m, mx + 3 * sen(s * 40) * (vira ? 1 : 0), 204 + 5 * sen(s * 9 + i)); ver(o.m, morto ? 0 : 1); ver(o.bravo, vira ? 0 : 1); ver(o.medo, vira ? 1 : 0); });
-        notas.forEach((n, i) => { const c = pega[i], u = ir(t, c.t, c.t + .1, "sai2"); n.setAttribute("transform", `translate(${fmt(c.x)} ${fmt(158 - 34 * u)})`); ver(n, u > 0 ? (1 - u) * 3 : 0); }); dizer(ir(t, .45, .5, "passa") * (1 - ir(t, .6, .64)), 4 * sen(s * 9)); const w = ir(t, .43, .54, "sai2"); pos(onda, 566, 200, 0, 20 + 300 * w); ver(onda, w > 0 ? 1 - w : 0);
-      };
-    }
-  };
 
   cenasVivas.golaco = {
     nome: "Golaço", nicho, busca: "futebol gol falta goleiro bola chute esporte", duracao: 7000, parada: .72,
@@ -3732,40 +2832,7 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
     }
   };
 
-  cenasVivas.bau_lendario = {
-    nome: "Baú lendário", nicho, busca: "loot caixa recompensa prêmio cartas raro sorteio", duracao: 9000, parada: .86,
-    textos: ["comum", "raro", "lendário"],
-    montar(g, nomes) {
-      chaoReto(g, 150, 490, 366); const luz = grupo(g); [-52, -30, -10, 10, 30, 52].forEach(a => el("path", { d: `M0 0L${fmt(420 * sen((a - 6) * GRAU))} ${fmt(-420 * cos((a - 6) * GRAU))}L${fmt(420 * sen((a + 6) * GRAU))} ${fmt(-420 * cos((a + 6) * GRAU))}Z`, fill: AMARELO, opacity: .13 }, luz));
-      const bau = grupo(g), tampaT = grupo(bau); cheio(tampaT, "M-92 0V-20Q-90 -62 -46 -62H46Q90 -62 92 -20V0Z", LARANJA, { duplo: true, "stroke-width": 3.8 }); tr(tampaT, "M-58 -60V0M58 -60V0", AMARELO, { "stroke-width": 4 }); cheio(bau, "M-92 0H92V76H-92Z", LARANJA, { duplo: true, "stroke-width": 3.8 }); tr(bau, "M-58 0V76M58 0V76M-92 38H-20M20 38H92", AMARELO); cheio(bau, "M-18 -12H18V20Q0 34 -18 20ZM0 0V9", AMARELO, { duplo: true });
-      const cartas = nomes.map((n, i) => { const c = grupo(g), cor = [SUAVE, AZUL, AMARELO][i], verso = grupo(c), frente = grupo(c); cheio(verso, retangulo(-50, -72, 100, 144, 12), LARANJA, { duplo: true }); texto(verso, 0, 18, "?", 54, LARANJA); cheio(frente, retangulo(-50, -72, 100, 144, 12), cor, { duplo: true, "stroke-width": 4 }); icone(frente, 0, -12, ["chave", "foguete", "trofeu"][i], 66, cor); texto(frente, 0, 55, n, 21, cor); return { c, verso, frente, i }; }); const aura = raios(g, 16, 92, 116); g.insertBefore(aura, cartas[0].c); const festa = confetes(g, 34, 63, [AMARELO, LARANJA]), solta = [-1, 1].flatMap(k => [0, 1].map(i => tr(g, `M${320 + k * (108 + 12 * i)} ${258 + 34 * i}l${k * 18} -7`, AMARELO)));
-      return (t, s) => {
-        const tremeu = Math.max(janela(t, .06, .07, .11, .13), janela(t, .16, .17, .22, .24), janela(t, .27, .28, .35, .36) * 1.7), abre = ir(t, .36, .42, "passa"), a = limitar(abre, 0, 1); pos(bau, 320 + 5 * tremeu * sen(s * 62), 288 - 7 * tremeu * Math.abs(sen(s * 27)), 3 * tremeu * sen(s * 44), 1 + .06 * sen(Math.PI * a)); pos(tampaT, 0, -46 * a, -4 * a, 1, 1 - .5 * a); solta.forEach(l => ver(l, tremeu));
-        pos(luz, 320, 286, 3 * sen(s)); ver(luz, a * (.75 + .25 * sen(s * 9))); festa(320, 230, (t - .37) * 9, 2);
-        cartas.forEach(o => { const v = ir(t, .4 + .06 * o.i, .54 + .06 * o.i, "sai"), vira = ir(t, .6 + .075 * o.i, .67 + .075 * o.i), c = cos(Math.PI * vira), x = [150, 490, 320][o.i], y = [150, 150, 112][o.i], destaque2 = o.i === 2 ? ir(t, .8, .86, "passa") : 0; pos(o.c, mistura(320, x, v), mistura(280, y, v) - 40 * sen(Math.PI * v) + 5 * sen(s * 2.4 + o.i) * v, 360 * (1 - v) + [-7, 7, 0][o.i] * v, Math.max(.02, Math.abs(c)) * (.3 + .7 * v + .16 * destaque2), .3 + .7 * v + .16 * destaque2); ver(o.c, v * 6); ver(o.verso, c > 0 ? 1 : 0); ver(o.frente, c > 0 ? 0 : 1); }); const w = ir(t, .8, .86); pos(aura, 320, 112, s * 20); ver(aura, w * (.65 + .35 * sen(s * 6)));
-      };
-    }
-  };
 
-  cenasVivas.duelo = {
-    nome: "Duelo final", nicho, busca: "luta 1 contra 1 x1 soco nocaute versus combate", duracao: 8500, parada: .86,
-    textos: ["você", "rival", "K.O.!"],
-    montar(g, [voce, rival, ko]) {
-      chaoReto(g); const vidas = [[24, VERDE, voce, "start", 24], [356, LARANJA, rival, "end", 616]].map(([x, c, n, anc, tx]) => { const f = el("rect", { x: x + 3, y: 25, width: 254, height: 17, fill: c, rx: 4 }, g); tr(g, retangulo(x, 22, 260, 23, 7), BRANCO); texto(g, tx, 72, n, 24, c, anc); return f; }); const vs = letreiro(g, 320, 210, "VS", 70, AMARELO);
-      const a = ator(g, { cor: VERDE, chave: "lutadorA", escala: .98 }), caixaB = grupo(g), b = ator(caixaB, { cor: LARANJA, virado: true, chave: "lutadorB", escala: .98 }); const faixas = [a, b].map((o, i) => { tr(o.cabeca, "M-21 -9Q0 -14 21 -9", i ? AMARELO : VERMELHO, { "stroke-width": 6 }); return tr(o.cabeca, "M-21 -9Q-36 -14 -48 -4M-21 -8Q-34 -2 -44 8", i ? AMARELO : VERMELHO, { "stroke-width": 3.6 }); });
-      const hits = [[.2, 344, 214], [.34, 292, 222], [.47, 330, 262], [.62, 360, 200]].map(([q, x, y]) => [raios(g, 9, 16, 42), q, x, y]), dizer = letreiro(g, 462, 168, ko, 88, VERMELHO), estrelas = [0, 1, 2, 3].map(() => { const e = grupo(g); icone(e, 0, 0, "estrela", 23, AMARELO); return e; }), poeira = raios(g, 9, 26, 54, SUAVE);
-      const guarda = (r, e = {}) => ({ quadril: [0, -74 + 3 * r], tronco: .1, cabeca: 0, boca: "esforco", bracos: [mao([38, -120 + 3 * r]), mao([28, -128 - 3 * r])], pernas: pes(-20, 22), ...e });
-      return (t, s) => {
-        const r = sen(s * 9), k = q => janela(t, q - .025, q, q + .012, q + .05), g1 = k(.2), g2 = k(.34), g3 = k(.47), g4 = k(.62), carrega = janela(t, .53, .58, .595, .61), venceu = ir(t, .76, .8); vs(ir(t, .02, .06, "passa") * (1 - ir(t, .1, .13)), -5);
-        const xa = trilha([[0, 40], [.1, 214], [.16, 222], [.2, 262], [.27, 240], [.34, 222], [.42, 226], [.47, 256], [.56, 236], [.62, 296], [.72, 296], [1, 296]])(t), xb = trilha([[0, 600], [.1, 424], [.2, 398], [.23, 424], [.3, 400], [.34, 368], [.41, 396], [.47, 394], [.5, 420], [.61, 398], [1, 398]])(t);
-        let pa = guarda(r, { quadril: [9 * (g1 + g4) - 9 * g2, -74 + 3 * r + 18 * carrega], tronco: .1 + .24 * g1 - .4 * g2 + .16 * carrega - .1 * g4, bracos: [mao(mistura(mistura([38, -120], [66, -138], g1), [36, -196], g4)), mao([26 - 16 * carrega, -126 + 40 * carrega])] }); if (g3 > .02) pa = { ...pa, tronco: -.34 * g3, pernas: [{ tornozelo: [22 + 48 * g3, -4 - 62 * g3], theta: -.6 * g3 }, { tornozelo: [-16, -4] }] }; if (venceu > .05) pa = emPe(mistura([38, -120], [30, -198], venceu), [-26, -100], { boca: "aberto" });
-        a(pa, xa, CHAO - 26 * g4 - 14 * venceu * Math.abs(sen(s * 5)) * (t < .94)); const leva = Math.max(g1, g3), voo = ir(t, .625, .74, "lin"); const pb = guarda(-r, { quadril: [9 * g2, -74 - 3 * r], tronco: .1 - .42 * leva + .24 * g2, cabeca: -.3 * leva, boca: voo > 0 ? "o" : "esforco", bracos: voo > 0 ? [mao([48, -170]), mao([-30, -176])] : [mao(mistura([38, -120], [66, -136], g2)), mao([28, -128])] });
-        b(pb, 0, 0); const quica = t > .74 ? 14 * Math.exp(-26 * (t - .74)) * Math.abs(sen((t - .74) * 70)) : 0; pos(caixaB, xb + 34 * voo, CHAO - (voo > 0 ? 4 * 108 * voo * (1 - voo) + 16 * voo : 0) - quica, 90 * EASE.sai2(voo));
-        const dano = [ir(t, .34, .37) * .3, ir(t, .2, .23) * .28 + ir(t, .47, .5) * .3 + ir(t, .62, .67) * .42]; vidas.forEach((f, i) => { const w = 254 * (1 - dano[i]); f.setAttribute("width", fmt(Math.max(0, w))); f.setAttribute("x", fmt(i ? 359 : 27 + 254 - w)); }); hits.forEach(([h, q, x, y], i) => { const u = ir(t, q, q + .05, "sai2"); pos(h, x, y, 25 * i, .6 + u * (i === 3 ? 1.7 : 1)); ver(h, u > 0 ? 1 - u : 0); });
-        faixas.forEach((f, i) => f.setAttribute("transform", `rotate(${fmt(9 * sen(s * 7 + i))} -21 -9)`)); dizer(ir(t, .74, .79, "passa") * (1 + .03 * sen(s * 12)), -6); estrelas.forEach((e, i) => { const q = s * 4 + T * i / 4; pos(e, 572 + 32 * cos(q), 292 + 10 * sen(q)); ver(e, ir(t, .77, .8)); }); const w = ir(t, .74, .82, "sai2"); pos(poeira, 510, 346, 0, .7 + w, .4 + .2 * w); ver(poeira, w > 0 ? 1 - w : 0);
-      };
-    }
-  };
 })();
 
 // ===== ADDON: MAIS CENAS DE RESTAURANTES E LANCHES (usa as ferramentas de cenas-nichos.js) =====
@@ -3797,127 +2864,11 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
     }
   };
 
-  cenasVivas.batata_frita = {
-    nome: "Chuva de batata frita", nicho, busca: "fritas porção lanchonete ketchup acompanhamento", duracao: 8000, parada: .82,
-    textos: ["crocante!"],
-    montar(g, [crocante]) {
-      chaoReto(g, 120, 520); const n = 17, r = sorteio(318), varas = Array.from({ length: n }, (_, k) => { const b = grupo(g); cheio(b, "M-8 -66H8V66H-8Z", k % 3 ? AMARELO : LARANJA); return { b, x: 320 + (k - 8) * 11, y: 196 - 34 * Math.cos((k - 8) / 6) + 9 * r(), a: (k - 8) * 3.4 + 3 * r(), i: (k * 7) % n }; });
-      const pote = grupo(g); cheio(pote, "M-92 -150Q0 -108 92 -150L68 0H-68Z", VERMELHO, { duplo: true, "stroke-width": 3.8 }); [-46, 0, 46].forEach(x => tr(pote, `M${x * 1.2} ${x ? -136 : -128}L${x} -4`, BRANCO)); const cara = grupo(pote); cheio(cara, bola(32), BRANCO); const olhosA = tr(cara, "M-11 -7h.5M11 -7h.5", BRANCO, { "stroke-width": 6 }); tr(cara, "M-14 6Q0 22 14 6Z", BRANCO); pos(cara, 0, -62);
-      const molho = grupo(g); cheio(molho, "M-32 0L-24 34H24L32 0ZM-32 0Q0 -14 32 0Q0 14 -32 0Z", VERMELHO, { duplo: true }); pos(molho, 520, 314); const pinga = grupo(g); cheio(pinga, "M-8 -66H8V66H-8Z", AMARELO); const banho = cheio(pinga, "M-10 34H10V62Q0 74 -10 62Z", VERMELHO); g.insertBefore(pinga, molho);
-      const sal = Array.from({ length: 22 }, (_, k) => tr(g, "M0 0h.6", BRANCO, { "stroke-width": 4 })), saleiro = grupo(g); cheio(saleiro, "M-18 0H18L22 48H-22ZM-18 0Q0 -24 18 0", BRANCO, { duplo: true }); tr(saleiro, "M-6 -7h.5M6 -7h.5M0 -11h.5", BRANCO); const dizer = letreiro(g, 118, 78, crocante, 36, AMARELO), brilho = raios(g, 14, 170, 196);
-      g.insertBefore(brilho, g.firstChild);
-      return (t, s) => {
-        let soco = 0; varas.forEach(o => { const a = .06 + .025 * o.i, u = ir(t, a, a + .08, "entra2"), d = t - a - .08; if (d > 0) soco += .05 * Math.exp(-60 * d); pos(o.b, o.x + 90 * (1 - u) * (o.i % 2 ? 1 : -1), mistura(-90, o.y, u) - (d > 0 ? 9 * Math.exp(-40 * d) * Math.abs(sen(d * 90)) : 0), mistura(o.a + 300 * (o.i % 2 ? 1 : -1), o.a, u)); ver(o.b, u > 0 ? 1 : 0); });
-        const danca = ir(t, .74, .78) * (1 - ir(t, .94, .96)); pos(pote, 320, 350, 2.5 * sen(s * 6) * danca, 1 + soco, 1 - soco); olhosA.setAttribute("transform", `scale(1 ${sen(s * 1.7) > .97 ? .1 : 1})`);
-        const sk = janela(t, .53, .57, .68, .72); pos(saleiro, 372 + 10 * sen(s * 24) * sk, 66 - 120 * (1 - sk), 158 + 9 * sen(s * 24) * sk); ver(saleiro, sk); sal.forEach((p, k) => { const u = frac(s * 1.5 + k * .37); pos(p, 352 - 80 + (k * 47) % 110, 76 + 90 * u); ver(p, sk * (1 - u)); });
-        const m = ir(t, .7, .76), afunda = janela(t, .77, .8, .82, .86); pos(pinga, mistura(404, 520, m), mistura(150, 226, m) - 70 * sen(Math.PI * m) + 34 * afunda, mistura(27, 4, m)); ver(pinga, m > 0 ? 1 - ir(t, .93, .96) : 0); ver(banho, t > .81 ? 1 : 0);
-        dizer(ir(t, .74, .81, "passa"), -9 + 3 * sen(s * 6)); pos(brilho, 320, 200, s * 12); ver(brilho, ir(t, .74, .8) * .55);
-      };
-    }
-  };
 
-  cenasVivas.sushi_na_esteira = {
-    nome: "Sushi na esteira", nicho, busca: "japonês temaki hashi oriental rodízio comida", duracao: 9000, parada: .28, ciclo: true,
-    textos: ["feito na hora"],
-    montar(g, [frase]) {
-      cheio(g, "M120 22H520V66H120Z", VERMELHO, { duplo: true }); texto(g, 320, 53, frase, 28); [150, 490].forEach(x => { tr(g, `M${x} 66V84`, SUAVE); cheio(g, `M${x - 17} 84H${x + 17}Q${x + 28} 106 ${x + 17} 128H${x - 17}Q${x - 28} 106 ${x - 17} 84ZM${x - 22} 99H${x + 22}M${x - 22} 113H${x + 22}`, LARANJA); });
-      cheio(g, "M-10 276H650V318H-10Z", BRANCO, { duplo: true }); const riscos = tr(g, "M-80 287" + "m24 0l14 20m2 -20".repeat(20), CINZA); tr(g, "M30 318V366M610 318V366M10 366H630", CINZA);
-      const pratos = Array.from({ length: 6 }, (_, k) => {
-        const p = grupo(g); cheio(p, "M-46 -8H46Q38 6 24 6H-24Q-38 6 -46 -8Z", [VERDE, AZUL, LARANJA][k % 3]); const c = grupo(p), tipo = k % 3;
-        if (tipo === 0) { cheio(c, "M-32 -10Q-36 -30 -22 -30H22Q36 -30 32 -10Z", BRANCO); cheio(c, "M-38 -26Q-34 -46 0 -46Q34 -46 38 -26Q0 -36 -38 -26Z", LARANJA); tr(c, "M-18 -42l-6 9M0 -44l-5 9M18 -42l-4 9", LARANJA); }
-        else if (tipo === 1) { cheio(c, "M-26 -10V-34Q0 -46 26 -34V-10Q0 -2 -26 -10Z", VERDE, { duplo: true }); cheio(c, "M-26 -34Q0 -46 26 -34Q0 -22 -26 -34Z", BRANCO); tr(c, "M-6 -35h.5M4 -33h.5M2 -37h.5", LARANJA, { "stroke-width": 6 }); }
-        else { cheio(c, "M-32 -10Q-36 -30 -22 -30H22Q36 -30 32 -10Z", BRANCO); cheio(c, "M-36 -28Q-30 -44 10 -44L40 -52L34 -28Q0 -36 -36 -28Z", VERMELHO); cheio(c, "M-7 -45H7V-9H-7Z", VERDE); }
-        tr(c, "M-9 -19h.5M9 -19h.5M-4 -14Q0 -11 4 -14", tipo === 1 ? AMARELO : SUAVE, { "stroke-width": 3.4 }); return { p, c, k };
-      });
-      const presa = pratos.map(o => { const c = o.c.cloneNode(true); g.appendChild(c); return c; }), hashi = grupo(g), h1 = tr(hashi, "M0 0L70 -150", LARANJA, { "stroke-width": 6 }), h2 = tr(hashi, "M0 0L92 -138", LARANJA, { "stroke-width": 6 }), nham = raios(g, 8, 20, 36);
-      const boca = grupo(g), aberta = grupo(boca), fechada = grupo(boca); cheio(boca, bola(44), BRANCO, { duplo: true }); boca.append(aberta, fechada); tr(boca, "M-20 -12h.5M12 -12h.5", BRANCO, { "stroke-width": 6 }); cheio(aberta, "M-22 6Q-4 2 14 6Q12 32 -4 32Q-20 32 -22 6Z", VERMELHO); const mast = tr(fechada, "M-18 14Q-4 22 10 14", BRANCO, { "stroke-width": 4 });
-      return t => {
-        const w = frac(t * 3), vez = Math.floor(t * 3 + 1e-9), andar = t * 330; riscos.setAttribute("transform", `translate(${fmt(andar % 40)} 0)`);
-        const alvoK = (9 - vez) % 6;
-        // todo prato que passa por x = 402 é o que os hashis acabaram de pegar
-        pratos.forEach((o, i) => { const x = ((o.k * 110 + andar + 60) % 660) - 30; pos(o.p, x, 270 - 2 * Math.abs(sen(T * 9 * t + o.k))); ver(o.c, x > 401.8 ? 0 : 1); presa[i].setAttribute("opacity", 0); });
-        const sobe = ir(w, .4, .6);
-        const xAlvo = ((alvoK * 110 + andar + 60) % 660) - 30, gx = w < .4 ? xAlvo : mistura(((alvoK * 110 + (vez + .4) * 110 + 60) % 660) - 30, 540, sobe), gy = w < .4 ? 270 : mistura(270, 232, sobe) - 70 * sen(Math.PI * sobe);
-        const segura = w > .38 && w < .64, c = presa[alvoK]; pos(c, gx, gy, 14 * sobe, 1 - .5 * ir(w, .58, .64)); ver(c, segura ? 1 : 0);
-        const desce = ir(w, .16, .34), volta = ir(w, .64, .82), hx = mistura(mistura(440, gx, desce), 440, volta), hy = mistura(mistura(196, gy - 24, desce), 196, volta), abre = w < .36 || w > .62 ? 1 : 0; pos(hashi, hx, hy, 0); h1.setAttribute("transform", `rotate(${-9 * abre} 80 -146)`); h2.setAttribute("transform", `rotate(${9 * abre} 80 -146)`);
-        const come = janela(w, .44, .54, .62, .65), mastiga = w > .64 || w < .12 ? 1 : 0; pos(boca, 548, 214, 0, 1 + .05 * mastiga * sen(T * 27 * t), 1 - .06 * mastiga * sen(T * 27 * t)); ver(aberta, come > .3 ? 1 : 0); ver(fechada, come > .3 ? 0 : 1); mast.setAttribute("transform", `translate(${fmt(4 * mastiga * sen(T * 18 * t))} 0)`); const u = ir(w, .64, .8, "sai2"); pos(nham, 548, 150, 0, .7 + .5 * u); ver(nham, u > 0 ? 1 - u : 0);
-      };
-    }
-  };
 
-  cenasVivas.wok_em_chamas = {
-    nome: "Wok em chamas", nicho, busca: "chef cozinha flambar yakisoba panela fogo camarão", duracao: 6000, parada: .3, ciclo: true,
-    textos: ["show na cozinha"],
-    montar(g, [frase]) {
-      chaoReto(g); cheio(g, "M296 296H596V350H296ZM320 296V282H572V296", BRANCO, { duplo: true }); [350, 446, 542].forEach(x => tr(g, `M${x - 8} 322a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M${x} 322v-7`, LARANJA)); texto(g, 446, 384, frase, 27, LARANJA);
-      const fundo = Array.from({ length: 7 }, (_, k) => { const f = grupo(g); chama(f, 54 + 12 * (k % 3), k % 2 ? LARANJA : AMARELO); return [f, 366 + 27 * k, k]; }), labareda = Array.from({ length: 6 }, (_, k) => { const f = grupo(g); chama(f, 82 + 16 * (k % 3), [LARANJA, VERMELHO, AMARELO][k % 3]); return [f, 380 + 26 * k, k]; });
-      const itens = Array.from({ length: 10 }, (_, k) => { const i = grupo(g), tipo = k % 5; if (tipo === 0) { tr(i, "M12 -8C-2 -20 -18 -8 -14 6C-10 16 4 14 6 6M-4 -14l-2 8M-12 -4l8 3M12 -8l10 -4M12 -8l8 5", LARANJA, { "stroke-width": 4 }); } else if (tipo === 1) { cheio(i, "M-3 14V2H-14C-22 -4 -14 -16 -6 -12C-2 -22 14 -18 12 -8C22 -6 18 4 10 2H4V14Z", VERDE); } else if (tipo === 2) { cheio(i, bola(11), LARANJA); tr(i, bola(5), LARANJA, { "stroke-width": 2 }); } else if (tipo === 3) cheio(i, "M-14 -7Q0 -14 14 -7Q16 6 10 8Q0 0 -10 8Q-16 4 -14 -7Z", VERMELHO); else tr(i, "M-18 0q6 -10 12 0t12 0t12 0", AMARELO, { "stroke-width": 4 }); return i; });
-      const wok = grupo(g); cheio(wok, "M-94 -22H94C82 22 46 34 0 34C-46 34 -82 22 -94 -22Z", BRANCO, { duplo: true, "stroke-width": 4 }); tr(wok, "M-94 -18L-168 -40", LARANJA, { "stroke-width": 9 }); tr(wok, "M-56 2Q-32 20 -4 21", SUAVE); const quem = ator(g, { chave: "chefwok" }); touca(quem.cabeca); const lenco = tr(quem.L.frente, "", VERMELHO, { "stroke-width": 5 });
-      return t => {
-        const q = t * 3, w = frac(q), joga = Math.exp(-(((w - .16) / .08) ** 2)), pega = Math.exp(-(((w - .84) / .07) ** 2)), wx = 446 - 20 * joga + 6 * pega, wy = 250 - 18 * joga + 9 * pega, giro = -13 * joga + 4 * pega; pos(wok, wx, wy, giro);
-        itens.forEach((i, k) => { const a = .16 + .012 * k, u = limitar((w - a) / (.64 + .008 * k), 0, 1), v = 4 * u * (1 - u), lado = k - 4.5, x = wx + lado * 15 * (1 - .15 * v) + 24 * sen(k * 2 + vez(q)) * v; pos(i, x, wy - 24 + 6 * (k % 2) - (128 + 11 * ((k * 3) % 5)) * v, 360 * EASE.io2(u) * (k % 2 ? 1 : -1) + 14 * k); });
-        fundo.forEach(([f, x, k]) => pos(f, x, 284, 3 * sen(T * (6 * t) + k), 1, .55 + .25 * sen(T * 15 * t + k * 2))); const fogo = Math.exp(-(((w - .36) / .15) ** 2)); labareda.forEach(([f, x, k]) => { pos(f, x, 236, 6 * sen(T * 9 * t + k), 1 + .3 * fogo, Math.max(.01, fogo * (1.35 + .3 * sen(T * 24 * t + k)))); ver(f, fogo * 1.6 - .1); });
-        const m = [wx - 166 * cos((giro + 13.5) * GRAU), wy - 40 - 166 * sen(giro * GRAU)], x0 = 236; const j = quem({ ...emPe([(m[0] - x0) / .85, (m[1] - CHAO) / .85], [-22, -92], { boca: fogo > .3 ? "aberto" : "sorriso", cabeca: -.16 * fogo, tronco: .06 - .1 * joga }) }, x0, CHAO); const n = j.pescoco; lenco.setAttribute("d", `M${p1(soma(n, [-8, 5]))}Q${p1(soma(n, [2, 11]))} ${p1(soma(n, [9, 4]))}`);
-      };
-      function vez(q) { return Math.floor(q + 1e-9) % 3; }
-    }
-  };
 
-  cenasVivas.milkshake = {
-    nome: "Milkshake caprichado", nicho, busca: "sorvete sobremesa doce taça chantilly cereja bebida", duracao: 8500, parada: .84,
-    textos: ["bem gelado", "chantilly", "cereja"],
-    montar(g, nomes, id) {
-      const X = 290, ROSA = "#f49ac1"; chaoReto(g, 130, 510); const copo = grupo(g), clip = el("clipPath", { id }, copo); el("path", { d: "M-62 -186L-40 -36H40L62 -186Z" }, clip); const dentro = grupo(copo, { "clip-path": `url(#${id})` }), mousse = el("path", { fill: ROSA, opacity: .4 }, dentro), onda = tr(dentro, "", ROSA, { reto: true, "stroke-width": 4 }), bolhas = Array.from({ length: 8 }, () => tr(dentro, bola(4), BRANCO, { "stroke-width": 2 }));
-      const calda = [-44, -18, 10, 38].map((x, i) => tr(dentro, `M${x} -186q9 ${34 + 9 * i} -2 ${62 + 14 * (i % 2)}t5 ${26 + 9 * i}`, CARNE, { "stroke-width": 6 })), jato = tr(g, "", ROSA, { reto: true, "stroke-width": 17, opacity: .8 }), jarra = grupo(g); cheio(jarra, "M-44 -46H44L34 46H-34ZM44 -30Q78 -24 70 6Q64 26 40 22M-44 -46L-60 -54", AZUL, { duplo: true });
-      const canudo = grupo(copo), creme = [[0, -200, 58, 24], [2, -226, 44, 22], [-2, -249, 28, 19]].map(([x, y, a, b]) => { const c = grupo(copo); cheio(c, `M${-a} ${b * .6}C${-a * 1.25} ${-b * .6} ${-a * .5} ${-b} 0 ${-b * .8}C${a * .6} ${-b * 1.1} ${a * 1.25} ${-b * .4} ${a} ${b * .6}Q0 ${b * 1.3} ${-a} ${b * .6}Z`, BRANCO, { duplo: true }); return [c, x, y]; }); cheio(canudo, "M0 0L44 -140L66 -146L64 -134L54 -130L13 0Z", VERDE);
-      cheio(copo, "M-62 -186L-40 -36H40L62 -186M-68 -186H68M-8 -36V-12H8V-36M-42 0Q-38 -12 0 -12Q38 -12 42 0Z", BRANCO, { fill: "none", duplo: true, "stroke-width": 3.8 }); const cereja = grupo(copo); cheio(cereja, bola(13), VERMELHO, { duplo: true }); tr(cereja, "M0 -12Q4 -32 20 -36", VERDE); const granulado = Array.from({ length: 16 }, (_, k) => tr(copo, "M-4 0H4", [VERDE, LARANJA, AZUL, AMARELO][k % 4], { "stroke-width": 4 }));
-      const rot = [[-110, ROSA], [-212, SUAVE], [-268, VERMELHO]].map(([y, c], i) => { const r = grupo(g); const l = tr(r, `M${X + [66, 66, 26][i]} ${350 + y}Q${X + 100} ${350 + y - 8} ${X + 128} ${350 + y}`, c, { "stroke-width": 2.4 }); return [l, texto(r, X + 138, 357 + y, nomes[i], 25, c, "start")]; }), gelo = [[176, 210], [160, 280], [404, 306]].map(([x, y]) => { const f = grupo(g); tr(f, "M0 -14V14M-12 -7L12 7M12 -7L-12 7", AZUL); return [f, x, y]; });
-      return (t, s) => {
-        const u = ir(t, .12, .36, "lin"), despeja = janela(t, .1, .12, .36, .38), nivel = -36 - 148 * u, jx = janela(t, .02, .08, .4, .46); pos(copo, X, 350, 1.4 * sen(s * 5) * ir(t, .76, .8)); let d = ""; for (let k = 0; k <= 12; k++) d += `${k ? "L" : "M"}${-66 + 11 * k} ${fmt(nivel + 5 * sen(k * .9 + s * 7) * (despeja * .9 + .15))}`; onda.setAttribute("d", d); mousse.setAttribute("d", d + "V-30H-66Z"); ver(onda, u * 20);
-        pos(jarra, X + 112 + 130 * (1 - jx), 88 - 60 * (1 - jx), -62 * despeja); ver(jarra, jx); jato.setAttribute("d", `M${X + 40} 84Q${X + 4} 86 ${X} 140V${fmt(350 + nivel)}`); ver(jato, despeja > .6 ? .8 : 0);
-        bolhas.forEach((b, k) => { const w = frac(s * .5 + k / 8); pos(b, -34 + 10 * k, mistura(-40, nivel + 6, w), 0, .5 + w); ver(b, u * sen(Math.PI * w)); }); calda.forEach((c, i) => revelar(c, ir(t, .38 + .02 * i, .5 + .02 * i)));
-        creme.forEach(([c, x, y], i) => { const v = ir(t, .5 + .05 * i, .57 + .05 * i, "passa"); cresce(c, x, y, v, 60 * (1 - v)); }); const q = ir(t, .5, .56, "sai2"); pos(canudo, -16, -192 - 170 * (1 - q), 0, -1, 1); ver(canudo, q * 5); const c = ir(t, .7, .76, "entra2"), d2 = t - .76; pos(cereja, -2, -276 - 190 * (1 - c) - (d2 > 0 ? 18 * Math.exp(-26 * d2) * Math.abs(sen(d2 * 60)) : 0), 90 * (1 - c)); ver(cereja, c * 5);
-        granulado.forEach((o, k) => { const a = .62 + .008 * k, v = ir(t, a, a + .06, "entra2"), gx = -44 + (k * 37) % 88; pos(o, gx, mistura(-360, -204 - 34 * (1 - Math.abs(gx) / 50) + (k % 3) * 5, v), 70 * k + 300 * v); ver(o, v * 4); });
-        [.38, .6, .77].forEach((a, i) => { const v = ir(t, a, a + .06); revelar(rot[i][0], v); ver(rot[i][1], v); }); gelo.forEach(([f, x, y], i) => { cresce(f, x, y + 5 * sen(s * 2 + i), ir(t, .34, .42, "passa"), s * 20); });
-      };
-    }
-  };
 
-  cenasVivas.cachorro_quente = {
-    nome: "Cachorro-quente turbinado", nicho, busca: "hot dog dogão salsicha mostarda ketchup lanche rua", duracao: 8500, parada: .84,
-    textos: ["dogão completo"],
-    montar(g, [frase]) {
-      chaoReto(g, 90, 550); const tudo = grupo(g), tras = grupo(tudo); cheio(tras, "M-180 -34C-186 -96 -130 -106 0 -106C130 -106 186 -96 180 -34Z", LARANJA, { duplo: true, "stroke-width": 3.6 });
-      const salsicha = grupo(tudo); cheio(salsicha, "M-196 -24C-222 -26 -222 -70 -194 -70C-110 -86 110 -86 194 -70C222 -70 222 -26 196 -24C110 -12 -110 -12 -196 -24Z", VERMELHO, { duplo: true, "stroke-width": 3.6 }); tr(salsicha, "M-206 -58q10 -8 24 -7", BRANCO);
-      const zig = y => { let d = `M-172 ${y}`; for (let k = 1; k <= 14; k++) d += `Q${-172 + 24.5 * (k - .5)} ${y + (k % 2 ? -22 : 22)} ${-172 + 24.5 * k} ${y}`; return d; }, ketchup = tr(tudo, zig(-64), "#ff5b4d", { "stroke-width": 7 }), mostarda = tr(tudo, zig(-52), AMARELO, { "stroke-width": 7 });
-      const palha = Array.from({ length: 30 }, (_, k) => tr(tudo, k % 5 ? "M-9 -3L9 3" : bola(5), k % 5 ? AMARELO : VERDE, { "stroke-width": 3.4 })), frente = grupo(tudo); cheio(frente, "M-184 -40C-120 -26 120 -26 184 -40C196 4 130 8 0 8C-130 8 -196 4 -184 -40Z", LARANJA, { duplo: true, "stroke-width": 3.6 }); const cara = grupo(frente), oculos = grupo(tudo); tr(cara, "M-16 -9Q0 5 16 -9", BRANCO, { "stroke-width": 4 }); const olho = tr(cara, "M-24 -20h.5M24 -20h.5", BRANCO, { "stroke-width": 7 });
-      cheio(oculos, "M-46 -12H-6V2Q-10 12 -26 12Q-44 12 -46 -12ZM6 -12H46Q44 12 26 12Q10 12 6 2ZM-6 -8H6", BRANCO, { duplo: true }); tr(oculos, "M-36 -5l8 8M16 -5l8 8", SUAVE); const tubos = [["#ff5b4d", 0], [AMARELO, 1]].map(([c]) => { const b = grupo(g); cheio(b, "M0 0L-7 -22H7ZM-20 -22H20L24 -96Q0 -108 -24 -96Z", c, { duplo: true }); return b; }), dizer = letreiro(g, 320, 78, frase, 44, AMARELO), luz = raios(g, 14, 212, 240), festa = confetes(g, 20, 55, [AMARELO, LARANJA, VERMELHO]); g.insertBefore(luz, g.firstChild);
-      return (t, s) => {
-        const e = ir(t, .02, .09, "passa"), c = ir(t, .12, .19, "entra2"), d = t - .19, soco = d > 0 ? .14 * Math.exp(-30 * d) * cos(d * 90) : 0, danca = ir(t, .82, .86) * (1 - ir(t, .94, .96)); pos(tudo, 320, 338 - 14 * danca * Math.abs(sen(s * 5)), 2.5 * sen(s * 5) * danca, e * (1 + soco), e * (1 - soco)); pos(salsicha, 0, -230 * (1 - c), 200 * (1 - c)); ver(salsicha, c * 5);
-        [ketchup, mostarda].forEach((m, i) => { const a = .24 + .17 * i, u = ir(t, a, a + .13, "lin"), v = janela(t, a - .04, a, a + .13, a + .17); revelar(m, u); const y = 338 + (i ? -52 : -64) - 18 * sen(u * Math.PI * 14); pos(tubos[i], 148 + 343 * u, y - 14 - 150 * (1 - v), 12 * sen(s * 6) * v, 1 - .06 * v); ver(tubos[i], v); });
-        palha.forEach((p, k) => { const a = .58 + .005 * k, u = ir(t, a, a + .05, "entra2"), x = -160 + (k * 97) % 320; pos(p, x, mistura(-320, -78 - (k * 5) % 13, u), k * 50 + 200 * u); ver(p, u * 5); }); const o = ir(t, .77, .82, "entra2"); pos(oculos, 0, -25 - 280 * (1 - o), -20 * (1 - o), .8); ver(oculos, o * 5); ver(olho, 1 - o);
-        dizer(ir(t, .81, .87, "passa"), 2 * sen(s * 4)); pos(luz, 320, 280, s * 12); ver(luz, ir(t, .82, .87) * .5); festa(320, 210, (t - .81) * 8.5);
-      };
-    }
-  };
 
-  cenasVivas.cafe_perfeito = {
-    nome: "Café perfeito", nicho, busca: "cafeteria barista espresso xícara padaria cappuccino", duracao: 9500, parada: .84,
-    textos: ["CAFÉ", "bom dia!"],
-    montar(g, [marca, bom], id) {
-      cheio(g, "M60 316H596V334H60ZM84 334V372M572 334V372", LARANJA, { duplo: true }); cheio(g, "M104 316V92Q104 76 120 76H330Q346 76 346 92V136H196V316Z", BRANCO, { duplo: true, "stroke-width": 3.8 }); cheio(g, "M226 136H308V154H290L284 176H250L244 154H226ZM180 300H352V316H180Z", BRANCO); texto(g, 226, 116, marca, 27, LARANJA); const relogio = grupo(g); cheio(relogio, bola(23), BRANCO); pos(relogio, 150, 176); const ponteiro = tr(relogio, "M0 0V-16", VERMELHO), luzes = [140, 162].map((x, i) => el("circle", { cx: x, cy: 226, r: 6, fill: i ? VERDE : VERMELHO }, g));
-      const xic = grupo(g), clip = el("clipPath", { id }, xic); el("path", { d: "M-46 -58H46Q44 -6 14 -4H-14Q-44 -6 -46 -58Z" }, clip); const liq = grupo(xic, { "clip-path": `url(#${id})` }), cafe = el("rect", { x: -50, width: 100, height: 70, y: 0, fill: CARNE, opacity: .6 }, liq); cheio(xic, "M-46 -58H46Q44 -6 14 -4H-14Q-44 -6 -46 -58ZM45 -48Q76 -50 70 -30Q64 -14 38 -18M-56 0H56Q46 8 30 8H-30Q-46 8 -56 0Z", BRANCO, { fill: "none", duplo: true, "stroke-width": 3.8 }); const olhinhos = tr(xic, "M-13 -34h.5M13 -34h.5M-8 -24Q0 -16 8 -24", BRANCO, { "stroke-width": 4 });
-      const fios = [-9, 9].map(x => tr(g, "", CARNE, { reto: true, "stroke-width": 5 })), arte = grupo(g); cheio(arte, "M-78 0a78 46 0 1 0 156 0a78 46 0 1 0 -156 0Z", CARNE, { duplo: true }); const cor = tr(arte, "M0 30C-52 2 -40 -28 -16 -26C-4 -25 0 -14 0 -10C0 -14 4 -25 16 -26C40 -28 52 2 0 30Z", BRANCO, { "stroke-width": 5, duplo: true }), folha = tr(arte, "M0 -10V24M-20 -10Q-10 2 0 4M20 -10Q10 2 0 4", BRANCO); tr(arte, "M-92 0a92 56 0 1 0 184 0a92 56 0 1 0 -184 0Z", BRANCO);
-      const jarro = grupo(g); cheio(jarro, "M-30 -34H26L32 34H-34ZM-30 -34L-46 -42M28 -18Q56 -14 52 6Q48 20 32 18", AZUL, { duplo: true }); const leite = tr(g, "", BRANCO, { reto: true, "stroke-width": 6 }), sobe = vapor(g, [456, 484, 512], 230), graos = Array.from({ length: 9 }, (_, k) => { const b = grupo(g); cheio(b, "M-9 0C-9 -15 9 -15 9 0C9 15 -9 15 -9 0ZM2 -10Q-5 0 2 10", CARNE); return b; }), dizer = letreiro(g, 484, 56, bom, 42, AMARELO), coracoes = Array.from({ length: 5 }, () => { const c = grupo(g); icone(c, 0, 0, "coracao", 26, VERMELHO); return c; });
-      return (t, s) => {
-        const u = ir(t, .14, .38, "lin"), cai = janela(t, .11, .13, .38, .4), anda = ir(t, .42, .52), treme = cai * 1.2 * sen(s * 50); graos.forEach((b, k) => { const a = .005 + .009 * k, v = ir(t, a, a + .06, "entra2"); pos(b, 190 + (k * 29) % 90, mistura(-20, 66, v), 300 * v); ver(b, v > 0 ? 1 - ir(t, a + .05, a + .065) : 0); });
-        ponteiro.setAttribute("transform", `rotate(${fmt(-110 + 220 * u + 5 * treme)})`); luzes.forEach((l, i) => ver(l, i ? (u >= 1 ? 1 : .2) : cai ? .5 + .5 * sen(s * 12) : .2)); cafe.setAttribute("y", fmt(-4 - 46 * u + 1.5 * sen(s * 9) * cai)); fios.forEach((f, i) => { const x = 267 + (i ? 9 : -9) + treme * .5; f.setAttribute("d", `M${fmt(x)} 176V${fmt(296 - 6 - 44 * u)}`); ver(f, cai > .5 ? 1 : 0); });
-        const f = ir(t, .82, .87); pos(xic, mistura(267, 484, anda), 300 + 8 * anda - 20 * sen(Math.PI * anda) - 9 * f * Math.abs(sen(s * 5)), 5 * sen(T * anda)); ver(olhinhos, .15 + .85 * anda);
-        const z = ir(t, .52, .59, "passa"); cresce(arte, 484, 178, z); const d = janela(t, .56, .61, .72, .77); pos(jarro, 564 + 60 * (1 - d) + 5 * sen(s * 7) * d, 98 - 30 * (1 - d), -38 * d); ver(jarro, d); leite.setAttribute("d", `M${fmt(524 + 5 * sen(s * 7))} 88Q500 106 ${fmt(484 + 12 * sen(s * 7))} 172`); ver(leite, d > .9 ? 1 : 0); revelar(cor, ir(t, .61, .72)); revelar(folha, ir(t, .69, .75));
-        sobe(s, janela(t, .48, .5, .52, .55) * .8); dizer(ir(t, .78, .85, "passa"), -3 + 2 * sen(s * 4)); coracoes.forEach((c, k) => { const v = frac(s * .5 + k / 5); pos(c, (k % 2 ? 602 : 374) + 9 * sen(v * 7 + k), 260 - 170 * v, 12 * sen(v * 8), .5 + .5 * v); ver(c, f * sen(Math.PI * v)); });
-      };
-    }
-  };
 })();
 
 // ===== ADDON: MAIS BONECOS EM AÇÃO =====
@@ -4267,7 +3218,8 @@ Object.assign(rotulosExtras, { bater: "bater como coração", impacto: "chegar c
 
 // ===== PÁGINA =====
 function atualizarAtletas() {}
-(function pagina() {
+(function pagina(presas) {
+  document.title = "LiveChalk · cenas por nicho";
   const no = id => document.getElementById(id), criar = (tag, texto, pai) => { const n = document.createElement(tag); n.textContent = texto; pai?.appendChild(n); return n; };
   const vivas = [], secoes = {};
   let tocando = !matchMedia("(prefers-reduced-motion:reduce)").matches, aberta = null;
@@ -4282,12 +3234,37 @@ function atualizarAtletas() {}
       b.className = "cartao";
       const svg = el("svg", { viewBox: "0 0 640 400", "aria-hidden": "true" }, b);
       criar("strong", def.nome, b);
+      if (presas.length) criar("em", "amostra viva, clique e mexa", b).className = "viva";
       vivas.push({ svg, def, cena: cenaViva(svg, 320, 200, nome), t: def.parada, naTela: false });
       visivel.observe(svg);
       b.onclick = () => abrir(nome);
     }
+    for (const cena of presas.filter(c => c.nicho === chave)) {
+      const b = criar("button", "", grade);
+      b.className = "cartao presa";
+      const foto = criar("img", "", b);
+      Object.assign(foto, { loading: "lazy", width: 640, height: 400, alt: "", src: `img/cenas/${cena.nome}.webp` });
+      criar("strong", cena.titulo, b);
+      criar("em", "anima quando você instala", b);
+      b.onclick = () => mostrarFoto(cena);
+    }
+  }
+  const total = vivas.length + presas.length;
+  no("resumo").textContent = presas.length
+    ? `${vivas.length} amostras para mexer aqui. As ${total} cenas, animadas e com os seus textos, vêm quando você instala. É grátis.`
+    : `${total} cenas. Clique em uma para ampliar e trocar os textos.`;
+  function mostrarFoto(cena) {
+    aberta = null;
+    no("titulo").textContent = cena.titulo;
+    no("palco").toggleAttribute("hidden", true); no("foto").hidden = false;
+    no("foto").src = `img/cenas/${cena.nome}.webp`;
+    no("campos").replaceChildren();
+    no("recado").textContent = "Esta é só a foto. Instale, é grátis, e peça ao seu agente a cena animada com os seus textos.";
+    no("ampliada").showModal();
   }
   function abrir(nome) {
+    no("palco").toggleAttribute("hidden", false); no("foto").hidden = true;
+    no("recado").textContent = "Gostou? Instale, é grátis, para usar esta e as outras cenas no seu quadro.";
     const def = cenasVivas[nome], textos = [...def.textos];
     aberta = { def, t: 0 };
     no("titulo").textContent = def.nome;
@@ -4295,8 +3272,6 @@ function atualizarAtletas() {}
       no("palco").replaceChildren();
       aberta.cena = cenaViva(no("palco"), 320, 200, nome, 1, { textos });
       aberta.cena.definir(tocando ? aberta.t : def.parada);
-      const mudou = textos.some((x, i) => x !== def.textos[i]);
-      no("codigo").textContent = `cenaViva(g, 700, 390, "${nome}"${mudou ? `, 1, { textos: ${JSON.stringify(textos)} }` : ""});`;
     };
     no("campos").replaceChildren();
     textos.forEach((valor, i) => {
@@ -4305,17 +3280,12 @@ function atualizarAtletas() {}
       campo.setAttribute("aria-label", "Texto " + (i + 1));
       campo.oninput = () => { textos[i] = campo.value; redesenhar(); };
     });
-    no("copiar").textContent = "Copiar código";
     redesenhar();
     no("ampliada").showModal();
   }
   no("fechar").onclick = () => no("ampliada").close();
   no("ampliada").onclick = e => { if (e.target === no("ampliada")) no("ampliada").close(); };
   no("ampliada").onclose = () => { aberta = null; no("palco").replaceChildren(); };
-  no("copiar").onclick = async () => {
-    try { await navigator.clipboard.writeText(no("codigo").textContent); no("copiar").textContent = "Copiado"; }
-    catch { getSelection().selectAllChildren(no("codigo")); no("copiar").textContent = "Use Ctrl+C"; }
-  };
   for (const [chave, titulo] of [["", "Todos"], ...Object.entries(nichos)]) {
     const b = criar("button", titulo, no("filtros"));
     b.setAttribute("aria-pressed", String(!chave));
@@ -4340,7 +3310,7 @@ function atualizarAtletas() {}
       v.cena.definir(v.t);
     }
   });
-})();
+})([{"nome":"iceberg","titulo":"Iceberg do problema","nicho":"consultoria"},{"nome":"ponte_ate_a_meta","titulo":"Ponte até a meta","nicho":"consultoria"},{"nome":"viralizou","titulo":"Viralizou!","nicho":"trafego"},{"nome":"caiu_a_ficha","titulo":"Caiu a ficha","nicho":"cursos"},{"nome":"chefao","titulo":"Batalha contra o chefão","nicho":"jogos"},{"nome":"fliperama","titulo":"Fliperama","nicho":"jogos"},{"nome":"pizzaiolo","titulo":"Pizzaiolo","nicho":"restaurantes"},{"nome":"entrega_a_jato","titulo":"Entrega a jato","nicho":"restaurantes"},{"nome":"quebra_cabeca","titulo":"Peças que se encaixam","nicho":"consultoria"},{"nome":"bussola","titulo":"Rumo certo","nicho":"consultoria"},{"nome":"balanca","titulo":"Balança do lucro","nicho":"consultoria"},{"nome":"efeito_domino","titulo":"Efeito dominó","nicho":"consultoria"},{"nome":"saida_do_labirinto","titulo":"Saída do labirinto","nicho":"consultoria"},{"nome":"raio_x","titulo":"Raio-X da empresa","nicho":"consultoria"},{"nome":"ima_de_clientes","titulo":"Ímã de clientes","nicho":"trafego"},{"nome":"pescando_leads","titulo":"Pescando leads","nicho":"trafego"},{"nome":"teste_ab","titulo":"Teste A/B","nicho":"trafego"},{"nome":"carrinho_que_volta","titulo":"Carrinho que volta","nicho":"trafego"},{"nome":"primeiro_na_busca","titulo":"Primeiro na busca","nicho":"trafego"},{"nome":"painel_ao_vivo","titulo":"Painel ao vivo","nicho":"trafego"},{"nome":"celular_que_nao_para","titulo":"Celular que não para","nicho":"trafego"},{"nome":"aula_online","titulo":"Aula que sai da tela","nicho":"cursos"},{"nome":"arvore_do_saber","titulo":"Árvore do saber","nicho":"cursos"},{"nome":"mapa_do_tesouro","titulo":"Mapa do tesouro","nicho":"cursos"},{"nome":"subiu_de_nivel","titulo":"Subiu de nível","nicho":"cursos"},{"nome":"quiz_valendo","titulo":"Quiz valendo","nicho":"cursos"},{"nome":"certificado_na_mao","titulo":"Certificado na mão","nicho":"cursos"},{"nome":"laboratorio","titulo":"Laboratório de ideias","nicho":"cursos"},{"nome":"corrida_turbo","titulo":"Corrida turbo","nicho":"jogos"},{"nome":"cobrinha","titulo":"Cobrinha","nicho":"jogos"},{"nome":"blocos_que_encaixam","titulo":"Blocos que encaixam","nicho":"jogos"},{"nome":"virou_o_jogo","titulo":"Virou o jogo","nicho":"jogos"},{"nome":"bau_lendario","titulo":"Baú lendário","nicho":"jogos"},{"nome":"duelo","titulo":"Duelo final","nicho":"jogos"},{"nome":"batata_frita","titulo":"Chuva de batata frita","nicho":"restaurantes"},{"nome":"sushi_na_esteira","titulo":"Sushi na esteira","nicho":"restaurantes"},{"nome":"wok_em_chamas","titulo":"Wok em chamas","nicho":"restaurantes"},{"nome":"milkshake","titulo":"Milkshake caprichado","nicho":"restaurantes"},{"nome":"cachorro_quente","titulo":"Cachorro-quente turbinado","nicho":"restaurantes"},{"nome":"cafe_perfeito","titulo":"Café perfeito","nicho":"restaurantes"}]);
 </script>
 </body>
 </html>
