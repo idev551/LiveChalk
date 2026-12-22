@@ -9,7 +9,7 @@
   :root { --fundo:#030806; --vidro:#08100c; --linha:#1d3227; --texto:#e8efe9; --suave:#9db3a6; --verde:#4ade80; --laranja:#f59e42; --azul:#60a5fa;
     --mao:"Segoe Print","Ink Free","Comic Sans MS",cursive; color-scheme:dark; }
   * { box-sizing:border-box; }
-  html { scroll-behavior:smooth; scroll-padding-top:70px; }
+  html { scroll-behavior:smooth; scroll-padding-top:170px; }
   body { margin:0; background:var(--fundo) radial-gradient(circle at 1px 1px, #4ade8018 1px, transparent 0) 0 0/24px 24px;
     color:var(--texto); font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
   a { color:var(--verde); }
@@ -331,5 +331,6 @@ function abrirMetodo() { const d = location.hash && document.getElementById(loca
 addEventListener("hashchange", abrirMetodo);
 abrirMetodo();
 </script>
+<script src="carinha.js" defer></script>
 </body>
 </html>

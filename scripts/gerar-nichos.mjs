@@ -99,7 +99,10 @@ function pagina(presas) {
       const svg = el("svg", { viewBox: "0 0 640 400", "aria-hidden": "true" }, b);
       criar("strong", def.nome, b);
       if (presas.length) criar("em", "amostra viva, clique e mexa", b).className = "viva";
-      vivas.push({ svg, def, cena: cenaViva(svg, 320, 200, nome), t: def.parada, naTela: false });
+      const viva = { nome, no: b, textos: def.textos, svg, def, cena: cenaViva(svg, 320, 200, nome), t: def.parada, naTela: false };
+      // O carinha (carinha.js) usa isto para trocar os textos na frente da pessoa.
+      viva.trocar = textos => { svg.replaceChildren(); viva.cena = cenaViva(svg, 320, 200, nome, 1, { textos }); viva.cena.definir(viva.t); };
+      vivas.push(viva);
       visivel.observe(svg);
       b.onclick = () => abrir(nome);
     }
@@ -117,6 +120,8 @@ function pagina(presas) {
   no("resumo").textContent = presas.length
     ? `${vivas.length} amostras para mexer aqui. As ${total} cenas, animadas e com os seus textos, vêm quando você instala. É grátis.`
     : `${total} cenas. Clique em uma para ampliar e trocar os textos.`;
+  if (presas.length) window.livechalkCenas = vivas;
+  const avisar = nome => dispatchEvent(new CustomEvent("cena-aberta", { detail: { janela: no("ampliada"), nome } }));
   function mostrarFoto(cena) {
     aberta = null;
     no("titulo").textContent = cena.titulo;
@@ -125,6 +130,7 @@ function pagina(presas) {
     no("campos").replaceChildren();
     no("recado").textContent = "Esta é só a foto. Instale, é grátis, e peça ao seu agente a cena animada com os seus textos.";
     no("ampliada").showModal();
+    avisar(cena.nome);
   }
   function abrir(nome) {
     no("palco").toggleAttribute("hidden", false); no("foto").hidden = true;
@@ -146,10 +152,11 @@ function pagina(presas) {
     });
     redesenhar();
     no("ampliada").showModal();
+    avisar(nome);
   }
   no("fechar").onclick = () => no("ampliada").close();
   no("ampliada").onclick = e => { if (e.target === no("ampliada")) no("ampliada").close(); };
-  no("ampliada").onclose = () => { aberta = null; no("palco").replaceChildren(); };
+  no("ampliada").onclose = () => { aberta = null; no("palco").replaceChildren(); dispatchEvent(new Event("cena-fechada")); };
   for (const [chave, titulo] of [["", "Todos"], ...Object.entries(nichos)]) {
     const b = criar("button", titulo, no("filtros"));
     b.setAttribute("aria-pressed", String(!chave));
@@ -197,7 +204,7 @@ function atualizarAtletas() {}
 </head>
 <body>${CORPO}<script>
 ${js}
-</script>
+</script>${completa ? "" : '\n<script src="carinha.js" defer></script>'}
 </body>
 </html>
 `;

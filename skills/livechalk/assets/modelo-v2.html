@@ -90,6 +90,8 @@
   .grade svg { width:30px; height:30px; display:block; margin:auto; overflow:visible; }
   #escolha { color:#4ade80; font-size:13px; overflow-wrap:anywhere; }
   #codigo { font:12px/1.4 monospace; resize:none; flex:none; }
+  #textosCena { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; max-height:112px; overflow-y:auto; flex:none; }
+  #textosCena[hidden] { display:none; }
   #biblioteca small { color:#b1c7b9; }
   @media (max-width:860px) {
     body { --altura-roteiro:min(220px, 32%); }
@@ -364,6 +366,7 @@
   <input id="busca" type="search" aria-label="Buscar na aba atual" title="Buscar na aba atual" placeholder="Buscar na aba…">
   <div id="resultados"></div>
   <strong id="escolha" aria-live="polite"></strong>
+  <div id="textosCena" role="group" aria-label="Textos da cena" hidden></div>
   <textarea id="codigo" aria-label="Código para a cena" title="Código para a cena" rows="3" readonly></textarea>
   <div class="linha">
     <button id="copiar" aria-live="polite">Copiar código</button>
@@ -5098,11 +5101,34 @@ document.querySelectorAll("button").forEach(b => rotular(b, b.title || b.getAttr
 function atualizarEscolha() {
   const nomeCor = { [VERDE]: "VERDE", [LARANJA]: "LARANJA", [AZUL]: "AZUL" }[cor] || JSON.stringify(cor);
   const chamada = Object.hasOwn(acoes, item) ? `atleta(g, 700, 390, "${item}", 1, ${nomeCor})`
-    : Object.hasOwn(cenasVivas, item) ? `cenaViva(g, 700, 390, "${item}")`
+    : Object.hasOwn(cenasVivas, item) ? `cenaViva(g, 700, 390, "${item}"${textosEditados[item] ? `, 1, { textos: ${JSON.stringify(textosEditados[item])} }` : ""})`
     : Object.hasOwn(icones, item) ? `icone(g, 700, 390, "${item}", 96, ${nomeCor})` : `emoji(g, 700, 390, "${item}", 96)`;
   codigo.value = movimento ? `efeito(${chamada}, "${movimento}");` : chamada + ";";
   porId("escolha").textContent = legenda + (movimento ? " · " + (rotulos[movimento] || movimento) : "");
   copiar.textContent = "Copiar código";
+}
+// Textos trocados na aba Cenas: valem na miniatura, no carimbo e no código copiado, até fechar a página.
+const textosEditados = {}, camposCena = porId("textosCena");
+function editarTextos(mini) {
+  const def = cenasVivas[item];
+  camposCena.replaceChildren();
+  camposCena.hidden = !def?.textos.length;
+  if (camposCena.hidden) return;
+  def.textos.forEach((original, i) => {
+    const campo = document.createElement("input");
+    campo.value = textosEditados[item]?.[i] ?? original;
+    campo.placeholder = original;
+    campo.setAttribute("aria-label", `Texto ${i + 1}: ${original}`);
+    campo.oninput = () => {
+      const novos = Array.from(camposCena.children, n => n.value);
+      if (novos.some((t, k) => t !== def.textos[k])) textosEditados[item] = novos;
+      else delete textosEditados[item];
+      mini.replaceChildren();
+      cenaViva(mini, 320, 200, item, 1, { textos: novos });
+      atualizarEscolha();
+    };
+    camposCena.appendChild(campo);
+  });
 }
 
 function porTema(temas, todos, sobra) {
@@ -5111,6 +5137,7 @@ function porTema(temas, todos, sobra) {
 }
 function listar() {
   resultados.replaceChildren();
+  camposCena.hidden = true;
   if (aba === "efeitos" && (Object.hasOwn(acoes, item) || Object.hasOwn(cenasVivas, item))) {
     resultados.textContent = "Bonecos e cenas já têm movimento próprio. Escolha um emoji ou ícone para aplicar uma animação.";
     return;
@@ -5143,8 +5170,9 @@ function listar() {
           b.append(nome);
         } else if (aba === "cenas") {
           mini.setAttribute("viewBox", "0 0 640 400");
-          cenaViva(mini, 320, 200, simbolo);
+          cenaViva(mini, 320, 200, simbolo, 1, { textos: textosEditados[simbolo] });
           b.append(nome);
+          if (simbolo === item) editarTextos(mini);
         } else {
           const exemplo = icone(mini, 24, 24, "estrela", 32, LARANJA);
           if (simbolo) efeito(exemplo, simbolo);
@@ -5159,6 +5187,7 @@ function listar() {
           if (aba === "bonecos" || aba === "cenas") movimento = "";
         }
         marcar("#resultados button", b);
+        if (aba === "cenas") editarTextos(b.querySelector("svg"));
         atualizarEscolha();
       };
       grade.appendChild(b);
@@ -5242,7 +5271,7 @@ function carimbar(e) {
     const i = cenas.findIndex(c => x >= c.x && x <= c.x + LARG && y >= c.y && y <= c.y + ALT), escala = tam / 130;
     g.dataset.cena = i < 0 ? nomeCena() : i;
     el("rect", { x: -320 * escala, y: -200 * escala, width: 640 * escala, height: 400 * escala, fill: "transparent" }, g);
-    cenaViva(g, 0, 0, item, escala);
+    cenaViva(g, 0, 0, item, escala, { textos: textosEditados[item] });
     atualizarAtletas();
   } else {
     el("rect", { x: -tam / 2, y: -tam / 2, width: tam, height: tam, fill: "transparent" }, g);
@@ -5419,7 +5448,7 @@ addEventListener("keydown", e => {
     else ir(0);
     return;
   }
-  if (e.target === busca || e.target === codigo || e.target.isContentEditable || e.isComposing) return;
+  if (e.target === busca || e.target === codigo || camposCena.contains(e.target) || e.target.isContentEditable || e.isComposing) return;
   const tecla = e.key.toLowerCase();
   if (["ArrowRight", "PageDown"].includes(e.key)) ir(atual + 1);
   else if (["ArrowLeft", "PageUp"].includes(e.key)) ir(atual - 1);

@@ -1,11 +1,11 @@
 ---
 name: livechalk
-description: Cria um quadro animado em um único arquivo HTML (estilo desenhado à mão) para estudar e apresentar - planejamentos a clientes, aulas, seminários e processos - a partir de um assunto ou de material da pessoa (PDF, foto, texto, áudio, vídeo). Também gera folha de estudo, PDF, áudio narrado, transcrição e ensaio. Use quando pedirem quadro animado, mapa mental, planejamento visual, apresentação de etapas, "explica isso num quadro", ajuda para estudar ou apresentar um trabalho, resumo de PDF ou transcrever uma gravação. Also use for animated whiteboard, mind map, project roadmap, visual presentation, study guide, PDF to study material, audio or video transcription, and when the user says LiveChalk.
+description: Cria um quadro animado em um único arquivo HTML (estilo desenhado à mão) para estudar e apresentar - planejamentos a clientes, aulas, seminários e processos - a partir de um assunto ou de material da pessoa (PDF, foto, texto, áudio, vídeo). Também gera vídeo MP4 do quadro no tempo escolhido, folha de estudo, PDF, áudio narrado, transcrição e ensaio. Use quando pedirem quadro animado, mapa mental, planejamento visual, apresentação de etapas, "explica isso num quadro", vídeo animado, ajuda para estudar ou apresentar um trabalho, resumo de PDF ou transcrever uma gravação. Also use for animated whiteboard, whiteboard or explainer video, mind map, project roadmap, visual presentation, study guide, PDF to study material, audio or video transcription, and when the user says LiveChalk.
 ---
 
 # LiveChalk (quadro animado)
 
-Ajuda a **estudar e apresentar**. Entrega principal: **um arquivo HTML** que abre no navegador, sem instalar nada e sem internet. Extras, se a pessoa quiser: folha de estudo, PDF e áudio.
+Ajuda a **estudar e apresentar**. Entrega principal: **um arquivo HTML** que abre no navegador, sem instalar nada e sem internet. Extras, se a pessoa quiser: vídeo, folha de estudo, PDF e áudio.
 
 ## Antes de criar: uma mensagem só
 
@@ -21,6 +21,20 @@ Se a pessoa ainda não escolheu a voz, inclua esta pergunta na mesma mensagem.
 Se não responder, siga sem voz. O botão **voz** só funciona com áudio gerado ou gravado. Para gravação ou ElevenLabs, siga `references/voz.md`. A escolha da ElevenLabs não autoriza o envio.
 
 Não repita o que a pessoa já respondeu ou anexou. Se disser não, ou ignorar os extras, siga sem insistir. Para ler material ou gerar material, PDF e áudio, leia `references/material.md`.
+
+## O desenho tem que ser do assunto
+
+Antes de desenhar, liste as 2 ou 3 imagens que só fazem sentido naquele nicho (barbearia: cadeira, máquina, cliente saindo de cabelo novo). Depois:
+
+1. Procure na biblioteca (cenas, bonecos, ícones) algo **do mesmo assunto**.
+2. **Não achou? Crie na hora**, na cópia do projeto, seguindo `references/criar.md` ("Cena animada para um nicho sem cena pronta"). Não pergunte se pode: é parte do trabalho.
+3. **Nunca encaixe algo de outro assunto só porque já está pronto**: hambúrguer em quadro de dentista, foguete em quadro de contabilidade. Prefira um desenho novo e simples a uma cena pronta e bonita que não tem nada a ver.
+
+Teste: cubra os textos. Se ainda dá para adivinhar o nicho pelo desenho, está certo.
+
+## Vídeo: a opção no final
+
+É um projeto só. Primeiro sai a **apresentação**, em que a pessoa controla cada passo. Quando ela aprovar, ofereça uma vez: "Quer também em vídeo? Me diz o tempo, por exemplo 1:30, e onde vai postar". O mesmo quadro se adapta sozinho: 16:9 para YouTube e reunião, 9:16 para Reels e TikTok, 1:1 para feed. Se quiser, siga `references/video.md`. Se ela já pediu vídeo no começo, faça a apresentação, mostre e gere o vídeo dela.
 
 ## Fidelidade à fonte
 

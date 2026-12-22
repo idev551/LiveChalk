@@ -66,6 +66,46 @@ Desenhe com `caminho(L.fundo, d, realce)` ou `caminho(L.frente, d, cor)`. Para u
 
 Uma etapa são duas coisas na mesma posição: os dados em `projeto.etapas` (BLOCO 1) e uma função em `desenhos` (BLOCO 2), com 3 passos. Área de 1400 x 780; use x de 20 a 1380 e desenhe entre `y = 100` e `y = 720`. Funções prontas em [componentes.md](componentes.md). Antes de desenhar, reserve uma área para cada grupo e, depois, rode a checagem final de [desenho-a-mao.md](desenho-a-mao.md).
 
+## Cena animada para um nicho sem cena pronta
+
+Quando o assunto não tem cena em `cenasVivas`, crie uma com começo, meio e fim: algo acontece, há uma virada, termina com o resultado. Cole na cópia do projeto, logo **antes** da linha `// ===== BLOCO 2: CENAS`, e use com `cenaViva(g, 700, 390, "corte_novo")`.
+
+```js
+{
+  const { CHAO, grupo, tr, cheio, pos, ver, ir, ator, emPe, chaoReto, letreiro, confetes, bola } = kitCenas;
+  cenasVivas.corte_novo = {
+    nome: "Corte novo", nicho: "barbearia", busca: "barbeiro cabelo tesoura", duracao: 6000, parada: .85,
+    textos: ["na régua!"],
+    montar(g, [frase]) {
+      chaoReto(g);
+      const cliente = grupo(g); cheio(cliente, bola(34), BRANCO); tr(cliente, "M-11 -4h.5M11 -4h.5M-10 11Q0 19 10 11", BRANCO);
+      const cabelo = tr(cliente, "M-34 -8Q-52 -46 -24 -44Q-16 -66 0 -46Q18 -66 26 -42Q50 -44 34 -8", LARANJA, { "stroke-width": 4 });
+      const curto = tr(cliente, "M-33 -10Q-26 -42 0 -40Q26 -42 33 -10", LARANJA, { "stroke-width": 5 });
+      cheio(g, "M330 238H470L456 330H344ZM400 330V350M360 350H440", AZUL, { duplo: true });
+      const barbeiro = ator(g, { cor: VERDE, chave: "barbeiro" }), tesoura = grupo(g);
+      tr(tesoura, "M0 0L30 -9M0 0L30 9M-7 -6a6 6 0 1 0 .1 0M-7 8a6 6 0 1 0 .1 0", BRANCO);
+      const dizer = letreiro(g, 400, 70, frase, 44), festa = confetes(g, 20, 5);
+      pos(cliente, 400, 200);
+      return (t, s) => {
+        const cortando = t > .15 && t < .62, pronto = ir(t, .6, .66);
+        ver(cabelo, 1 - pronto); ver(curto, pronto);
+        const alvo = [352 + (cortando ? 10 * Math.sin(s * 9) : 0), 168 + (cortando ? 8 * Math.cos(s * 6) : 40 * pronto)];
+        const p = barbeiro.de(alvo);
+        barbeiro(emPe(p, [-18, -76], { boca: pronto > .5 ? "aberto" : "sorriso" }), 306, CHAO);
+        pos(tesoura, alvo[0], alvo[1], cortando ? 14 * Math.sin(s * 18) : 0);
+        dizer(ir(t, .66, .74, "passa"), -4); festa(400, 150, (t - .66) * 6);
+      };
+    }
+  };
+}
+```
+
+- `montar` desenha uma vez, em 640 x 400, e devolve a função que recebe `t` (0 a 1) e `s` (segundos). Tudo depende só deles: nada de `Math.random()` nem de guardar estado, senão pausa e vídeo quebram.
+- `ator` alcança 64 unidades com os braços. `barbeiro.de(ponto)` converte um ponto da cena para a mão dele; deixe o objeto perto.
+- Linha que muda a cada quadro: passe os pontos por `kitCenas.torto(ponto)` para continuar feita à mão sem tremer.
+- Nicho novo também aparece na aba Cenas se você acrescentar `nichos.barbearia = "Barbearia";`.
+- Os textos ficam em `textos`, para a pessoa trocar na biblioteca. Veja o fim da cena e confira se a historinha se entende sem ler nada.
+
 ## Roteiro
 
 Uma fala por passo em `falas`, cerca de 130 palavras por minuto. Conte uma ideia por passo, termine com pergunta ou próximo passo e marque `CONFIRMAR` no que não veio da fonte. Voz: [voz.md](voz.md).

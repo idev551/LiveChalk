@@ -9,7 +9,7 @@ Faça antes de montar o quadro, **numa mensagem só**, no idioma da pessoa. Diga
 > 1. **É para quê?** estudar / trabalho de escola ou faculdade / aula / projeto para cliente / minha marca ou empresa / equipe / outro
 > 2. **Qual o assunto?**
 > 3. **Você já tem material?** (PDF, foto, texto, áudio, vídeo) Se tiver, me mande que eu crio tudo a partir dele. Se não, quer que eu crie um material para você estudar?
-> 4. **O que você quer receber?** quadro animado / folha de estudo em PDF / áudio / tudo
+> 4. **O que você quer receber?** quadro animado / vídeo (diga o tempo) / folha de estudo em PDF / áudio / tudo
 > 5. **Para quem vai apresentar e quanto tempo tem?**
 
 ## Se for estudo, escola ou sem marca
