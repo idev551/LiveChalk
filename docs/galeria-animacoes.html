@@ -256,6 +256,8 @@ const projeto = {
   marca: "Sua Marca",
   nome: "Nome do projeto",
   resumo: "uma frase com o objetivo e o prazo total",
+  // Só para vídeo em pé (Reels, TikTok): tire as barras da linha abaixo e desenhe cada cena em 900 x 1200.
+  // formato: "9:16",
   // falas e audios são opcionais, na ordem dos passos de cada etapa.
   etapas: [
     { titulo: "A CONVERSA", prazo: "2 dias", passos: ["o pedido", "as perguntas", "o combinado"],
@@ -536,7 +538,8 @@ for (const cor of [VERDE, LARANJA, AZUL, BRANCO]) {
   el("path", { d: "M0 -1Q1.3 6 .2 13T0 27", fill: "none", stroke: cor, "stroke-width": 3, opacity: .17 }, p);
 }
 
-const LARG = 1400, ALT = 780, VAO = 160, TOPO = 220;
+const RETRATO = projeto.formato === "9:16";
+const LARG = RETRATO ? 900 : 1400, ALT = RETRATO ? 1200 : 780, VAO = 160, TOPO = 220;
 const mundo = el("g", {}, svg);
 const pecas = [], fluxos = [];
 

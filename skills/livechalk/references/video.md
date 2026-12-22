@@ -27,7 +27,9 @@ node scripts/gerar-video.mjs quadro.html --duracao 1:30 --formato 9:16 --musica 
 
 ## O quadro se adapta ao formato
 
-Um quadro só serve para todos os formatos. Não refaça nem duplique o HTML: rode o script de novo com outro `--formato` e outro `--saida`.
+Se o destino já era Reels ou TikTok desde o começo, o quadro nasce em pé (`formato: "9:16"`, em [criar.md](criar.md)) e o script percebe sozinho: não precisa de `--formato`.
+
+Para o quadro normal, um só serve para todos os formatos. Não refaça nem duplique o HTML: rode o script de novo com outro `--formato` e outro `--saida`.
 
 | Formato | Tamanho | O que muda |
 | --- | --- | --- |

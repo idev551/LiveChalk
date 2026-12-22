@@ -66,6 +66,28 @@ Desenhe com `caminho(L.fundo, d, realce)` ou `caminho(L.frente, d, cor)`. Para u
 
 Uma etapa são duas coisas na mesma posição: os dados em `projeto.etapas` (BLOCO 1) e uma função em `desenhos` (BLOCO 2), com 3 passos. Área de 1400 x 780; use x de 20 a 1380 e desenhe entre `y = 100` e `y = 720`. Funções prontas em [componentes.md](componentes.md). Antes de desenhar, reserve uma área para cada grupo e, depois, rode a checagem final de [desenho-a-mao.md](desenho-a-mao.md).
 
+## Quadro em pé (vídeo 9:16)
+
+Use quando a pessoa disse que o destino é **vídeo** para Reels, TikTok, Stories ou Shorts. No BLOCO 1, ligue `formato: "9:16",`. Cada cena passa a ter **900 x 1200**: use x de 30 a 870 e y de 100 a 1140. Os três desenhos do modelo são para tela deitada: troque todos.
+
+- **Empilhe de cima para baixo**, na ordem em que as coisas acontecem: um passo por faixa (y de 100 a 430, de 450 a 780, de 800 a 1140).
+- **Letra grande:** 44 ou mais nos cartões, 64 ou mais na frase principal. É visto no celular.
+- Até 3 elementos por faixa. Seta para baixo no lugar de seta para o lado.
+- Cena animada: `cenaViva(g, 450, 320, "nome", 1.3)` ocupa a largura toda.
+- O primeiro passo tem que prender: comece pela pergunta, pelo problema ou pela cena animada, não por apresentação.
+- Não ponha nada importante fora da área: título e marca o vídeo já coloca no alto.
+
+```js
+(e, q, [p1, p2, p3]) => {
+  cenaViva(q(p1), 450, 340, "corte_novo", 1.3);
+  cartao(q(p2), 60, 640, 780, 130, LARANJA, e.problema, 48);
+  cartao(q(p3), 60, 890, 780, 150, VERDE, e.convite, 52);
+  seta(q(p3, 800), [450, 790, 480, 830, 450, 870], VERDE, bola(p3, VERDE));
+},
+```
+
+Cores: laranja para o problema, verde para a solução. Abra o HTML para a pessoa aprovar; sobra espaço dos lados na tela do computador, e isso é normal. Depois, `gerar-video.mjs` já sai em 1080x1920 sozinho.
+
 ## Cena animada para um nicho sem cena pronta
 
 Quando o assunto não tem cena em `cenasVivas`, crie uma com começo, meio e fim: algo acontece, há uma virada, termina com o resultado. Cole na cópia do projeto, logo **antes** da linha `// ===== BLOCO 2: CENAS`, e use com `cenaViva(g, 700, 390, "corte_novo")`.

@@ -382,6 +382,8 @@ const projeto = {
   marca: "Sua Marca",
   nome: "Nome do projeto",
   resumo: "uma frase com o objetivo e o prazo total",
+  // Só para vídeo em pé (Reels, TikTok): tire as barras da linha abaixo e desenhe cada cena em 900 x 1200.
+  // formato: "9:16",
   // falas e audios são opcionais, na ordem dos passos de cada etapa.
   etapas: [
     { titulo: "A CONVERSA", prazo: "2 dias", passos: ["o pedido", "as perguntas", "o combinado"],
@@ -662,7 +664,8 @@ for (const cor of [VERDE, LARANJA, AZUL, BRANCO]) {
   el("path", { d: "M0 -1Q1.3 6 .2 13T0 27", fill: "none", stroke: cor, "stroke-width": 3, opacity: .17 }, p);
 }
 
-const LARG = 1400, ALT = 780, VAO = 160, TOPO = 220;
+const RETRATO = projeto.formato === "9:16";
+const LARG = RETRATO ? 900 : 1400, ALT = RETRATO ? 1200 : 780, VAO = 160, TOPO = 220;
 const mundo = el("g", {}, svg);
 const pecas = [], fluxos = [];
 
@@ -4581,6 +4584,7 @@ Object.assign(rotulosExtras, { bater: "bater como coração", impacto: "chegar c
 // ADDONS: fim
 // ===== BLOCO 2: CENAS (uma função por etapa, na mesma ordem dos dados) =====
 // Ver references/componentes.md. Área de cada cena: 1400 x 780; desenhe entre y=100 e y=720.
+// Com formato "9:16": 900 x 1200, entre y=100 e y=1140 (references/criar.md, "Quadro em pé").
 const bola = (de, cor, fase = 0) => ({ cor, de, ate: de, fase });
 function cartao(pai, x, y, w, h, cor, frase, tam = 30) {
   caixa(pai, x, y, w, h, cor);
@@ -4653,9 +4657,9 @@ const cenas = projeto.etapas.map((e, i) => {
 const ligacoes = el("g", { class: "cena" }, mundo);
 cenas.slice(1).forEach((b, i) => {
   const a = cenas[i], q = peca(ligacoes, i * 3 + 4);
-  if (a.y !== b.y) seta(q, [a.x + 1135, a.y + 730, a.x + 1220, a.y + ALT + 80, b.x + 1135, b.y - 14], VERDE);
-  else if (b.x > a.x) seta(q, [a.x + 1385, a.y + 390, a.x + 1480, a.y + 340, b.x - 10, b.y + 390], VERDE);
-  else seta(q, [a.x - 10, a.y + 390, a.x - 90, a.y + 340, b.x + LARG + 10, b.y + 390], VERDE);
+  if (a.y !== b.y) seta(q, [a.x + LARG - 265, a.y + ALT - 50, a.x + LARG - 180, a.y + ALT + 80, b.x + LARG - 265, b.y - 14], VERDE);
+  else if (b.x > a.x) seta(q, [a.x + LARG - 15, a.y + ALT / 2, a.x + LARG + 80, a.y + ALT / 2 - 50, b.x - 10, b.y + ALT / 2], VERDE);
+  else seta(q, [a.x - 10, a.y + ALT / 2, a.x - 90, a.y + ALT / 2 - 50, b.x + LARG + 10, b.y + ALT / 2], VERDE);
 });
 const rabiscos = el("g", {}, mundo);
 
@@ -4708,7 +4712,7 @@ function conferirSobreposicoes() {
     const avisar = (no, msg) => avisos.push(`etapa ${i + 1}, passo ${passo(no)}: ${msg}`);
     const cabe = { x1: -10, y1: -10, x2: LARG + 10, y2: ALT + 10 };
     itens.forEach((a, k) => {
-      if (!contem(cabe, a.c)) avisar(a.no, `${a.nome} sai da área da cena (1400 x 780)`);
+      if (!contem(cabe, a.c)) avisar(a.no, `${a.nome} sai da área da cena (${LARG} x ${ALT})`);
       for (const b of itens.slice(k + 1)) {
         if (!cruza(a.c, b.c, 1)) continue;
         if ((a.tipo === "caixa" && contem(a.c, b.c, 3)) || (b.tipo === "caixa" && contem(b.c, a.c, 3))) continue;
@@ -4766,7 +4770,7 @@ const atrasoFinal = passo => Math.max(0, ...pecas.filter(p => p.passo === passo)
 const confetes = el("g", { "pointer-events": "none", "aria-hidden": "true" }, cenas[cenas.length - 1].g);
 confetes.style.setProperty("--inicio", `${atrasoFinal(TOTAL) + 1250}ms`);
 for (let i = 0; i < 18; i++) {
-  el("path", { class: "confete", d: amao(retangulo(60 + i * 75, 738, 7, 14, 2), { fechar: true }),
+  el("path", { class: "confete", d: amao(retangulo(60 + i * (LARG - 125) / 17, ALT - 42, 7, 14, 2), { fechar: true }),
     fill: [VERDE, AZUL, LARANJA][i % 3], style: `--vez:${i * 137 % 400}ms;--vento:${i % 2 ? -10 : 10}px` }, confetes);
 }
 

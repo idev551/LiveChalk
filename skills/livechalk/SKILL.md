@@ -11,6 +11,7 @@ Ajuda a **estudar e apresentar**. Entrega principal: **um arquivo HTML** que abr
 
 Pergunte tudo numa só mensagem, usando a mensagem pronta de `references/perguntas-iniciais.md` (inclui o que falta do passo 1). Ela precisa perguntar:
 
+- **primeiro de tudo: vai ser apresentação, vídeo ou os dois?** Se vídeo, onde vai postar e quanto tempo. Isso decide se o quadro nasce deitado ou em pé (9:16), então resolva antes de desenhar;
 - se a pessoa já tem material sobre o que vai apresentar (PDF, foto, texto, áudio, vídeo), para enviar e o quadro ser criado a partir dele; se não, se quer que você crie um material de estudo;
 - se quer também PDF e/ou áudio.
 
@@ -32,7 +33,11 @@ Antes de desenhar, liste as 2 ou 3 imagens que só fazem sentido naquele nicho (
 
 Teste: cubra os textos. Se ainda dá para adivinhar o nicho pelo desenho, está certo.
 
-## Vídeo: a opção no final
+## Apresentação ou vídeo
+
+- **Só vídeo em pé** (Reels, TikTok, Stories, Shorts): crie já em 9:16, com `formato: "9:16"` no BLOCO 1 e as cenas empilhadas, conforme "Quadro em pé" em `references/criar.md`. Mostre, espere a aprovação e gere o vídeo.
+- **Vídeo deitado** (YouTube, TV, reunião): quadro normal, vídeo em 16:9.
+- **Apresentação, ou os dois:** siga abaixo.
 
 É um projeto só. Primeiro sai a **apresentação**, em que a pessoa controla cada passo. Quando ela aprovar, ofereça uma vez: "Quer também em vídeo? Me diz o tempo, por exemplo 1:30, e onde vai postar". O mesmo quadro se adapta sozinho: 16:9 para YouTube e reunião, 9:16 para Reels e TikTok, 1:1 para feed. Se quiser, siga `references/video.md`. Se ela já pediu vídeo no começo, faça a apresentação, mostre e gere o vídeo dela.
 

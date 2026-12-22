@@ -2,7 +2,7 @@
 // Transforma um quadro pronto em vídeo MP4, no tempo escolhido. Tudo no computador, sem internet.
 //   node gerar-video.mjs quadro.html                       tempo sugerido, calmo
 //   node gerar-video.mjs quadro.html --duracao 90          90 segundos (aceita 1:30)
-//   node gerar-video.mjs quadro.html --formato vertical    horizontal ou 16:9 (1920x1080), vertical ou 9:16 (1080x1920), quadrado ou 1:1 (1080x1080)
+//   node gerar-video.mjs quadro.html --formato vertical    (sem dizer, segue o formato do quadro) horizontal ou 16:9 (1920x1080), vertical ou 9:16 (1080x1920), quadrado ou 1:1 (1080x1080)
 //   node gerar-video.mjs quadro.html --so-tempo            só mostra os tempos, sem gerar
 // Outras opções: --saida arquivo.mp4  --fps 30  --musica trilha.mp3  --volume-musica 0.12  --sem-voz  --sem-marca  --substituir
 // Precisa de Node 22 ou mais novo, ffmpeg e Edge ou Chrome já instalados. Não instala nada.
@@ -66,6 +66,7 @@ function relogioFalso() {
 function filmarDePerto() {
   const W = svg.clientWidth, H = svg.clientHeight, alta = H > W * 1.2;
   // No vertical, o alto e o pé ficam livres para os botões do Reels e do TikTok.
+  const EM_PE_NATIVO = LARG < ALT; // desenhado em pé: a cena já enche a tela, sem precisar chegar perto
   const topo = alta ? 440 : 235, pe = alta ? 300 : 50, lado = 50, LARGURA_MAX = 820, LARGURA_MIN = 640;
   const estilo = document.createElement("style");
   estilo.textContent = `.cena.apagada{opacity:0!important}.perto .titulo-cena{visibility:hidden}
@@ -143,6 +144,7 @@ function filmarDePerto() {
     if (!n) { titular(projeto.nome, projeto.resumo); alvo = geral; return; }
     const i = Math.floor((n - 1) / 3), c = cenas[i];
     titular(`${i + 1}. ${projeto.etapas[i].titulo}`, projeto.etapas[i].prazo);
+    if (EM_PE_NATIVO) { alvo = inteira(c); return; }
     const planos = [];
     for (const p of pecas.filter(p => p.passo === n && caixas.has(p)).sort((a, b) => a.atraso - b.atraso)) {
       const u = planos.at(-1), nova = juntar(u?.caixa, caixas.get(p));
@@ -245,14 +247,18 @@ const relogio = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStar
 
 async function principal() {
   const { values: o, positionals } = parseArgs({ allowPositionals: true, options: {
-    duracao: { type: "string" }, formato: { type: "string", default: "horizontal" }, saida: { type: "string" }, fps: { type: "string", default: "30" },
+    duracao: { type: "string" }, formato: { type: "string" }, saida: { type: "string" }, fps: { type: "string", default: "30" },
     musica: { type: "string" }, "volume-musica": { type: "string", default: "0.12" }, "sem-voz": { type: "boolean" }, "sem-marca": { type: "boolean" },
     "so-tempo": { type: "boolean" }, substituir: { type: "boolean" } } });
   const [quadro] = positionals;
   if (!quadro) sair("Diga o arquivo: node gerar-video.mjs quadro.html --duracao 90");
   if (typeof WebSocket === "undefined") sair("Precisa do Node 22 ou mais novo.");
-  const html = resolve(quadro), tamanho = TAMANHOS[APELIDOS[o.formato] ?? o.formato] ?? sair("Formato: horizontal (16:9), vertical (9:16) ou quadrado (1:1)."), fps = +o.fps, volume = +o["volume-musica"];
+  const html = resolve(quadro);
   if (!existsSync(html)) sair("Não achei " + quadro);
+  // Quadro que nasceu em pé vira vídeo em pé sem precisar pedir.
+  const emPe = /^\s*formato:\s*["']9:16["']/m.test(readFileSync(html, "utf8")), formato = o.formato ?? (emPe ? "vertical" : "horizontal");
+  if (emPe && !["vertical", "9:16"].includes(formato)) console.log("Aviso: este quadro foi desenhado em 9:16; em outro formato vai sobrar tela vazia.");
+  const tamanho = TAMANHOS[APELIDOS[formato] ?? formato] ?? sair("Formato: horizontal (16:9), vertical (9:16) ou quadrado (1:1)."), fps = +o.fps, volume = +o["volume-musica"];
   if (!Number.isInteger(fps) || fps < 10 || fps > 60) sair("Use --fps de 10 a 60.");
   if (!(volume >= 0 && volume <= 1)) sair("Use --volume-musica de 0 a 1.");
   let duracao;
@@ -279,7 +285,7 @@ async function principal() {
       if (!(p.som > 0)) sair(`Não consegui ler o áudio do passo ${i + 1}.`);
     });
     // De perto, o último passo de cada etapa precisa de tempo para a câmera abrir.
-    if (tamanho[1] >= tamanho[0]) passos.forEach((p, i) => { if (i % 3 === 2) p.desenho += 1.6; });
+    if (!emPe && tamanho[1] >= tamanho[0]) passos.forEach((p, i) => { if (i % 3 === 2) p.desenho += 1.6; });
     const { tempos, menor, sugerido } = dividirTempo(passos, duracao);
     if (duracao != null && duracao < menor) sair(`${relogio(duracao)} fica corrido demais. O mínimo para este quadro é ${relogio(menor)}; o tempo calmo é ${relogio(sugerido)}.`);
     const total = duracao ?? tempos.reduce((a, b) => a + b, ABERTURA + FINAL), inicios = [];

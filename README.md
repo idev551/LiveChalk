@@ -431,11 +431,14 @@ With the skill installed, ask in plain language.
 
 Before building, the agent is told to ask, **in a single message**, whatever you have not said yet:
 
-1. What is it for? (studying, school work, lesson, client, brand, team...)
-2. What is the subject?
-3. Do you have material? (PDF, photo, text, audio, video) If not, should it write study material?
-4. What do you want to receive? (board, study sheet as PDF, audio or everything)
-5. Who will you present to and how long do you have?
+1. Is it a presentation, a video, or both? For a video, where will you post it and how long should it be?
+2. What is it for? (studying, school work, lesson, client, brand, team...)
+3. What is the subject?
+4. Do you have material? (PDF, photo, text, audio, video) If not, should it write study material?
+5. Do you want anything else? (study sheet as PDF, narrated audio)
+6. Who is it for, and how long do you have to present?
+
+The first answer changes the drawing: a video for Reels, TikTok or Shorts is drawn upright (9:16) from the start; presentations and YouTube videos stay in 16:9. The video is an MP4 made on your computer and needs Node 22+, `ffmpeg` and Edge or Chrome. Details in [video.md](skills/livechalk/references/video.md) (Portuguese).
 
 For studying or school, it does not ask for brand or prices and offers a presentation type:
 
