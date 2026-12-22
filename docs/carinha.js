@@ -310,7 +310,7 @@
   }
 
   // ----- o que ele fala e mostra -----
-  const FALAS = { "o-que-e": "isso tudo num arquivo só", demo: "clica no quadro e aperta B!", recursos: "olha quanta coisa vem junto", instalar: "é aqui! escolhe só um jeito", pedir: "troca o que tá entre [ ]", english: "hello!" };
+  const FALAS = { "o-que-e": "isso tudo num arquivo só", demo: "clica no quadro e aperta B!", video: "e no final vira vídeo!", recursos: "olha quanta coisa vem junto", instalar: "é aqui! escolhe só um jeito", pedir: "troca o que tá entre [ ]", english: "hello!" };
   function chegada(c) {
     if (tarefa || dentro) return;
     const secao = c.no.closest("section[id]")?.id;

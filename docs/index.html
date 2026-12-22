@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LiveChalk: quadros animados em um arquivo HTML</title>
-<meta name="description" content="Skill para o seu agente de IA criar quadros animados em um único arquivo HTML, para apresentar ao vivo, sem internet.">
+<meta name="description" content="Skill para o seu agente de IA criar quadros animados em um único arquivo HTML, para apresentar ao vivo, sem internet, e transformar em vídeo MP4 deitado ou em pé.">
 <style>
   :root { --fundo:#030806; --vidro:#08100c; --linha:#1d3227; --texto:#e8efe9; --suave:#9db3a6; --verde:#4ade80; --laranja:#f59e42; --azul:#60a5fa;
     --mao:"Segoe Print","Ink Free","Comic Sans MS",cursive; color-scheme:dark; }
@@ -46,6 +46,9 @@
   figure { padding:8px; }
   figure img { border-radius:8px; width:100%; }
   figcaption { color:var(--suave); font-size:14px; padding:8px 6px 2px; }
+  .videos { display:grid; grid-template-columns:minmax(0, 2.9fr) minmax(0, 1fr); gap:14px; align-items:start; margin-top:20px; }
+  .videos video { display:block; width:100%; height:auto; border-radius:8px; background:var(--fundo); }
+  @media (max-width:640px) { .videos { grid-template-columns:1fr; } .videos figure:last-child { width:min(100%, 300px); margin:0 auto; } }
   .demo { width:100%; height:min(620px, 75vh); min-height:420px; border:1.5px solid var(--linha); border-radius:14px; background:var(--fundo); margin-top:16px; }
   kbd { border:1px solid var(--linha); border-bottom-width:3px; border-radius:6px; padding:0 6px; background:var(--vidro); font:13px ui-monospace,Consolas,monospace; }
   .codigo { position:relative; margin:12px 0; min-width:0; }
@@ -75,6 +78,7 @@
     <strong>Live<span>Chalk</span></strong>
     <a href="#o-que-e">O que é</a>
     <a href="#demo">Demonstração</a>
+    <a href="#video">Vídeo</a>
     <a href="#recursos">Recursos</a>
     <a href="#instalar">Instalar</a>
     <a href="#pedir">Como pedir</a>
@@ -87,7 +91,7 @@
   <header>
     <img src="banner.svg" width="1200" height="360" alt="LiveChalk: quadros animados em um único arquivo HTML">
     <h1>Um arquivo HTML. <em>Offline, editável</em> e apresentado ao vivo.</h1>
-    <p class="lead">Quem monta o quadro é o agente de IA que você já usa. Você abre no navegador, avança passo a passo e rabisca por cima durante a conversa.</p>
+    <p class="lead">Quem monta o quadro é o agente de IA que você já usa. Você abre no navegador, avança passo a passo e rabisca por cima durante a conversa. No final, se quiser, a mesma apresentação vira vídeo.</p>
     <div class="botoes">
       <a class="botao cheio" href="#demo">Ver a demonstração</a>
       <a class="botao" href="animacoes.html">Ver as animações</a>
@@ -98,6 +102,7 @@
       <li>✏️ visual desenhado à mão</li>
       <li>📄 quadro sem bibliotecas</li>
       <li>📡 abre sem internet</li>
+      <li>🎥 vira vídeo 16:9 e 9:16</li>
       <li>⚖️ uso livre, sem revenda</li>
     </ul>
   </header>
@@ -120,6 +125,19 @@
     <iframe class="demo" src="demo.html" title="Demonstração do LiveChalk: quadro de uma padaria fictícia" loading="lazy" allow="fullscreen; clipboard-write"></iframe>
   </section>
 
+  <section id="video">
+    <h2>A apresentação também vira vídeo</h2>
+    <p>Você apresenta, gosta do resultado e pede o vídeo no final. Ou já começa dizendo que é para vídeo: o agente pergunta logo no início. Sai um MP4 calmo, <strong>no tempo que você escolher</strong>, com voz ou música se você tiver o áudio.</p>
+    <div class="videos">
+      <figure><video src="video/deitado.mp4" poster="video/deitado.webp" width="1280" height="720" controls muted loop playsinline preload="none" aria-label="Trecho do quadro da padaria em vídeo deitado, sem som"></video><figcaption><strong>16:9</strong> · YouTube, TV e reunião</figcaption></figure>
+      <figure><video src="video/em-pe.mp4" poster="video/em-pe.webp" width="720" height="1280" controls muted loop playsinline preload="none" aria-label="O mesmo quadro em vídeo em pé, sem som"></video><figcaption><strong>9:16</strong> · Reels, Stories e TikTok</figcaption></figure>
+    </div>
+    <p>É o mesmo quadro nos dois: no vídeo em pé, a câmera chega perto sozinha. Se for só para Reels ou TikTok, o quadro já nasce em pé.</p>
+    <div class="codigo"><pre class="quebra"><code>Use o LiveChalk e faça um vídeo de [1 minuto] sobre [como funciona a minha barbearia] para [Reels].
+Mostre o quadro para eu aprovar antes de gerar o vídeo.</code></pre><button type="button" class="copiar">copiar</button></div>
+    <p>O vídeo é feito no seu computador, por um agente que rode comandos (Claude Code ou Codex, por exemplo). Precisa de Node 22 ou mais novo, <code>ffmpeg</code> e Edge ou Chrome. Testado no Windows; Mac e Linux ainda não.</p>
+  </section>
+
   <section id="recursos">
     <h2>Recursos</h2>
     <div class="grade">
@@ -131,7 +149,8 @@
       <div class="cartao"><h3>🔊 Voz (L)</h3><p>Toca a sua gravação ou uma voz gerada por um serviço, como a ElevenLabs. Precisa desse áudio. O plano gratuito dela não permite uso comercial.</p></div>
       <div class="cartao"><h3>🏋️ Bonecos em ação</h3><p>Escrevem, puxam a seta, apresentam, agacham, levantam barra e mais. O seu agente também pode criar ações novas. <a href="cenas-nichos.html">Ver as cenas por nicho</a> (10 ao vivo; as 50 chegam na instalação).</p></div>
       <div class="cartao"><h3>▶️ Automático (A)</h3><p>Avança sozinho e espera a narração terminar.</p></div>
-      <div class="cartao"><h3>❓ Perguntas iniciais</h3><p>O agente pergunta o que falta em uma mensagem só: aula, seminário, revisão, linha do tempo, comparação, processo ou projeto de cliente.</p></div>
+      <div class="cartao"><h3>🎥 Vídeo</h3><p>A apresentação pronta vira MP4 em 16:9, 9:16 ou quadrado, no tempo que você escolher. <a href="#video">Ver os exemplos</a>.</p></div>
+      <div class="cartao"><h3>❓ Perguntas iniciais</h3><p>O agente pergunta o que falta em uma mensagem só: apresentação ou vídeo, aula, seminário, revisão, linha do tempo, comparação, processo ou projeto de cliente.</p></div>
       <div class="cartao"><h3>📚 Estudo e áudio</h3><p>Folha de estudo com PDF, áudio narrado e transcrição local de áudio ou vídeo.</p></div>
     </div>
   </section>
@@ -302,7 +321,7 @@ Atualize o desenho se for preciso. Não mexa no motor.</code></pre><button type=
 
   <section id="english" lang="en">
     <h2>In English</h2>
-    <p>LiveChalk is a skill that lets the AI agent you already use build an animated whiteboard as <strong>a single HTML file</strong>: it opens without internet, you can edit it, and you present it live. It has speaker notes, voice narration from your own audio files, a stamp library and a presentation mode. The template interface is in Portuguese; the skill tells the agent to translate it.</p>
+    <p>LiveChalk is a skill that lets the AI agent you already use build an animated whiteboard as <strong>a single HTML file</strong>: it opens without internet, you can edit it, and you present it live. It has speaker notes, <a href="#video">MP4 video export</a> (16:9, 9:16 or square, in the length you choose), voice narration from your own audio files, a stamp library and a presentation mode. The template interface is in Portuguese; the skill tells the agent to translate it.</p>
     <p>Free for any use, including commercial, but <strong>no resale</strong>. It is not MIT and not open source.</p>
     <p class="botoes" style="justify-content:flex-start">
       <a class="botao" href="https://github.com/idev551/LiveChalk/blob/main/README.md">English README</a>
@@ -328,6 +347,18 @@ document.querySelectorAll(".copiar").forEach(botao => botao.addEventListener("cl
   setTimeout(() => botao.textContent = "copiar", 2000);
 }));
 function abrirMetodo() { const d = location.hash && document.getElementById(location.hash.slice(1)); if (d && d.tagName === "DETAILS") d.open = true; }
+// Os vídeos tocam sozinhos só quando aparecem, sem som, e nunca para quem pede menos movimento.
+if (!matchMedia("(prefers-reduced-motion:reduce)").matches && "IntersectionObserver" in window) {
+  const olho = new IntersectionObserver(lista => lista.forEach(({ target: v, isIntersecting }) => {
+    if (isIntersecting) { if (!v.dataset.parado) v.play().catch(() => {}); }
+    else if (!v.paused) { v.dataset.saiu = "1"; v.pause(); }
+  }), { threshold: .35 });
+  document.querySelectorAll(".videos video").forEach(v => {
+    v.addEventListener("pause", () => { if (v.dataset.saiu) delete v.dataset.saiu; else v.dataset.parado = "1"; });
+    v.addEventListener("play", () => { delete v.dataset.parado; });
+    olho.observe(v);
+  });
+}
 addEventListener("hashchange", abrirMetodo);
 abrirMetodo();
 </script>

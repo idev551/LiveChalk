@@ -10,7 +10,7 @@
 ![Sem bibliotecas no quadro](https://img.shields.io/badge/quadro-sem%20bibliotecas-e8efe9)
 [![Formato Agent Skills](https://img.shields.io/badge/formato-Agent%20Skills-7c6cf0)](https://agentskills.io)
 
-[Começar](#comecar) · [Instalar](#instalar) · [Usar](#usar) · [Pedir](#pedir) · [Estudo e áudio](#estudo) · [Editar](#editar) · [Problemas](#problemas) · [Licença](#licenca)
+[Começar](#comecar) · [Instalar](#instalar) · [Usar](#usar) · [Pedir](#pedir) · [Vídeo](#video) · [Estudo e áudio](#estudo) · [Editar](#editar) · [Problemas](#problemas) · [Licença](#licenca)
 
 </div>
 
@@ -25,6 +25,14 @@
 | <img src="docs/img/visao.png" alt="Visão geral com seis etapas ligadas por setas"> | <img src="docs/img/biblioteca.png" alt="Biblioteca de emojis, ícones e animações"> | <img src="docs/img/roteiro.png" alt="Roteiro com a fala atual, a próxima e o cronômetro"> |
 
 Os prints são do [exemplo da padaria](exemplos/site-de-padaria.html), um projeto fictício.
+
+<div align="center">
+
+**🎥 A mesma apresentação também vira vídeo**, deitado (16:9) ou em pé (9:16), no tempo que você escolher.
+
+<a href="https://idev551.github.io/LiveChalk/#video"><img src="docs/video/exemplo.gif" alt="O mesmo quadro da padaria em vídeo deitado e em vídeo em pé, lado a lado" width="92%"></a>
+
+</div>
 
 ## ✨ O que tem
 
@@ -41,6 +49,7 @@ Os prints são do [exemplo da padaria](exemplos/site-de-padaria.html), um projet
 | 🏋️ | Bonecos em ação | escrevem, puxam a seta, apresentam, agacham, levantam barra, correm e mais (aba **Bonecos**, tecla `B`) |
 | 🧩 | Criar mais | o seu agente cria ações, ícones, animações, cenas e roteiros com o [guia de criação](skills/livechalk/references/criar.md) |
 | ▶️ | Automático (`A`) | avança sozinho |
+| 🎥 | [Vídeo](#video) | a apresentação vira MP4 em 16:9, 9:16 ou quadrado, no tempo que você escolher |
 | 📚 | Estudo | folha de estudo, PDF, áudio e transcrição |
 
 <a name="comecar"></a>
@@ -429,11 +438,12 @@ Com a skill instalada, peça em português normal.
 
 Antes de criar, o agente é instruído a perguntar, **em uma mensagem só**, o que você ainda não disse:
 
-1. É para quê? (estudar, trabalho, aula, cliente, marca, equipe...)
-2. Qual o assunto?
-3. Você tem material? (PDF, foto, texto, áudio, vídeo) Se não, quer que ele crie um para estudar?
-4. O que quer receber? (quadro, folha de estudo em PDF, áudio ou tudo)
-5. Para quem vai apresentar e quanto tempo tem?
+1. Vai ser apresentação, vídeo ou os dois? Se for vídeo, onde vai postar e quanto tempo?
+2. É para quê? (estudar, trabalho, aula, cliente, marca, equipe...)
+3. Qual o assunto?
+4. Você tem material? (PDF, foto, texto, áudio, vídeo) Se não, quer que ele crie um para estudar?
+5. Quer mais alguma coisa junto? (folha de estudo em PDF, áudio narrado)
+6. Para quem é, e quanto tempo você tem para apresentar?
 
 Para estudo ou escola, ele não pede marca nem preço e oferece um tipo de apresentação:
 
@@ -463,6 +473,13 @@ Marca: [sua marca]. Objetivo: [receber pedidos pelo WhatsApp].
 Etapas e prazos: [conversa, 2 dias; conteúdo, 5 dias; design, 5 dias; construção, 8 dias; entrega, 1 dia].
 Linguagem simples, sem termos técnicos. Não invente preço nem prazo: marque CONFIRMAR.
 Salve como [quadro-padaria.html].
+```
+
+**Vídeo para Reels ou TikTok**
+
+```text
+Use o LiveChalk e faça um vídeo de [1 minuto] sobre [como funciona a minha barbearia] para [Reels].
+Mostre o quadro para eu aprovar antes de gerar o vídeo.
 ```
 
 **Seminário a partir de um PDF**
@@ -526,6 +543,32 @@ Salve a resposta como `quadro.html`. Os scripts de áudio e transcrição não r
 </details>
 
 **Depois de receber:** avance todos os passos antes de apresentar e confira textos, nomes, prazos e valores.
+
+<a name="video"></a>
+
+## 🎥 Vídeo
+
+Apresente primeiro e peça o vídeo no final, ou diga logo no começo que é para vídeo.
+
+| Formato | Para onde | O que muda |
+|---|---|---|
+| `16:9` | YouTube, TV, reunião | a etapa inteira aparece |
+| `9:16` | Reels, Stories, Shorts, TikTok | a câmera chega perto do que entra em cada passo; se for só para isso, o quadro já nasce em pé |
+| `1:1` | feed | como o 9:16, com menos altura |
+
+O agente faz tudo. Na mão, dentro da pasta da skill:
+
+```bash
+node scripts/gerar-video.mjs quadro.html --duracao 1:30
+node scripts/gerar-video.mjs quadro.html --duracao 1:30 --formato 9:16 --saida quadro-em-pe.mp4
+```
+
+- **Tempo:** abaixo do mínimo para ler com calma, ele recusa e sugere outro. `--so-tempo` mostra as contas sem gerar.
+- **Som:** entra a voz que o quadro já tiver e, com `--musica trilha.mp3`, uma música sua ou de licença livre.
+- **Precisa de:** Node 22 ou mais novo, `ffmpeg` e Edge ou Chrome. Nada vai para a internet.
+- **Testado** no Windows 11, com áudio de teste. Mac, Linux e voz real: **não testados**.
+
+Mais detalhes em [video.md](skills/livechalk/references/video.md).
 
 <a name="estudo"></a>
 

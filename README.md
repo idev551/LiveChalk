@@ -10,7 +10,7 @@
 ![No libraries in the board](https://img.shields.io/badge/board-no%20libraries-e8efe9)
 [![Agent Skills format](https://img.shields.io/badge/format-Agent%20Skills-7c6cf0)](https://agentskills.io)
 
-[Start](#start) · [Install](#install) · [Use](#use) · [Ask](#ask) · [Study and audio](#study) · [Edit](#edit) · [Problems](#problems) · [License](#license)
+[Start](#start) · [Install](#install) · [Use](#use) · [Ask](#ask) · [Video](#video) · [Study and audio](#study) · [Edit](#edit) · [Problems](#problems) · [License](#license)
 
 </div>
 
@@ -28,6 +28,14 @@ The screenshots show the [bakery example](exemplos/site-de-padaria.html), a fict
 
 > **About language:** the template interface and the code names are in Portuguese. The skill tells the agent to translate the interface and the board into your language. Button names below are the Portuguese ones.
 
+<div align="center">
+
+**🎥 The same presentation also becomes a video**, wide (16:9) or upright (9:16), in the length you choose.
+
+<a href="https://idev551.github.io/LiveChalk/#video"><img src="docs/video/exemplo.gif" alt="The same bakery board as a wide video and as an upright video, side by side" width="92%"></a>
+
+</div>
+
 ## ✨ Features
 
 | | Feature | Summary |
@@ -43,6 +51,7 @@ The screenshots show the [bakery example](exemplos/site-de-padaria.html), a fict
 | 🏋️ | Acting stick figures | write, pull an arrow, present, squat, lift, run and more (**Bonecos** tab, key `B`) |
 | 🧩 | Make your own | your agent can add actions, icons, animations, scenes and scripts with the [creation guide](skills/livechalk/references/criar.md) (in Portuguese) |
 | ▶️ | Auto (`A`) | advances by itself |
+| 🎥 | [Video](#video) | the presentation becomes an MP4 in 16:9, 9:16 or square, in the length you choose |
 | 📚 | Study | study sheet, PDF, audio and transcription |
 
 <a name="start"></a>
@@ -438,7 +447,7 @@ Before building, the agent is told to ask, **in a single message**, whatever you
 5. Do you want anything else? (study sheet as PDF, narrated audio)
 6. Who is it for, and how long do you have to present?
 
-The first answer changes the drawing: a video for Reels, TikTok or Shorts is drawn upright (9:16) from the start; presentations and YouTube videos stay in 16:9. The video is an MP4 made on your computer and needs Node 22+, `ffmpeg` and Edge or Chrome. Details in [video.md](skills/livechalk/references/video.md) (Portuguese).
+The first answer changes the drawing: a video for Reels, TikTok or Shorts is drawn upright (9:16) from the start; presentations and YouTube videos stay in 16:9. See [Video](#video).
 
 For studying or school, it does not ask for brand or prices and offers a presentation type:
 
@@ -468,6 +477,13 @@ Brand: [your brand]. Goal: [get orders by message].
 Stages and timing: [conversation, 2 days; content, 5 days; design, 5 days; build, 8 days; launch, 1 day].
 Plain language, no jargon. Do not make up prices or dates: mark them CONFIRMAR.
 Write the board and its interface in English. Save it as [bakery-board.html].
+```
+
+**Video for Reels or TikTok**
+
+```text
+Use LiveChalk to make a [1-minute] video about [how my barbershop works] for [Reels], in English.
+Show me the board for approval before generating the video.
 ```
 
 **Seminar from a PDF**
@@ -532,6 +548,32 @@ Save the answer as `board.html`. The audio and transcription scripts do not run 
 </details>
 
 **After you get it:** go through every step before presenting and check texts, names, dates and amounts.
+
+<a name="video"></a>
+
+## 🎥 Video
+
+Present first and ask for the video at the end, or say from the start that it is for video.
+
+| Format | Where | What changes |
+|---|---|---|
+| `16:9` | YouTube, TV, meetings | the whole stage is visible |
+| `9:16` | Reels, Stories, Shorts, TikTok | the camera moves close to what enters in each step; if that is the only goal, the board is drawn upright from the start |
+| `1:1` | feed | like 9:16, with less height |
+
+The agent does it all. By hand, inside the skill folder:
+
+```bash
+node scripts/gerar-video.mjs board.html --duracao 1:30
+node scripts/gerar-video.mjs board.html --duracao 1:30 --formato 9:16 --saida board-upright.mp4
+```
+
+- **Length (`--duracao`):** below the minimum for calm reading, it refuses and suggests another. `--so-tempo` shows the timing without generating.
+- **Sound:** uses the voice already in the board and, with `--musica track.mp3`, your own or freely licensed music.
+- **Needs:** Node 22 or newer, `ffmpeg`, and Edge or Chrome. Nothing is sent to the internet.
+- **Tested** on Windows 11 with test audio. Mac, Linux and real voice: **not tested**.
+
+More in [video.md](skills/livechalk/references/video.md) (Portuguese).
 
 <a name="study"></a>
 
