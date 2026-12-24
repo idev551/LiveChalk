@@ -93,7 +93,7 @@ const apresentador = (() => {
       const bate = 1.18, s = t < bate ? t : t < bate + .1 ? bate : t - .1; let b = ir(t, 0, .55, CASA, L + 12, 0); b.dir = 1;
       if (t > .55) { const c = k(t, .55, .8) * (1 - k(t, .8, .9)); b = parado(L + 12, t); b.h -= 26 * c; b.inc = .3 * c; b.m1 = corda(-20, 55); }
       if (s > .8) { const v = k(s, .8, bate, reto), x = mix(L + 12, L + 165, v), h = 78 + 74 * sin(PI / 2 * v), q = PISO - h; b = fundir(b, { x, h, dir: 1, inc: -.75 * v, cab: .35 * v, m1: corda(-26, 34), m2: corda(38, 6), p1: [mix(L + 26, L + 218, v), mix(PISO, B + 3, v)], p2: [mix(L - 2, x + 12, v), mix(PISO, q + 60, v)] }, k(s, .8, .95)); }
-      if (s > bate) { const v = k(s, bate, 1.6, reto), x = mix(L + 165, CASA, v), cai = { x, h: mix(152, 60, v * v), dir: 1, inc: mix(-.75, .25, v), cab: 0, m1: corda(20, mix(34, -30, sin(PI * v))), m2: corda(-34, mix(6, -20, v)), p1: [mix(L + 218, x + 16, v), mix(B + 3, PISO, v)], p2: [mix(L + 177, x - 16, v), mix(PISO - 92, PISO, v)] }; b = fundir(cai, parado(CASA, t), k(s, 1.62, 1.85)); }
+      if (s > bate) { const v = k(s, bate, 1.6, reto), x = mix(L + 165, CASA, v), troca = k(v, 0, .3), cai = { x, h: mix(152, 60, v * v), dir: 1, inc: mix(-.75, .25, v), cab: mix(.35, 0, troca), m1: corda(mix(-26, 20, troca), mix(34, -30, sin(PI * v))), m2: corda(mix(38, -34, troca), mix(6, -20, v)), p1: [mix(L + 218, x + 16, v), mix(B + 3, PISO, v)], p2: [mix(L + 177, x - 16, v), mix(PISO - 92, PISO, v)] }; b = fundir(cai, parado(CASA, t), k(s, 1.62, 1.85)); }
       if (t > 2.05 && t < 2.42) { b.olho = [.5, -1]; b.cab = -.25; }
       b = fundir(b, { ...b, m1: corda(14, 28), m2: corda(24, 34), inc: -.08 }, k(t, 2.6, 2.8) * (1 - k(t, 3.05, 3.3)));
       const v = k(t, bate + .1, 2.0, reto);
@@ -123,7 +123,7 @@ const apresentador = (() => {
     } },
     cair: { dur: 6.5, pronto: 5.65,  em(t) {
       const bate = 3.35, x = CX; let b = t < 1.15 ? ir(t, 0, 1.1, CASA, x, .4) : parado(x, t); const ct = corda(50, 4 + 10 * (pulso(t, 1.35, 1.5) + pulso(t, 1.75, 1.9) + pulso(t, 2.05, 2.2)));
-      b = fundir(b, { ...b, m1: ct }, k(t, 1.05, 1.3) * (1 - k(t, 2.4, 2.55))); if (t > 2.45) b = fundir(b, { ...parado(x, t), m1: corda(24, -34), cab: .12 }, k(t, 2.45, 2.65)); if (t > 2.95) { b.cab = -.35; b.olho = [0, -1.1]; b.m1 = corda(36, -40); b.m2 = corda(-36, -40); b.h = 78 - 22 * k(t, 3.1, 3.3); }
+      b = fundir(b, { ...b, m1: ct }, k(t, 1.05, 1.3) * (1 - k(t, 2.4, 2.55))); if (t > 2.45) b = fundir(b, { ...parado(x, t), m1: corda(24, -34), cab: .12 }, k(t, 2.45, 2.65)); if (t > 2.95) b = fundir(b, { ...b, cab: -.35, olho: [0, -1.1], m1: corda(36, -40), m2: corda(-36, -40), h: 78 - 22 * k(t, 3.1, 3.3) }, k(t, 2.95, 3.07));
       const G = VAO_CHAO, sobe = .3 * k(t, 4.5, 4.75) + .7 * k(t, 4.9, 5.3); let ny = mix(ALTO - B - 40, G, k(t, 3.0, bate, entra)); if (t > bate) ny = G - 6 * pulso(t, bate, bate + .15) + (t > 3.9 && t < 4.5 ? 2.5 * sin(t * 70) : 0); if (t > 4.5) ny = mix(G, 6, sobe); if (t > 5.4) ny = 6 - 26 * pulso(t, 5.4, 5.65) - 6 * k(t, 5.5, 5.65);
       if (t > bate) { const borda = B + ny + 4, vao = PISO - borda, h = lim(vao - 52 - TRONCO, 16, 78), tv = lim((vao - 52 - h) / TRONCO, -.1, 1), seg = { x: x + (t < 5.3 && sobe > 0 ? 2 * sin(t * 45) : 0), h, dir: 1, inc: acos(tv), cab: -acos(tv) * .75, m1: [x + 40, borda], m2: [x + 4, borda], p1: [x + 26, PISO], p2: [x - 26, PISO], dor: t < 5.3 }; b = t > 5.45 ? fundir(seg, parado(x, t), k(t, 5.45, 5.7)) : seg; }
       if (t > 5.75) { b = ir(t, 5.75, 6.45, x, CASA); if (t > 6.42) b.dir = 1; }
@@ -132,7 +132,7 @@ const apresentador = (() => {
     } },
     girar: { dur: 3.4, pronto: 2.05,  em(t) {
       const bate = .82, x = CX - 50; let b = t < .5 ? ir(t, 0, .5, CASA, x - 20, .8) : parado(x - 20, t);
-      if (t > .5) { const v = pulso(t, .55, 1.12); b.h += 34 * v - 24 * pulso(t, .45, .62); b.p1 = [b.x + 14, PISO - 34 * v]; b.p2 = [b.x - 14, PISO - 26 * v]; b = fundir(b, { ...b, m1: t < bate ? corda(-30, -30) : corda(48, -52) }, k(t, .5, .65) * (1 - k(t, 1.2, 1.4))); b.olho = [.3, -1]; }
+      if (t > .5) { const v = pulso(t, .55, 1.12), tapa = k(t, bate - .08, bate); b.h += 34 * v - 24 * pulso(t, .5, .62); b.p1 = [b.x + 14, PISO - 34 * v]; b.p2 = [b.x - 14, PISO - 26 * v]; b = fundir(b, { ...b, m1: corda(mix(-30, 48, tapa), mix(-30, -52, tapa)) }, k(t, .5, .65) * (1 - k(t, 1.2, 1.4))); b.olho = [.3, -1]; }
       if (t > 1.3) b = fundir(b, { ...parado(x - 20, t), cab: .12 * sin(t * 9), olho: [sin(t * 9), -.6] }, k(t, 1.3, 1.45)); if (t > 2.3) { b = ir(t, 2.3, 3.2, x - 20, CASA, .3); if (t > 3.15) b.dir = 1; }
       const ang = 3 * PI * k(t, bate, 2, sai), c = abs(cos(ang)), virou = ang > PI / 2;
       return { velho: virou ? null : { sx: c }, novo: virou ? { sx: c } : null, b, y: tremer(t, bate, 9), fx: [estouro(x + 30, B + 6, bate, 1.1)(t)] };
@@ -229,6 +229,7 @@ const apresentador = (() => {
   const poseEm = (q, s) => s < 0 ? ir(s + ENTRADA * RITMO, 0, ENTRADA * RITMO, FE - 60, CASA, 1) : q.em(s).b;
   function quadro(agora) {
     if (!acao) return;
+    if (reduzir.matches) { entregar(); encerrar(); return; } // ligaram "menos movimento" no meio do truque
     const seg = max(0, agora - acao.inicio) / 1000, q = truques[acao.nome], bruto = (seg - ENTRADA) * RITMO, s = min(q.dur, bruto);
     if (!acao.entregue && bruto >= q.pronto) entregar();
     if (acao?.entregue && agora - acao.quando > 950) { encerrar(); return; }

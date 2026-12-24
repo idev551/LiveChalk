@@ -39,12 +39,13 @@
       return (t, s) => {
         const morde = ir(t, .36, .39), puxa = ir(t, .46, .56, "entra2"), voo = ir(t, .54, .68, "lin"), luta = janela(t, .37, .39, .5, .55), feliz = ir(t, .69, .74);
         const j = quem(emPe(mistura([48, -112 - 26 * puxa], [36, -194], feliz), mistura([34, -100 - 20 * puxa], [-32, -192], feliz), { tronco: -.18 * (luta + puxa) * (1 - feliz) + .05, boca: feliz > .5 ? "aberto" : luta > .3 ? "esforco" : "sorriso", cabeca: .05 }), 150, 194 - 12 * feliz * Math.abs(sen(s * 5)));
-        const m = quem.em(j.bracos[0].mao), base = feliz > .3 ? [176, 128] : m, ponta = [base[0] + 142 - 34 * puxa - 12 * luta, base[1] - 74 - 30 * puxa + 26 * luta + 4 * sen(s * 26) * luta];
+        const m = quem.em(j.bracos[0].mao), base = mistura(m, [176, 128], Math.min(1, feliz * 2)), ponta = [base[0] + 142 - 34 * puxa - 12 * luta, base[1] - 74 - 30 * puxa + 26 * luta + 4 * sen(s * 26) * luta];
         vara.setAttribute("d", `M${p1([base[0] - 22, base[1] + 14])}Q${p1([base[0] + 74, base[1] - 58])} ${p1(ponta)}`);
         const fx = 368 + 9 * sen(s * 19) * luta, fy = mistura(286, 262, luta) + 5 * sen(s * 2), b = [mistura(fx, 38, voo), mistura(fy, 146, voo) - 150 * 4 * voo * (1 - voo) * .9 - 40 * puxa * (1 - voo)];
-        const solto = voo >= 1, ip = solto ? [ponta[0] + 5 * sen(s * 3), ponta[1] + 70] : b; pos(isca, ip[0], ip[1] - (morde ? 18 : 0), 4 * sen(s * 2.4));
-        linha.setAttribute("d", `M${p1(ponta)}Q${p1([(ponta[0] + ip[0]) / 2, Math.max(ponta[1], ip[1] - 40)])} ${p1([ip[0], ip[1] - (morde ? 32 : 14)])}`);
-        const vem = ir(t, .1, .36); pos(pego, solto ? 38 : morde ? b[0] - 6 : mistura(690, 402, vem), solto ? 156 : morde ? b[1] + 22 : 318 + 8 * sen(s * 3), solto ? 90 + 7 * sen(s * 9) : morde ? -60 + 320 * voo + 9 * sen(s * 30) * luta : 0, morde ? 1 : -1, 1);
+        const solto = ir(t, .68, .74), ip = mistura(b, [ponta[0] + 5 * sen(s * 3), ponta[1] + 70], solto); pos(isca, ip[0], ip[1] - 18 * morde, 4 * sen(s * 2.4));
+        linha.setAttribute("d", `M${p1(ponta)}Q${p1([(ponta[0] + ip[0]) / 2, Math.max(ponta[1], ip[1] - 40)])} ${p1([ip[0], ip[1] - 14 - 18 * morde])}`);
+        const vem = ir(t, .1, .36); // o peixe vira para a isca ao morder e chega ao balde já de cabeça para baixo
+        pos(pego, mistura(mistura(690, 402, vem), b[0] - 6 + 6 * voo, morde), mistura(318 + 8 * sen(s * 3), b[1] + 22 - 12 * voo, morde), (-60 + 510 * voo + 9 * sen(s * 30) * luta) * morde + 7 * sen(s * 9) * solto, mistura(-1, 1, morde), 1);
         cardume.forEach(([p, x, y, i]) => pos(p, x + 90 * sen(s * .7 + i * 2), y + 5 * sen(s * 2 + i), 0, cos(s * .7 + i * 2) > 0 ? 1 : -1, 1)); ondas.forEach((o, i) => pos(o, (i ? -1 : 1) * 30 * sen(s * .7), 230 + 7 * i));
         agua.forEach((a, k) => { const q = ir(t, .54, .62, "lin"); pos(a, 368 + (k - 2) * 34 * q, 230 - 190 * q * (1 - q) * (1.4 - .2 * Math.abs(k - 2)), (k - 2) * 20); ver(a, q > 0 && q < 1 ? 1 : 0); });
         const cai = janela(t, .68, .69, .7, .75); pos(balde, 38, 195, 6 * sen(s * 40) * cai, 1 + .1 * cai, 1 - .1 * cai); grito(ir(t, .69, .75, "passa"), -4);
@@ -67,7 +68,7 @@
         const corre = ir(t, .1, .62, "lin"), fim = ir(t, .66, .73, "passa"), f1 = limitar(fim, 0, 1), notas = [corre * .46 + .04 * sen(corre * 9), corre ** 1.7];
         fones.forEach((o, i) => { const toque = Math.max(0, sen(s * (i ? 9 : 5))) * (corre > 0 && corre < 1); pos(o.f, o.x, 222 + (i ? 0 : 16 * f1), i ? 2 * sen(s * 3) * f1 : -7 * f1, i ? 1 + .06 * f1 : 1 - .16 * f1); ver(o.f, i ? 1 : 1 - .6 * f1); pos(o.m, 0, 0, 0, 1 + .05 * toque);
           const v = limitar(notas[i], 0, 1); o.nivel.setAttribute("y", fmt(200 - 200 * v)); o.nivel.setAttribute("height", fmt(200 * v)); escreve(o.n, milhar(v * 1240)); });
-        cliques.forEach((c, k) => { const i = k % 4 ? 1 : 0, u = frac(s * .8 + k / 12), lado = k % 2 ? 1 : -1; pos(c, fones[i].x + lado * (70 + 16 * sen(u * 7 + k)), 260 - 170 * u, 0, .6 + .5 * u); ver(c, sen(Math.PI * u) * (corre > 0 && corre < 1)); });
+        cliques.forEach((c, k) => { const i = k % 4 ? 1 : 0, u = frac(s * .8 + k / 12), lado = k % 2 ? 1 : -1; pos(c, fones[i].x + lado * (70 + 16 * sen(u * 7 + k)), 260 - 170 * u, 0, .6 + .5 * u); ver(c, sen(Math.PI * u) * janela(t, .1, .13, .59, .62)); });
         cresce(rei, 470, 82 - 60 * (1 - f1) + 3 * sen(s * 4), fim, 4 * sen(s * 3)); pos(luz, 470, 222, s * 12); ver(luz, f1 * .5); dizer(ir(t, .7, .77, "passa"), -3); festa(470, 120, (t - .68) * 8.5);
       };
     }
@@ -83,7 +84,7 @@
       const carta = grupo(g), asas = [-1, 1].map(k => { const a = grupo(carta); cheio(a, `M${k * 26} -4C${k * 40} -34 ${k * 66} -36 ${k * 78} -26C${k * 70} -20 ${k * 72} -12 ${k * 62} -10C${k * 56} 0 ${k * 40} 6 ${k * 26} 6Z`, BRANCO); return [a, k]; }); cheio(carta, "M-30 -20H30V22H-30ZM-30 -20L0 6L30 -20", AMARELO, { duplo: true });
       const balao = grupo(g); caixa(balao, -96, -28, 192, 52, AMARELO); texto(balao, 0, 6, lembrete, 23, AMARELO); const zs = [0, 1, 2].map(k => tr(g, "M0 0H44", SUAVE)), moedas = Array.from({ length: 6 }, () => moedinha(g)), fim = letreiro(g, 370, 128, feita, 42), poeira = [0, 1, 2, 3].map(() => cheio(g, bola(9), SUAVE, { "stroke-width": 2 }));
       return (t, s) => {
-        const x = trilha([[0, 210], [.06, 210], [.3, 540, "io2"], [.55, 540], [.59, 556], [.74, 226, "io"], [1, 226]])(t), vel = (trilha([[0, 210], [.06, 210], [.3, 540, "io2"], [.55, 540], [.59, 556], [.74, 226, "io"], [1, 226]])(t + .004) - x), acorda = ir(t, .5, .54), pula = 18 * sen(Math.PI * ir(t, .5, .55, "lin")) + 14 * Math.abs(sen(s * 5)) * (t > .78 && t < .93);
+        const x = trilha([[0, 210], [.06, 210], [.3, 540, "io2"], [.55, 540], [.59, 556], [.74, 226, "io"], [1, 226]])(t), vel = (trilha([[0, 210], [.06, 210], [.3, 540, "io2"], [.55, 540], [.59, 556], [.74, 226, "io"], [1, 226]])(t + .004) - x), acorda = ir(t, .5, .54), pula = 18 * sen(Math.PI * ir(t, .5, .55, "lin")) + 14 * Math.abs(sen(s * 5)) * janela(t, .78, .8, .91, .93);
         pos(car, x, 338 - pula, limitar(-vel * 1.3, -9, 9)); rodas.forEach(([r, rx]) => pos(r, rx, -8, x * 5.5)); ver(triste, 1 - acorda); ver(feliz, acorda);
         const c = ir(t, .28, .42, "io2"), p = [mistura(96, 470, c), mistura(200, 170, c) - 70 * sen(Math.PI * c) + 7 * sen(s * 4)]; pos(carta, p[0], p[1], 7 * sen(s * 3), .3 + .7 * Math.min(1, c * 4)); ver(carta, c > 0 ? 1 - ir(t, .57, .62) : 0); asas.forEach(([a, k]) => a.setAttribute("transform", `rotate(${fmt(k * 24 * sen(s * 15))} ${k * 26} 0)`));
         cresce(balao, 470, 96, ir(t, .42, .47, "passa") * (1 - ir(t, .56, .6)));

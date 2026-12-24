@@ -13,19 +13,19 @@ Use quando a pessoa pedir algo que não está na biblioteca: um boneco fazendo o
 
 ## Boneco fazendo uma ação nova
 
-Na cópia do HTML, cole a definição depois de `const acoes = {};`, junto das outras ações, antes da montagem das cenas. Use uma chave sem acento. A biblioteca, o código para copiar e o carimbo usam essa chave automaticamente.
+Na cópia do HTML, cole a definição logo **antes** da linha `// ===== BLOCO 2: CENAS`, depois de todas as ações do motor. Colada mais acima, uma ação de mesmo nome é sobrescrita. Use uma chave sem acento e que ainda não exista (procure `acoes.nome` no arquivo). A biblioteca, o código para copiar e o carimbo usam essa chave automaticamente.
 
 Este exemplo faz o boneco acenar duas vezes e voltar ao repouso.
 
 ```js
-acoes.acenar = (() => {
+acoes.aceno_duplo = (() => {
   const mao = trilha([
     [0, [22, -73]], [.20, [61, -128]], [.32, [44, -169]],
     [.46, [66, -157]], [.60, [44, -169]], [.74, [66, -157]],
     [.84, [61, -128]], [1, [22, -73]]
   ]);
   return {
-    nome: "Acenar", busca: "oi tchau cumprimento", duracao: 2400,
+    nome: "Aceno duplo", busca: "oi tchau cumprimento", duracao: 2400,
     parada: .32, vista: "frente", caixa: [-96, -212, 240, 228],
     pose(t) {
       return {
@@ -41,7 +41,7 @@ acoes.acenar = (() => {
 })();
 ```
 
-Dentro de uma função de cena no BLOCO 2, use `atleta(q(p1), 640, 300, "acenar")`.
+Dentro de uma função de cena no BLOCO 2, use `atleta(q(p1), 640, 300, "aceno_duplo")`.
 
 - `pose(t)` recebe a fração do ciclo, de 0 a 1. Devolva os mesmos dados para o mesmo instante, sem criar elementos SVG. Faça as poses em 0 e 1 coincidirem. `duracao` é dada em milissegundos. `parada` escolhe a pose inicial, usada também na miniatura e com movimento reduzido.
 - `trilha` interpola pares de tempo e valor. Para controlar a aceleração até uma chave, inclua um terceiro campo como em `[.20, [61, -128], "sai"]`. Para uma curva com velocidades nas chaves, use `curva` como em `agachar`.

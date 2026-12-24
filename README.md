@@ -59,7 +59,7 @@ The screenshots show the [bakery example](exemplos/site-de-padaria.html), a fict
 
 ## 🚀 Start in 1 minute
 
-**Just want to look?** Download the repository (**Code > Download ZIP**), extract it and open `exemplos/site-de-padaria.html` in a browser. On GitHub the link shows the code, not the board.
+**Just want to look?** Open the [demo in your browser](https://idev551.github.io/LiveChalk/demo.html). Or download the repository (**Code > Download ZIP**), extract it and open `exemplos/site-de-padaria.html` in a browser. On GitHub the link shows the code, not the board.
 
 **Want your own board?** [Install the skill](#install), start a new agent session and ask:
 
@@ -540,11 +540,11 @@ Follow the instructions in the attached SKILL.md. Use modelo.html as the base.
 Subject: [what it is]
 Audience: [client, students, team]
 Stages and timing: [list them]
-Language: English, including the interface.
-Return the complete HTML file.
+Language: English.
+Do not return the whole HTML: return only BLOCO 1 and BLOCO 2, each in a code block, so I can paste them into the template.
 ```
 
-Save the answer as `board.html`. The audio and transcription scripts do not run in that kind of chat.
+Copy `modelo.html` as `board.html`, open it in a text editor and replace each section, from the `// ===== BLOCO N` comment to `// ===== fim do bloco N =====`. The interface stays in Portuguese. The audio and transcription scripts do not run in that kind of chat.
 
 </details>
 
@@ -638,8 +638,7 @@ Transcription and OCR get names, numbers and technical terms wrong: check them.
 notepad .\my-board.html
 ```
 
-The template has two parts to change: **BLOCO 1** (texts) and **BLOCO 2** (drawings). The rest is the engine. The bakery example lacks those markers: search for `const projeto` and `const desenhos`.
-
+The template has two parts to change: **BLOCO 1** (texts) and **BLOCO 2** (drawings). The rest is the engine.
 <details>
 <summary><b>BLOCO 1, field by field</b></summary>
 

@@ -20,7 +20,7 @@
         const v1 = ir(t, .2, .34, "lin"), v2 = ir(t, .42, .56, "lin"), alto = sen(Math.PI * v1) * 118 + sen(Math.PI * v2) * 132, no = v1 > 0 && v1 < 1 || v2 > 0 && v2 < 1;
         pos(bife, 286, 222 - alto, 540 * v1 + 540 * v2); ver(cru, 1 - ir(t, .24, .5)); ver(assado, ir(t, .24, .5));
         const bate = Math.max(janela(t, .16, .2, .22, .28), janela(t, .38, .42, .44, .5)), f = ir(t, .64, .7);
-        const j = quem(emPe(mistura([56, -118 - 34 * bate + 3 * sen(s * 3)], [36, -196], f), mistura([-26, -84], [-34, -192], f), { boca: f > .5 || no ? "aberto" : "sorriso", cabeca: -.14 * (no ? 1 : 0) }), 128, CHAO - 14 * f * Math.abs(sen(s * 5)) * (t < .95)); pos(garfo, ...j.bracos[0].mao, mistura(16 - 34 * bate, -70, f));
+        const j = quem(emPe(mistura([56, -118 - 34 * bate + 3 * sen(s * 3)], [36, -196], f), mistura([-26, -84], [-34, -192], f), { boca: f > .5 || no ? "aberto" : "sorriso", cabeca: -.14 * Math.min(1, alto / 60) }), 128, CHAO - 14 * f * Math.abs(sen(s * 5)) * (1 - ir(t, .91, .95))); pos(garfo, ...j.bracos[0].mao, mistura(16 - 34 * bate, -70, f));
         espetos.forEach(([e, x, i]) => pos(e, x, 210, 5 * sen(s * 1.4 + i), .35 + .65 * Math.abs(cos(s * .9 + i)), 1)); fumo(s, .8); dizer(ir(t, .62, .7, "passa"), -3 + 2 * sen(s * 4));
         faiscas.forEach((p, k) => { const u = frac(s * .7 + k * .29); pos(p, 230 + (k * 71) % 330 + 12 * sen(u * 9 + k), 238 - 170 * u); ver(p, sen(Math.PI * u)); });
       };
@@ -51,7 +51,7 @@
     textos: ["feito na hora"],
     montar(g, [frase]) {
       cheio(g, "M120 22H520V66H120Z", VERMELHO, { duplo: true }); texto(g, 320, 53, frase, 28); [150, 490].forEach(x => { tr(g, `M${x} 66V84`, SUAVE); cheio(g, `M${x - 17} 84H${x + 17}Q${x + 28} 106 ${x + 17} 128H${x - 17}Q${x - 28} 106 ${x - 17} 84ZM${x - 22} 99H${x + 22}M${x - 22} 113H${x + 22}`, LARANJA); });
-      cheio(g, "M-10 276H650V318H-10Z", BRANCO, { duplo: true }); const riscos = tr(g, "M-80 287" + "m24 0l14 20m2 -20".repeat(20), CINZA); tr(g, "M30 318V366M610 318V366M10 366H630", CINZA);
+      cheio(g, "M-10 276H650V318H-10Z", BRANCO, { duplo: true }); const riscos = tr(g, "M-80 287" + "m24 0l14 20m3.25 -20".repeat(20), CINZA); tr(g, "M30 318V366M610 318V366M10 366H630", CINZA);
       const pratos = Array.from({ length: 6 }, (_, k) => {
         const p = grupo(g); cheio(p, "M-46 -8H46Q38 6 24 6H-24Q-38 6 -46 -8Z", [VERDE, AZUL, LARANJA][k % 3]); const c = grupo(p), tipo = k % 3;
         if (tipo === 0) { cheio(c, "M-32 -10Q-36 -30 -22 -30H22Q36 -30 32 -10Z", BRANCO); cheio(c, "M-38 -26Q-34 -46 0 -46Q34 -46 38 -26Q0 -36 -38 -26Z", LARANJA); tr(c, "M-18 -42l-6 9M0 -44l-5 9M18 -42l-4 9", LARANJA); }
@@ -62,7 +62,7 @@
       const presa = pratos.map(o => { const c = o.c.cloneNode(true); g.appendChild(c); return c; }), hashi = grupo(g), h1 = tr(hashi, "M0 0L70 -150", LARANJA, { "stroke-width": 6 }), h2 = tr(hashi, "M0 0L92 -138", LARANJA, { "stroke-width": 6 }), nham = raios(g, 8, 20, 36);
       const boca = grupo(g), aberta = grupo(boca), fechada = grupo(boca); cheio(boca, bola(44), BRANCO, { duplo: true }); boca.append(aberta, fechada); tr(boca, "M-20 -12h.5M12 -12h.5", BRANCO, { "stroke-width": 6 }); cheio(aberta, "M-22 6Q-4 2 14 6Q12 32 -4 32Q-20 32 -22 6Z", VERMELHO); const mast = tr(fechada, "M-18 14Q-4 22 10 14", BRANCO, { "stroke-width": 4 });
       return t => {
-        const w = frac(t * 3), vez = Math.floor(t * 3 + 1e-9), andar = t * 330; riscos.setAttribute("transform", `translate(${fmt(andar % 40)} 0)`);
+        const w = frac(t * 3), vez = Math.floor(t * 3 + 1e-9), andar = t * 330; riscos.setAttribute("transform", `translate(${fmt(andar % 41.25)} 0)`); // 8 riscos por volta: 330 / 41,25
         const alvoK = (9 - vez) % 6;
         // todo prato que passa por x = 402 é o que os hashis acabaram de pegar
         pratos.forEach((o, i) => { const x = ((o.k * 110 + andar + 60) % 660) - 30; pos(o.p, x, 270 - 2 * Math.abs(sen(T * 9 * t + o.k))); ver(o.c, x > 401.8 ? 0 : 1); presa[i].setAttribute("opacity", 0); });
@@ -70,7 +70,7 @@
         const xAlvo = ((alvoK * 110 + andar + 60) % 660) - 30, gx = w < .4 ? xAlvo : mistura(((alvoK * 110 + (vez + .4) * 110 + 60) % 660) - 30, 540, sobe), gy = w < .4 ? 270 : mistura(270, 232, sobe) - 70 * sen(Math.PI * sobe);
         const segura = w > .38 && w < .64, c = presa[alvoK]; pos(c, gx, gy, 14 * sobe, 1 - .5 * ir(w, .58, .64)); ver(c, segura ? 1 : 0);
         const desce = ir(w, .16, .34), volta = ir(w, .64, .82), hx = mistura(mistura(440, gx, desce), 440, volta), hy = mistura(mistura(196, gy - 24, desce), 196, volta), abre = w < .36 || w > .62 ? 1 : 0; pos(hashi, hx, hy, 0); h1.setAttribute("transform", `rotate(${-9 * abre} 80 -146)`); h2.setAttribute("transform", `rotate(${9 * abre} 80 -146)`);
-        const come = janela(w, .44, .54, .62, .65), mastiga = w > .64 || w < .12 ? 1 : 0; pos(boca, 548, 214, 0, 1 + .05 * mastiga * sen(T * 27 * t), 1 - .06 * mastiga * sen(T * 27 * t)); ver(aberta, come > .3 ? 1 : 0); ver(fechada, come > .3 ? 0 : 1); mast.setAttribute("transform", `translate(${fmt(4 * mastiga * sen(T * 18 * t))} 0)`); const u = ir(w, .64, .8, "sai2"); pos(nham, 548, 150, 0, .7 + .5 * u); ver(nham, u > 0 ? 1 - u : 0);
+        const come = janela(w, .44, .54, .62, .65), mastiga = janela(frac(w - .64), 0, .05, .42, .48); pos(boca, 548, 214, 0, 1 + .05 * mastiga * sen(T * 27 * t), 1 - .06 * mastiga * sen(T * 27 * t)); ver(aberta, come > .3 ? 1 : 0); ver(fechada, come > .3 ? 0 : 1); mast.setAttribute("transform", `translate(${fmt(4 * mastiga * sen(T * 18 * t))} 0)`); const u = ir(w, .64, .8, "sai2"); pos(nham, 548, 150, 0, .7 + .5 * u); ver(nham, u > 0 ? 1 - u : 0);
       };
     }
   };

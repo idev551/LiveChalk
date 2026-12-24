@@ -49,7 +49,12 @@
   .videos { display:grid; grid-template-columns:minmax(0, 2.9fr) minmax(0, 1fr); gap:14px; align-items:start; margin-top:20px; }
   .videos video { display:block; width:100%; height:auto; border-radius:8px; background:var(--fundo); }
   @media (max-width:640px) { .videos { grid-template-columns:1fr; } .videos figure:last-child { width:min(100%, 300px); margin:0 auto; } }
-  .demo { width:100%; height:min(620px, 75vh); min-height:420px; border:1.5px solid var(--linha); border-radius:14px; background:var(--fundo); margin-top:16px; }
+  .demo { display:block; width:100%; height:min(620px, 75vh); min-height:min(420px, 60vh); border:1.5px solid var(--linha); border-radius:14px; background:var(--fundo); }
+  .demo-caixa { position:relative; margin-top:16px; }
+  .tocar { position:absolute; inset:0; width:100%; display:grid; place-items:center; border:0; border-radius:14px; background:#03080699; cursor:pointer; }
+  .tocar span { position:relative; padding:12px 26px; font:600 18px var(--mao); color:var(--verde); }
+  .tocar svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; fill:#08100c; stroke:var(--verde); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .tocar b { position:relative; }
   kbd { border:1px solid var(--linha); border-bottom-width:3px; border-radius:6px; padding:0 6px; background:var(--vidro); font:13px ui-monospace,Consolas,monospace; }
   .codigo { position:relative; margin:12px 0; min-width:0; }
   pre { margin:0; overflow-x:auto; background:var(--vidro); border:1.5px solid var(--linha); border-radius:12px; padding:46px 16px 16px; font:13.5px/1.6 ui-monospace,Consolas,monospace; }
@@ -57,7 +62,7 @@
   .copiar { position:absolute; top:8px; right:8px; font:inherit; font-size:13px; color:var(--verde); background:#10281b; border:1px solid var(--verde); border-radius:8px; padding:3px 12px; cursor:pointer; }
   .colunas { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap:0 16px; }
   .colunas > div { min-width:0; }
-  .metodo { border:1.5px solid var(--linha); background:var(--vidro); border-radius:14px; padding:12px 16px; margin:12px 0; min-width:0; scroll-margin-top:90px; }
+  .metodo { border:1.5px solid var(--linha); background:var(--vidro); border-radius:14px; padding:12px 16px; margin:12px 0; min-width:0; }
   .metodo summary { cursor:pointer; font-family:var(--mao); font-size:17px; color:var(--verde); }
   .metodo pre { background:var(--fundo); }
   .metodo li { margin-bottom:6px; }
@@ -122,7 +127,7 @@
     <h2>Demonstração</h2>
     <p>Projeto fictício de uma padaria. Clique no quadro e use <kbd>→</kbd> e <kbd>←</kbd>. Experimente <kbd>B</kbd> (biblioteca), <kbd>N</kbd> (roteiro) e <kbd>M</kbd> (apresentação).</p>
     <p><a class="botao" href="demo.html" target="_blank" rel="noopener">Abrir em tela inteira</a></p>
-    <iframe class="demo" src="demo.html" title="Demonstração do LiveChalk: quadro de uma padaria fictícia" loading="lazy" allow="fullscreen; clipboard-write"></iframe>
+    <div class="demo-caixa"><iframe class="demo" src="demo.html" title="Demonstração do LiveChalk: quadro de uma padaria fictícia" loading="lazy" allow="fullscreen; clipboard-write"></iframe></div>
   </section>
 
   <section id="video">
@@ -347,6 +352,16 @@ document.querySelectorAll(".copiar").forEach(botao => botao.addEventListener("cl
   }
   setTimeout(() => botao.textContent = "copiar", 2000);
 }));
+// Em tela de toque a demonstração fica parada até um toque, para não prender a rolagem da página.
+if (matchMedia("(pointer:coarse)").matches) {
+  const demo = document.querySelector(".demo"), capa = document.createElement("button");
+  capa.type = "button";
+  capa.className = "tocar";
+  capa.innerHTML = '<span><svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M9 7Q52 2 101 6T190 5Q199 14 195 31T191 54Q146 59 98 55T8 56Q2 44 5 29T11 5"/></svg><b>toque para mexer</b></span>';
+  demo.tabIndex = -1;
+  capa.addEventListener("click", () => { capa.remove(); demo.removeAttribute("tabindex"); demo.focus(); });
+  demo.after(capa);
+}
 function abrirMetodo() { const d = location.hash && document.getElementById(location.hash.slice(1)); if (d && d.tagName === "DETAILS") d.open = true; }
 // Os vídeos tocam sozinhos só quando aparecem, sem som, e nunca para quem pede menos movimento.
 if (!matchMedia("(prefers-reduced-motion:reduce)").matches && "IntersectionObserver" in window) {

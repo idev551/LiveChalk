@@ -111,6 +111,14 @@ const projeto = {
 
 document.getElementById("marca").textContent = projeto.marca;
 document.title = projeto.nome + " · " + projeto.marca;
+// A navegação, as cenas e o vídeo contam sempre 3 passos por etapa. Falas e áudios seguem o mesmo índice.
+projeto.etapas.forEach((e, i) => {
+  const passos = Array.isArray(e.passos) ? e.passos : [];
+  if (passos.length === 3) return;
+  console.warn(`LiveChalk · etapa ${i + 1} tem ${passos.length} passo(s) e deveria ter 3: `
+    + (passos.length > 3 ? "ficaram de fora " + passos.slice(3).join(", ") : "os que faltam entraram sem nome"));
+  e.passos = [0, 1, 2].map(k => passos[k] ?? `passo ${k + 1}`);
+});
 
 const VERDE = "#4ade80", LARANJA = "#f59e42", AZUL = "#60a5fa", BRANCO = "#e8efe9", CINZA = "#3d5448";
 const svg = document.getElementById("quadro");
@@ -2305,6 +2313,9 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
   }
   const pes = (a = -13, b = 13) => [{ tornozelo: [a, -4] }, { tornozelo: [b, -4] }];
   const mao = (alvo, lado = 1) => ({ alvo, lado });
+  // Braço subindo ou descendo: no meio do caminho a mão abre para fora, quase no alcance máximo,
+  // e só ali o cotovelo troca de lado. k: -1 esquerdo, 1 direito; u vai de 0 a 1; y é a altura do ombro.
+  const porFora = (alvo, k, u, y) => mistura(alvo, [k * 76.8, y], sen(Math.PI * u));
   // em pé; mãos em coordenadas do boneco
   const emPe = (m1, m2, extra = {}) => ({ quadril: [0, -82], tronco: 0, cabeca: 0, boca: "sorriso", bracos: [mao(m1), mao(m2)], pernas: pes(), ...extra });
   const confetes = (pai, n, semente, cores = [VERDE, LARANJA, AZUL, BRANCO]) => {
@@ -2361,7 +2372,7 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
         cliente(emPe(mistura([24 + coca, -172], [40, -196], feliz), mistura([-6, -74], [-34, -194], feliz),
           { cabeca: mistura(.12 * sen(s * 2), -.12, feliz), boca: feliz > .5 ? "aberto" : "hmm" }), 88, CHAO - pulo);
         // o consultor puxa o fio mão a mão
-        const vai = puxa > 0 && puxa < 1, ciclo = s * 7, pega = ir(t, .1, .19);
+        const vai = janela(t, .2, .22, .54, .56), ciclo = s * 7, pega = ir(t, .1, .19);
         const m1 = mistura([12, -76], [38 + 15 * sen(ciclo) * vai, -122 + 8 * cos(ciclo) * vai], pega * (1 - pronto));
         const m2 = mistura([-4, -74], [38 - 15 * sen(ciclo) * vai, -114 - 8 * cos(ciclo) * vai], pega * (1 - pronto));
         const j = consultor(emPe(mistura(m1, [50, -160], pronto), m2, { tronco: -.13 * puxa * (1 - pronto), cabeca: -.05 }), 548, CHAO);
@@ -2417,10 +2428,10 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
         pessoas.forEach((p, k) => {
           const u = frac(t + k / n), i = k % 3, viva = k % 3 === 0;
           // cai da fonte, gira pelo funil; de cada três, uma chega ao bico
-          if (u < .22) { const v = u / .22; pos(p, mistura(px[i], 320 + 90 * (i - 1), v), 60 + 38 * v * v, (i - 1) * 90 * v, Math.min(1, v * 4)); ver(p, v * 5); return; }
+          if (u < .22) { const v = u / .22; pos(p, mistura(px[i], 320 + 90 * (i - 1), v), 60 + (38 + 9 * cos((i - 1) * 1.2)) * v * v, (i - 1) * 90 * v, Math.min(1, v * 4)); ver(p, v * 5); return; }
           const v = (u - .22) / .78, fim = viva ? 1 : .42 + .16 * (k % 2), w = Math.min(1, v);
           const ang = (i - 1) * 1.2 + v * 15, r = Math.max(0, larg(w) - 27);
-          pos(p, 320 + r * sen(ang) * Math.min(1, v * 5 + .55), boca + 6 + (alt + 14) * w + 9 * cos(ang) * (1 - w), v * 540, 1 - .32 * w);
+          pos(p, 320 + r * sen(ang) * Math.min(1, v * 5 + .7), boca + 6 + (alt + 14) * w + 9 * cos(ang) * (1 - w), (i - 1) * 90 + v * 540, 1 - .32 * w);
           ver(p, viva ? (1 - v) * 14 : (fim - v) * 9);
         });
         let bate = 0;
@@ -2589,8 +2600,10 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
           const lanca = ir(w, .19, .28, "sai2") * (1 - ir(w, .8, .92)), pega = janela(w, .02, .12, .18, .22);
           const maoD = mistura(mistura([24, -76], [30, -186], pega), [32 + 5 * sen(s * 9), -200 + 4 * cos(s * 9)], lanca);
           const maoE = i === 2 ? mistura([-34, -104], [-34, -196], lanca) : mistura([-24, -76], [-34 - 5 * sen(s * 9), -198], lanca);
+          const sobeD = Math.max(lanca, ir(w, .02, .12) * (w < .28));
           const j = o.a({ quadril: [0, -83 + agacha], tronco: .03 * sen(T * w), cabeca: .05 * sen(T * 2 * w), boca: lanca > .3 ? "aberto" : "sorriso",
-            bracos: [mao(maoE, lanca > .5 ? -1 : 1), mao(maoD, lanca > .5 || pega > .5 ? 1 : -1)],
+            // os braços abrem por fora ao subir e descer
+            bracos: [mao(porFora(maoE, -1, lanca, agacha - 133), lanca > .5 ? -1 : 1), mao(porFora(maoD, 1, sobeD, agacha - 133), sobeD > .5 ? 1 : -1)],
             pernas: [-1, 1].map(k => ({ tornozelo: [k * (14 + 5 * sen(Math.PI * v)), -4 - 9 * sen(Math.PI * v)] })) }, o.x, CHAO - pulo * o.escala);
           const [q, oE, oD] = [j.quadril, j.ombros[0], j.ombros[1]], abre = 25 + pulo * .12;
           tracar(o.beca, `M${p1(soma(oE, [-3, 0]))}L${p1([q[0] - abre, q[1] + 34])}Q${p1([q[0], q[1] + 41])} ${p1([q[0] + abre, q[1] + 34])}L${p1(soma(oD, [3, 0]))}Z`);
@@ -2601,7 +2614,7 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
           const alt = 4 * z * (1 - z) * [150, 142, 128][i];
           const quica = w > .78 ? 7 * Math.exp(-14 * (w - .78)) * Math.abs(sen((w - .78) * 50)) : 0;
           pos(chapeus[i], topo[0] + (voa ? 30 * sen(Math.PI * z) * [-1, 1, 1][i] : 0), topo[1] - alt - quica, (voa ? 720 * EASE.io2(z) : 0) + j.angCabeca / GRAU, o.escala);
-          o.c.pingente.setAttribute("transform", `rotate(${fmt(10 * sen(s * 5 + i))} 0 3)`);
+          o.c.pingente.setAttribute("transform", `rotate(${fmt(10 * sen(T * 4 * t + i))} 0 3)`);
         });
         festa.forEach((f, i) => f(120 + 400 * i, 300, (t - .28 - .05 * i) * 5.2, 2));
       };
@@ -2663,7 +2676,7 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
         const esmaga = ir(t, .492, .505), ex = em(HX + D * .5, t) + (1 - ir(t, .3, .5, "lin")) * 30;
         pos(bicho, ex, SOLO, 0, (1 + .45 * esmaga) * (cos(s * 9) > 0 ? 1 : -1), 1 - .78 * esmaga); ver(bicho, 1 - ir(t, .55, .6) * (t < .9));
         pata.setAttribute("transform", `translate(${fmt(3 * sen(s * 14))} 0)`);
-        moedas.forEach(o => { const v = ir(t, o.w, o.w + .03, "lin"); pos(o.m, em(o.x, t), o.y - 26 * v, 0, cos(s * 5), 1); ver(o.m, 1 - v); });
+        moedas.forEach(o => { const v = ir(t, o.w, o.w + .03, "lin"), x = em(o.x, t); pos(o.m, x, o.y - 26 * v, 0, cos(s * 5), 1); ver(o.m, t < .5 && x < HX ? 0 : 1 - v); }); // a já pega não volta quando o ciclo recomeça
         [[.19, 100, bx + 62, 100], [.5, 200, ex, SOLO - 70], [.86, 50, HX + 30, 150]].forEach(([q, , x, y], i) => { const v = ir(t, q, q + .09, "sai2"); soltos[i].setAttribute("transform", `translate(${fmt(x)} ${fmt(y - 26 * v)})`); ver(soltos[i], v > 0 ? (1 - v) * 3 : 0); });
         escreve(pontos, String((t > .19) * 100 + (t > .5) * 200 + moedas.filter(o => t > o.w).length * 50).padStart(4, "0"));
       };
@@ -2735,7 +2748,7 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
   // raios em volta de 0,0
   const raios = (pai, n, r1, r2, cor = AMARELO) => { const g = grupo(pai); for (let k = 0; k < n; k++) { const a = T * k / n; tr(g, `M${fmt(r1 * cos(a))} ${fmt(r1 * sen(a))}L${fmt(r2 * cos(a))} ${fmt(r2 * sen(a))}`, cor); } return g; };
   Object.assign(kitCenas, { torto, tortos, CHAO, SUAVE, AMARELO, VERMELHO, T, sen, cos, grupo, tr, cheio, pos, ver, ir, entre, janela, revelar, bola, linhas, escreve, milhar, placar, recorte, ator,
-    pes, mao, emPe, confetes, olhos, chaoReto, vapor, capelo, cresce, letreiro, moedinha, lanchinho, cursor, coroa, raios });
+    pes, mao, porFora, emPe, confetes, olhos, chaoReto, vapor, capelo, cresce, letreiro, moedinha, lanchinho, cursor, coroa, raios });
 })();
 // ===== fim do addon cenas-nichos =====
 
@@ -2795,7 +2808,7 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
 
 // ===== ADDON: MAIS CENAS DE CURSOS (usa as ferramentas de cenas-nichos.js) =====
 ;(() => {
-  const { CHAO, SUAVE, AMARELO, VERMELHO, T, sen, cos, grupo, tr, cheio, pos, ver, ir, janela, revelar, bola, escreve, placar, recorte, ator, mao, emPe, confetes, olhos, chaoReto, capelo, cresce, letreiro, cursor, coroa, raios } = kitCenas;
+  const { CHAO, SUAVE, AMARELO, VERMELHO, T, sen, cos, grupo, tr, cheio, pos, ver, ir, janela, revelar, bola, escreve, placar, recorte, ator, mao, porFora, emPe, confetes, olhos, chaoReto, capelo, cresce, letreiro, cursor, coroa, raios } = kitCenas;
   const nicho = "cursos";
   const sentado = (m1, m2, extra = {}) => ({ quadril: [0, -49], tronco: .1, cabeca: 0, boca: "sorriso", bracos: [mao(m1), mao(m2)], pernas: [{ tornozelo: [35, -4] }, { tornozelo: [46, -4] }], ...extra });
 
@@ -2828,11 +2841,11 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
       return (t, s) => {
         const u = ir(t, .3, .48, "sai2"), depois = t - .48, estufa = depois > 0 ? 30 * Math.exp(-6 * depois) * (1 - Math.exp(-90 * depois)) * cos(depois * 20) : 0; const cai = ir(t, .52, .66, "entra2"), p = caminho2(u); if (cai > 0) { p[1] += 154 * cai - 16 * Math.abs(sen((t - .66) * 60)) * Math.exp(-22 * (t - .66)) * (t > .66); p[0] += -14 * cai; }
         let d = ""; const pt = (x, y) => { const w = Math.exp(-((x - 570) ** 2 + (y - 180) ** 2) / 3600); return kitCenas.torto([x + estufa * w, y - estufa * .7 * w], 3); }; for (let i = 0; i <= 11; i++) d += linhas(Array.from({ length: 9 }, (_, k) => pt(380 + i * 20.4, 148 + k * 25))); for (let k = 0; k <= 8; k++) d += linhas(Array.from({ length: 12 }, (_, i) => pt(380 + i * 20.4, 148 + k * 25))); malha.setAttribute("d", d);
-        pos(bolaF, p[0], p[1], 900 * u + 130 * cai, 1 - .28 * u); rastro.forEach((r, k) => { const q = u - .035 * (k + 1), a = caminho2(Math.max(0, q)); pos(r, a[0], a[1], 0, 1 - .08 * k); ver(r, q > 0 && u < 1 ? .6 - .06 * k : 0); }); pos(pe2, 192, 332, 0, 1 + ir(t, .3, .36)); ver(pe2, t > .3 ? 1 - ir(t, .3, .37) : 0);
-        const mg = ir(t, .34, .47, "sai2"), chao = ir(t, .47, .56, "entra2"); pos(goleiro, 520 - 6 * mg + 14 * sen(s * 4) * (t < .3), 350 - 58 * mg * (1 - chao) - 12 * chao, -62 * mg - 22 * chao); gk({ ...emPe(mistura([-34, -106], [-10, -194], mg), mistura([34, -106], [16, -195], mg), { boca: mg > .5 ? "o" : "reto", quadril: [0, -76 - 6 * mg] }), pernas: pes(-18, 18), bracos: [mao(mistura([-38, -104], [-14, -192], mg)), mao(mistura([38, -104], [16, -192], mg), -1)] }, 0, 0);
+        pos(bolaF, p[0], p[1], 900 * u + 130 * cai, 1 - .28 * u); rastro.forEach((r, k) => { const q = u - .035 * (k + 1), a = caminho2(Math.max(0, q)); pos(r, a[0], a[1], 0, 1 - .08 * k); ver(r, q > 0 ? (.6 - .06 * k) * (1 - ir(t, .43, .5)) : 0); }); pos(pe2, 192, 332, 0, 1 + ir(t, .3, .36)); ver(pe2, t > .3 ? 1 - ir(t, .3, .37) : 0);
+        const mg = ir(t, .34, .47, "sai2"), chao = ir(t, .47, .56, "entra2"); pos(goleiro, 520 - 6 * mg + 14 * sen(s * 4) * (1 - ir(t, .27, .35)), 350 - 58 * mg * (1 - chao) - 12 * chao, -62 * mg - 22 * chao); gk({ ...emPe(mistura([-34, -106], [-10, -194], mg), mistura([34, -106], [16, -195], mg), { boca: mg > .5 ? "o" : "reto", quadril: [0, -76 - 6 * mg] }), pernas: pes(-18, 18), bracos: [mao(mistura([-38, -104], [-14, -192], mg)), mao(mistura([38, -104], [16, -192], mg), -1)] }, 0, 0);
         const corre = ir(t, .05, .27, "lin"), chute = trilha([[.24, 0], [.285, -1], [.315, 1.2, "entra2"], [.4, .3], [.46, 0]])(t), f = ir(t, .54, .59); let pose;
         if (corre < 1 && corre > 0) pose = acoes.correr.pose(frac(s * 1.7)); else pose = { ...emPe(mistura([18, -92], [38, -192], f), mistura([-22, -96], [-34, -192], f), { boca: f > .3 ? "aberto" : "esforco", tronco: -.16 * chute * (1 - f) }), pernas: [{ tornozelo: [10 + 40 * chute, -4 - 26 * Math.abs(chute)], theta: -.4 * chute }, { tornozelo: [-6, -4] }] };
-        const j = quem(pose, 34 + 118 * corre, CHAO - 24 * f * Math.abs(sen(s * 5)) * (t < .94)), a = soma(j.quadril, [0, -6]), n = j.pescoco; tracar(camisa, `M${p1(soma(n, [-11, 6]))}L${p1(soma(n, [11, 6]))}L${p1(soma(a, [13, 0]))}L${p1(soma(a, [-13, 0]))}Z`); dizer(ir(t, .54, .62, "passa") * (1 + .05 * sen(s * 11)), -7); festa(300, 170, (t - .52) * 7, 2);
+        const j = quem(pose, 34 + 118 * corre, CHAO - 24 * f * Math.abs(sen(s * 5)) * (1 - ir(t, .9, .94))), a = soma(j.quadril, [0, -6]), n = j.pescoco; tracar(camisa, `M${p1(soma(n, [-11, 6]))}L${p1(soma(n, [11, 6]))}L${p1(soma(a, [13, 0]))}L${p1(soma(a, [-13, 0]))}Z`); dizer(ir(t, .54, .62, "passa") * (1 + .05 * sen(s * 11)), -7); festa(300, 170, (t - .52) * 7, 2);
       };
     }
   };
@@ -2862,7 +2875,7 @@ function cenaViva(g, x, y, nome, escala = 1, opcoes = {}) {
         const v1 = ir(t, .2, .34, "lin"), v2 = ir(t, .42, .56, "lin"), alto = sen(Math.PI * v1) * 118 + sen(Math.PI * v2) * 132, no = v1 > 0 && v1 < 1 || v2 > 0 && v2 < 1;
         pos(bife, 286, 222 - alto, 540 * v1 + 540 * v2); ver(cru, 1 - ir(t, .24, .5)); ver(assado, ir(t, .24, .5));
         const bate = Math.max(janela(t, .16, .2, .22, .28), janela(t, .38, .42, .44, .5)), f = ir(t, .64, .7);
-        const j = quem(emPe(mistura([56, -118 - 34 * bate + 3 * sen(s * 3)], [36, -196], f), mistura([-26, -84], [-34, -192], f), { boca: f > .5 || no ? "aberto" : "sorriso", cabeca: -.14 * (no ? 1 : 0) }), 128, CHAO - 14 * f * Math.abs(sen(s * 5)) * (t < .95)); pos(garfo, ...j.bracos[0].mao, mistura(16 - 34 * bate, -70, f));
+        const j = quem(emPe(mistura([56, -118 - 34 * bate + 3 * sen(s * 3)], [36, -196], f), mistura([-26, -84], [-34, -192], f), { boca: f > .5 || no ? "aberto" : "sorriso", cabeca: -.14 * Math.min(1, alto / 60) }), 128, CHAO - 14 * f * Math.abs(sen(s * 5)) * (1 - ir(t, .91, .95))); pos(garfo, ...j.bracos[0].mao, mistura(16 - 34 * bate, -70, f));
         espetos.forEach(([e, x, i]) => pos(e, x, 210, 5 * sen(s * 1.4 + i), .35 + .65 * Math.abs(cos(s * .9 + i)), 1)); fumo(s, .8); dizer(ir(t, .62, .7, "passa"), -3 + 2 * sen(s * 4));
         faiscas.forEach((p, k) => { const u = frac(s * .7 + k * .29); pos(p, 230 + (k * 71) % 330 + 12 * sen(u * 9 + k), 238 - 170 * u); ver(p, sen(Math.PI * u)); });
       };
@@ -3314,7 +3327,7 @@ const apresentador = (() => {
       const bate = 1.18, s = t < bate ? t : t < bate + .1 ? bate : t - .1; let b = ir(t, 0, .55, CASA, L + 12, 0); b.dir = 1;
       if (t > .55) { const c = k(t, .55, .8) * (1 - k(t, .8, .9)); b = parado(L + 12, t); b.h -= 26 * c; b.inc = .3 * c; b.m1 = corda(-20, 55); }
       if (s > .8) { const v = k(s, .8, bate, reto), x = mix(L + 12, L + 165, v), h = 78 + 74 * sin(PI / 2 * v), q = PISO - h; b = fundir(b, { x, h, dir: 1, inc: -.75 * v, cab: .35 * v, m1: corda(-26, 34), m2: corda(38, 6), p1: [mix(L + 26, L + 218, v), mix(PISO, B + 3, v)], p2: [mix(L - 2, x + 12, v), mix(PISO, q + 60, v)] }, k(s, .8, .95)); }
-      if (s > bate) { const v = k(s, bate, 1.6, reto), x = mix(L + 165, CASA, v), cai = { x, h: mix(152, 60, v * v), dir: 1, inc: mix(-.75, .25, v), cab: 0, m1: corda(20, mix(34, -30, sin(PI * v))), m2: corda(-34, mix(6, -20, v)), p1: [mix(L + 218, x + 16, v), mix(B + 3, PISO, v)], p2: [mix(L + 177, x - 16, v), mix(PISO - 92, PISO, v)] }; b = fundir(cai, parado(CASA, t), k(s, 1.62, 1.85)); }
+      if (s > bate) { const v = k(s, bate, 1.6, reto), x = mix(L + 165, CASA, v), troca = k(v, 0, .3), cai = { x, h: mix(152, 60, v * v), dir: 1, inc: mix(-.75, .25, v), cab: mix(.35, 0, troca), m1: corda(mix(-26, 20, troca), mix(34, -30, sin(PI * v))), m2: corda(mix(38, -34, troca), mix(6, -20, v)), p1: [mix(L + 218, x + 16, v), mix(B + 3, PISO, v)], p2: [mix(L + 177, x - 16, v), mix(PISO - 92, PISO, v)] }; b = fundir(cai, parado(CASA, t), k(s, 1.62, 1.85)); }
       if (t > 2.05 && t < 2.42) { b.olho = [.5, -1]; b.cab = -.25; }
       b = fundir(b, { ...b, m1: corda(14, 28), m2: corda(24, 34), inc: -.08 }, k(t, 2.6, 2.8) * (1 - k(t, 3.05, 3.3)));
       const v = k(t, bate + .1, 2.0, reto);
@@ -3344,7 +3357,7 @@ const apresentador = (() => {
     } },
     cair: { dur: 6.5, pronto: 5.65,  em(t) {
       const bate = 3.35, x = CX; let b = t < 1.15 ? ir(t, 0, 1.1, CASA, x, .4) : parado(x, t); const ct = corda(50, 4 + 10 * (pulso(t, 1.35, 1.5) + pulso(t, 1.75, 1.9) + pulso(t, 2.05, 2.2)));
-      b = fundir(b, { ...b, m1: ct }, k(t, 1.05, 1.3) * (1 - k(t, 2.4, 2.55))); if (t > 2.45) b = fundir(b, { ...parado(x, t), m1: corda(24, -34), cab: .12 }, k(t, 2.45, 2.65)); if (t > 2.95) { b.cab = -.35; b.olho = [0, -1.1]; b.m1 = corda(36, -40); b.m2 = corda(-36, -40); b.h = 78 - 22 * k(t, 3.1, 3.3); }
+      b = fundir(b, { ...b, m1: ct }, k(t, 1.05, 1.3) * (1 - k(t, 2.4, 2.55))); if (t > 2.45) b = fundir(b, { ...parado(x, t), m1: corda(24, -34), cab: .12 }, k(t, 2.45, 2.65)); if (t > 2.95) b = fundir(b, { ...b, cab: -.35, olho: [0, -1.1], m1: corda(36, -40), m2: corda(-36, -40), h: 78 - 22 * k(t, 3.1, 3.3) }, k(t, 2.95, 3.07));
       const G = VAO_CHAO, sobe = .3 * k(t, 4.5, 4.75) + .7 * k(t, 4.9, 5.3); let ny = mix(ALTO - B - 40, G, k(t, 3.0, bate, entra)); if (t > bate) ny = G - 6 * pulso(t, bate, bate + .15) + (t > 3.9 && t < 4.5 ? 2.5 * sin(t * 70) : 0); if (t > 4.5) ny = mix(G, 6, sobe); if (t > 5.4) ny = 6 - 26 * pulso(t, 5.4, 5.65) - 6 * k(t, 5.5, 5.65);
       if (t > bate) { const borda = B + ny + 4, vao = PISO - borda, h = lim(vao - 52 - TRONCO, 16, 78), tv = lim((vao - 52 - h) / TRONCO, -.1, 1), seg = { x: x + (t < 5.3 && sobe > 0 ? 2 * sin(t * 45) : 0), h, dir: 1, inc: acos(tv), cab: -acos(tv) * .75, m1: [x + 40, borda], m2: [x + 4, borda], p1: [x + 26, PISO], p2: [x - 26, PISO], dor: t < 5.3 }; b = t > 5.45 ? fundir(seg, parado(x, t), k(t, 5.45, 5.7)) : seg; }
       if (t > 5.75) { b = ir(t, 5.75, 6.45, x, CASA); if (t > 6.42) b.dir = 1; }
@@ -3353,7 +3366,7 @@ const apresentador = (() => {
     } },
     girar: { dur: 3.4, pronto: 2.05,  em(t) {
       const bate = .82, x = CX - 50; let b = t < .5 ? ir(t, 0, .5, CASA, x - 20, .8) : parado(x - 20, t);
-      if (t > .5) { const v = pulso(t, .55, 1.12); b.h += 34 * v - 24 * pulso(t, .45, .62); b.p1 = [b.x + 14, PISO - 34 * v]; b.p2 = [b.x - 14, PISO - 26 * v]; b = fundir(b, { ...b, m1: t < bate ? corda(-30, -30) : corda(48, -52) }, k(t, .5, .65) * (1 - k(t, 1.2, 1.4))); b.olho = [.3, -1]; }
+      if (t > .5) { const v = pulso(t, .55, 1.12), tapa = k(t, bate - .08, bate); b.h += 34 * v - 24 * pulso(t, .5, .62); b.p1 = [b.x + 14, PISO - 34 * v]; b.p2 = [b.x - 14, PISO - 26 * v]; b = fundir(b, { ...b, m1: corda(mix(-30, 48, tapa), mix(-30, -52, tapa)) }, k(t, .5, .65) * (1 - k(t, 1.2, 1.4))); b.olho = [.3, -1]; }
       if (t > 1.3) b = fundir(b, { ...parado(x - 20, t), cab: .12 * sin(t * 9), olho: [sin(t * 9), -.6] }, k(t, 1.3, 1.45)); if (t > 2.3) { b = ir(t, 2.3, 3.2, x - 20, CASA, .3); if (t > 3.15) b.dir = 1; }
       const ang = 3 * PI * k(t, bate, 2, sai), c = abs(cos(ang)), virou = ang > PI / 2;
       return { velho: virou ? null : { sx: c }, novo: virou ? { sx: c } : null, b, y: tremer(t, bate, 9), fx: [estouro(x + 30, B + 6, bate, 1.1)(t)] };
@@ -3450,6 +3463,7 @@ const apresentador = (() => {
   const poseEm = (q, s) => s < 0 ? ir(s + ENTRADA * RITMO, 0, ENTRADA * RITMO, FE - 60, CASA, 1) : q.em(s).b;
   function quadro(agora) {
     if (!acao) return;
+    if (reduzir.matches) { entregar(); encerrar(); return; } // ligaram "menos movimento" no meio do truque
     const seg = max(0, agora - acao.inicio) / 1000, q = truques[acao.nome], bruto = (seg - ENTRADA) * RITMO, s = min(q.dur, bruto);
     if (!acao.entregue && bruto >= q.pronto) entregar();
     if (acao?.entregue && agora - acao.quando > 950) { encerrar(); return; }

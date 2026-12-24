@@ -57,7 +57,7 @@ Os prints são do [exemplo da padaria](exemplos/site-de-padaria.html), um projet
 
 ## 🚀 Começar em 1 minuto
 
-**Só quer ver?** Baixe o repositório (**Code > Download ZIP**), extraia e abra `exemplos/site-de-padaria.html` no navegador. No GitHub, o link mostra o código, não o quadro.
+**Só quer ver?** Abra a [demonstração no navegador](https://idev551.github.io/LiveChalk/demo.html). Ou baixe o repositório (**Code > Download ZIP**), extraia e abra `exemplos/site-de-padaria.html` no navegador. No GitHub, o link mostra o código, não o quadro.
 
 **Quer um quadro seu?** [Instale a skill](#instalar), abra uma sessão nova no agente e peça:
 
@@ -536,10 +536,10 @@ Siga as instruções do SKILL.md anexado. Use o modelo.html como base.
 Assunto: [o que é]
 Para quem: [cliente, alunos, equipe]
 Etapas e prazos: [liste]
-Devolva o arquivo HTML completo.
+Não devolva o HTML inteiro: devolva só o BLOCO 1 e o BLOCO 2, cada um em um bloco de código, para eu colar no modelo.
 ```
 
-Salve a resposta como `quadro.html`. Os scripts de áudio e transcrição não rodam nesse tipo de chat.
+Copie o `modelo.html` como `quadro.html`, abra num editor de texto e substitua cada trecho, do comentário `// ===== BLOCO N` até `// ===== fim do bloco N =====`. Os scripts de áudio e transcrição não rodam nesse tipo de chat.
 
 </details>
 
@@ -631,8 +631,7 @@ Transcrição e OCR erram nomes, números e termos técnicos: confira.
 notepad .\meu-quadro.html
 ```
 
-No modelo há duas partes para mexer: **BLOCO 1** (textos) e **BLOCO 2** (desenhos). O resto é o motor. O exemplo da padaria não tem esses marcadores: procure por `const projeto` e `const desenhos`.
-
+No modelo há duas partes para mexer: **BLOCO 1** (textos) e **BLOCO 2** (desenhos). O resto é o motor.
 <details>
 <summary><b>BLOCO 1, campo a campo</b></summary>
 

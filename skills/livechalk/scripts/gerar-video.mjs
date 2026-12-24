@@ -282,7 +282,11 @@ async function principal() {
     passos.forEach((p, i) => {
       if (!p.audio || o["sem-voz"]) return;
       if (/^data:/i.test(p.audio)) { p.arquivo = join(pasta, `fala${i}`); writeFileSync(p.arquivo, Buffer.from(p.audio.slice(p.audio.indexOf(",") + 1), "base64")); }
-      else p.arquivo = resolve(dirname(html), decodeURIComponent(p.audio));
+      else {
+        let nome = p.audio;
+        try { nome = decodeURIComponent(p.audio); } catch { /* % literal no nome (100%.mp3): usa como está */ }
+        p.arquivo = resolve(dirname(html), nome);
+      }
       const r = spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p.arquivo], { encoding: "utf8" });
       p.som = parseFloat(r.stdout);
       if (!(p.som > 0)) sair(`Não consegui ler o áudio do passo ${i + 1}.`);

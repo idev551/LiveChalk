@@ -93,7 +93,7 @@
       const giro = trilha([[0, -15], [.14, -15], [.26, -9, "mola"], [.4, -2, "mola"], [.6, 12, "mola"], [.7, 14], [1, 14]]);
       return (t, s) => {
         const a = giro(t) + .8 * sen(s * 2), r = a * GRAU; pos(trave, 320, 112, a);
-        pratos.forEach(({ p }, i) => { const k = i ? 1 : -1; pos(p, 320 + k * 188 * cos(r), 112 + k * 188 * sen(r), 2.5 * sen(s * 2.2 + i) * (t < .75 ? 1.6 : .6)); });
+        pratos.forEach(({ p }, i) => { const k = i ? 1 : -1; pos(p, 320 + k * 188 * cos(r), 112 + k * 188 * sen(r), 2.5 * sen(s * 2.2 + i) * mistura(1.6, .6, ir(t, .72, .8))); });
         [2, 1, 0].forEach((j, i) => { const [c, x, y] = caixas[j], u = ir(t, .13 + .13 * i, .23 + .13 * i, "entra2"); pos(c, x - 90 * u, y - 190 * u, -50 * u); ver(c, 1 - ir(t, .19 + .13 * i, .23 + .13 * i)); });
         moedas.forEach(([m, x, y], k) => { const a0 = .2 + .05 * k, u = ir(t, a0, a0 + .07, "entra2"); pos(m, x, y - 200 * (1 - u), 0, cos((1 - u) * 9), 1); ver(m, u * 5); });
         const u = ir(t, .7, .77, "passa"); cresce(seta, 598, 200 - 7 * sen(s * 4), u);
@@ -147,7 +147,7 @@
         errado.setAttribute("d", pe.fatia(u)); ver(errado, 1 - .8 * volta); if (u <= 0) ver(errado, 0);
         bom.setAttribute("d", pc.fatia(v)); ver(bom, v > 0 ? 1 : 0);
         const p = t < .48 ? pe.em(u * (1 - volta)) : pc.em(v), bravo = janela(t, .32, .33, .4, .46);
-        pos(cara, p[0] + 3 * sen(s * 50) * bravo, p[1] - 9 * Math.abs(sen(s * 7)) * (v >= 1)); ver(feliz, t > .48 || t < .05 ? 1 : 0); ver(triste, t > .48 || t < .05 ? 0 : 1);
+        pos(cara, p[0] + 3 * sen(s * 50) * bravo, p[1] - 9 * Math.abs(sen(s * 7)) * ir(t, .8, .83)); ver(feliz, t > .48 || t < .05 ? 1 : 0); ver(triste, t > .48 || t < .05 ? 0 : 1);
         cresce(nao, p[0], p[1] - 28, bravo); t1(1 - ir(t, .44, .48)); t2(ir(t, .48, .54, "passa")); festa(598, 300, (t - .8) * 10);
       };
     }

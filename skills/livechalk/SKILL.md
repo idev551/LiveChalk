@@ -102,4 +102,4 @@ O quadro sai no idioma do usuário. Se não for português, ajuste o `lang` e tr
 
 ## Sem acesso a arquivos
 
-Em um chat comum, devolva o HTML completo em um bloco de código e peça para salvar como `quadro.html`. Se não tiver o modelo, peça ao usuário para anexar `assets/modelo.html`. Os scripts não rodam ali: para PDF, oriente a imprimir a folha de estudo (Ctrl+P).
+Em um chat comum, não devolva o HTML inteiro: o modelo tem milhares de linhas e a resposta sairia cortada. Devolva só o **BLOCO 1** e o **BLOCO 2**, cada um em um bloco de código, do comentário `// ===== BLOCO N` até `// ===== fim do bloco N =====`. Peça à pessoa para copiar `assets/modelo.html` como `quadro.html`, abrir num editor de texto e substituir cada trecho. A interface continua em português. Se não tiver o modelo, peça para anexar `assets/modelo.html`. Os scripts não rodam ali: para PDF, oriente a imprimir a folha de estudo (Ctrl+P).

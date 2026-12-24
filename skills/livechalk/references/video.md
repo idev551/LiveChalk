@@ -4,7 +4,7 @@ O mesmo arquivo HTML vira um MP4, no tempo que a pessoa escolher. Faça só depo
 
 ## Antes de gerar
 
-1. Pergunte numa mensagem só: **tempo** (ex.: 1:30), **formato** (16:9 para YouTube, TV e reunião; 9:16 para Reels, Stories, Shorts e TikTok; 1:1 para feed) e se quer **voz** ou **música**.
+1. Pergunte só o que ainda falta, numa mensagem só (não repita o que a pessoa já respondeu): **tempo** (ex.: 1:30), **formato** (16:9 para YouTube, TV e reunião; 9:16 para Reels, Stories, Shorts e TikTok; 1:1 para feed) e se quer **voz** ou **música**.
 2. Veja se o tempo cabe, sem gerar nada:
 
 ```

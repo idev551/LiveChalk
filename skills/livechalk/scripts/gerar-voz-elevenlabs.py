@@ -78,7 +78,11 @@ def main():
     ap.add_argument("roteiro", type=Path, help="TXT com uma fala por linha ou lista JSON")
     ap.add_argument("--voz", required=True, help="nome ou ID da voz na sua conta")
     ap.add_argument("--saida", type=Path, default=Path("audios"))
-    ap.add_argument("--substituir", action="store_true", help="sobrescrever MP3 existentes")
+    modo = ap.add_mutually_exclusive_group()
+    modo.add_argument("--substituir", action="store_true", help="sobrescrever MP3 existentes")
+    modo.add_argument("--continuar", action="store_true",
+                      help="retomar: pula os MP3 já existentes e gera só os que faltam "
+                           "(não percebe se o texto ou a voz mudou)")
     ap.add_argument("--sim", action="store_true", help="só com autorização prévia da pessoa")
     args = ap.parse_args()
     falas = ler_falas(args.roteiro)
@@ -86,10 +90,18 @@ def main():
     for destino in destinos:
         if destino.is_symlink() or destino.is_dir():
             sys.exit(f"Destino inválido: {destino.name}")
-        if destino.exists() and not args.substituir:
-            sys.exit(f"{destino.name} já existe. Mude --saida ou use --substituir.")
+        if destino.exists() and not (args.substituir or args.continuar):
+            sys.exit(f"{destino.name} já existe. Mude --saida ou use --continuar ou --substituir.")
 
-    print(f"{len(falas)} falas, {sum(map(len, falas))} caracteres. "
+    pendentes = list(zip(destinos, falas))
+    if args.continuar:
+        # Um MP3 vazio é sobra de falha: gera de novo.
+        pendentes = [(d, f) for d, f in pendentes if not (d.exists() and d.stat().st_size > 0)]
+        print(f"{len(falas) - len(pendentes)} áudios já existem e serão pulados.")
+        if not pendentes:
+            return
+
+    print(f"{len(pendentes)} falas, {sum(len(f) for _, f in pendentes)} caracteres. "
           "O texto sairá do computador para a ElevenLabs e poderá consumir sua cota.", flush=True)
     chave = os.environ.get("ELEVENLABS_API_KEY", "").strip()
     if not chave:
@@ -104,11 +116,17 @@ def main():
 
     voz = achar_voz(args.voz, chave)
     args.saida.mkdir(parents=True, exist_ok=True)
-    for destino, fala in zip(destinos, falas):
+    for destino, fala in pendentes:
         print(f"Gerando {destino.name}...", flush=True)
         audio = gerar(voz, fala, chave)
-        with destino.open("wb" if args.substituir else "xb") as arquivo:
-            arquivo.write(audio)
+        arquivo = destino.open("wb" if args.substituir or args.continuar else "xb")
+        try:
+            with arquivo:
+                arquivo.write(audio)
+        except BaseException:
+            # Não deixar MP3 pela metade, que o --continuar pularia.
+            destino.unlink(missing_ok=True)
+            raise
 
 
 if __name__ == "__main__":

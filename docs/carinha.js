@@ -320,7 +320,8 @@
   document.addEventListener("click", e => {
     if (!vivo) return;
     const copia = e.target.closest?.(".copiar"), metodo = e.target.closest?.("summary")?.parentElement, atalho = e.target.closest?.('a[href^="#"]');
-    if (copia) { const caixa = copia.parentElement.querySelector("pre"); mandar(caixa, { mira: copia, texto: metodo ? "" : "copiou! agora cola lá", dura: 3000 }); }
+    // Espera o botão dizer se a cópia deu certo antes de comentar.
+    if (copia) setTimeout(() => { const deu = copia.textContent; mandar(copia.parentElement.querySelector("pre"), { mira: copia, texto: deu === "copiado!" ? "copiou! agora cola lá" : deu === "use Ctrl+C" ? "não copiou: aperta Ctrl+C" : "", dura: 3000 }); }, 150);
     else if (metodo?.matches(".metodo")) setTimeout(() => {
       if (!metodo.open) return;
       leu = -1e9;

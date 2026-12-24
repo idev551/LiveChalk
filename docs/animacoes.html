@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LiveChalk · animações (versão Opus)</title>
+<title>LiveChalk · animações</title>
 <style>
   :root { --fundo:#030806; --vidro:#08100c; --borda:#1d3227; --texto:#e8efe9; --suave:#93a89b; --verde:#4ade80; }
   * { box-sizing:border-box; margin:0; }
@@ -12,6 +12,7 @@
     padding:10px 18px; background:rgba(3,8,6,.94); border-bottom:1.5px solid var(--borda); }
   .marca { font-size:20px; margin-right:auto; }
   .marca span { color:var(--verde); }
+  .marca a { color:inherit; text-decoration:none; }
   .marca small { color:var(--suave); font-size:13px; margin-left:6px; }
   button, .ctl { font:inherit; font-size:14px; color:var(--texto); background:none; border:1.5px solid #3d5448; border-radius:9px; cursor:pointer; padding:4px 11px; }
   button:hover { border-color:var(--verde); color:var(--verde); }
@@ -48,7 +49,7 @@
 </head>
 <body>
 <header>
-  <div class="marca" id="marca">Live<span>Chalk</span><small>animações · versão Opus</small></div>
+  <div class="marca" id="marca"><a href="index.html">Live<span>Chalk</span></a><small>animações</small></div>
   <button id="pausar" aria-pressed="false">Pausar</button>
   <label for="velocidade">Velocidade <input id="velocidade" type="range" min="0.25" max="2" step="0.25" value="1"> <output id="rotuloVel">1×</output></label>
   <label><input id="mostrarGuias" type="checkbox"> Juntas</label>

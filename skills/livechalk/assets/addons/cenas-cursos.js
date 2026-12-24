@@ -1,6 +1,6 @@
 // ===== ADDON: MAIS CENAS DE CURSOS (usa as ferramentas de cenas-nichos.js) =====
 ;(() => {
-  const { CHAO, SUAVE, AMARELO, VERMELHO, T, sen, cos, grupo, tr, cheio, pos, ver, ir, janela, revelar, bola, escreve, placar, recorte, ator, mao, emPe, confetes, olhos, chaoReto, capelo, cresce, letreiro, cursor, coroa, raios } = kitCenas;
+  const { CHAO, SUAVE, AMARELO, VERMELHO, T, sen, cos, grupo, tr, cheio, pos, ver, ir, janela, revelar, bola, escreve, placar, recorte, ator, mao, porFora, emPe, confetes, olhos, chaoReto, capelo, cresce, letreiro, cursor, coroa, raios } = kitCenas;
   const nicho = "cursos";
   const sentado = (m1, m2, extra = {}) => ({ quadril: [0, -49], tronco: .1, cabeca: 0, boca: "sorriso", bracos: [mao(m1), mao(m2)], pernas: [{ tornozelo: [35, -4] }, { tornozelo: [46, -4] }], ...extra });
 
@@ -19,8 +19,8 @@
         const clica = janela(t, .13, .145, .15, .17), abriu = ir(t, .16, .21); cresce(play, 236, 148, (1 - abriu) * (1 - .15 * clica)); const q = ir(t, .03, .12); pos(dedo, 500 - 258 * q, 330 - 178 * q, 0, 1 - .15 * clica); ver(dedo, 1 - ir(t, .18, .21));
         ver(quadro, abriu); revelar(eixo, ir(t, .2, .28)); revelar(conta, ir(t, .48, .62)); ver(vivo, abriu * (sen(s * 6) > -.3 ? 1 : .2));
         const u = ir(t, .22, .3), pulo = ir(t, .32, .43), e = .5 + .42 * pulo; ver(prof.g, u);
-        const aponta = ir(t, .45, .5) * (1 - ir(t, .88, .93)), ale = t > .32 && t < .43, m = mistura([24, -80], [58, -156 - 10 * sen(s * 3)], aponta);
-        const j = prof({ ...emPe(m, [-14, -78 - 14 * aponta]), boca: aponta > .5 && sen(s * 11) > 0 ? "aberto" : "sorriso", ...(ale ? { bracos: [mao([44, -170]), mao([-40, -166])], pernas: [{ tornozelo: [22, -26] }, { tornozelo: [-22, -20], theta: .5 }] } : {}) }, mistura(330, 366, pulo), mistura(244, CHAO, pulo) - 74 * sen(Math.PI * pulo));
+        const aponta = ir(t, .45, .5) * (1 - ir(t, .88, .93)), ale = janela(t, .32, .34, .41, .43), m = mistura([24, -80], [58, -156 - 10 * sen(s * 3)], aponta);
+        const j = prof({ ...emPe(m, [-14, -78 - 14 * aponta]), boca: aponta > .5 && sen(s * 11) > 0 ? "aberto" : "sorriso", ...(ale ? { bracos: [mao(mistura(m, [44, -170], ale)), mao(mistura([-14, -78 - 14 * aponta], [-40, -166], ale))], pernas: [{ tornozelo: mistura([-13, -4], [22, -26], ale) }, { tornozelo: mistura([13, -4], [-22, -20], ale), theta: .5 * ale }] } : {}) }, mistura(330, 366, pulo), mistura(244, CHAO, pulo) - 74 * sen(Math.PI * pulo));
         prof.g.setAttribute("transform", prof.g.getAttribute("transform").replace(/scale\(.*\)/, `scale(${fmt(-e * 100) / 100} ${fmt(e * 100) / 100})`));
         const p = j.bracos[0].mao; tracar(vara, `M${p1(p)}L${p1(soma(p, [34, -22]))}`); ver(vara, aponta);
         alunos.forEach((o, i) => { const ergue = janela(t, .56 + .05 * i, .6 + .05 * i, .86, .9); pos(o.a, o.x, 262 - 6 * ergue * Math.abs(sen(s * 5 + i)) + 1.5 * sen(s * 2 + i), 3 * sen(s * 1.6 + i)); ver(o.braco, ergue); });
@@ -68,7 +68,7 @@
       for (let i = 0; i < 5; i++) { let n = 0, a = q(i, 0); for (let k = 1; k <= 20; k++) { const b = q(i, k / 20); n += Math.hypot(b[0] - a[0], b[1] - a[1]); a = b; } comp.push(comp[i] + n); }
       return (t, s) => {
         let i = 0, u = 0; for (let k = 0; k < 5; k++) { const v = ir(t, .06 + .125 * k, .145 + .125 * k); if (v > 0) { i = k; u = v; } }
-        const p = q(i, u), salto = 34 * Math.abs(sen(Math.PI * u * 2)); pos(pino, p[0], p[1] - 6 - salto - (u >= 1 || u <= 0 ? 3 * sen(s * 5) : 0), 8 * sen(T * u)); revelar(feito, mistura(comp[i], comp[i + 1], u) / comp[5]);
+        const p = q(i, u), salto = 34 * Math.abs(sen(Math.PI * u * 2)); pos(pino, p[0], p[1] - 6 - salto - 3 * sen(s * 5) * (1 - sen(Math.PI * u)), 8 * sen(T * u)); revelar(feito, mistura(comp[i], comp[i + 1], u) / comp[5]);
         pontos.forEach((o, k) => { const v = ir(t, .14 + .125 * k, .18 + .125 * k, "passa"); pos(o.p, o.x, o.y, 0, 1 + .22 * sen(Math.PI * limitar(v, 0, 1))); ver(o.n, 1 - v); ver(o.c, v); o.p.firstChild.setAttribute("stroke", v > .5 ? VERDE : AMARELO); });
         const a = ir(t, .68, .74, "passa"), treme = janela(t, .645, .655, .67, .69); pos(bau, 520 + 4 * treme * sen(s * 60), 138); pos(tampa, -42, -14 * a, 0, 1, 1 - .5 * a); pos(rolo, 0, 12 - 62 * a, 6 * sen(s * 3), .6 + .5 * a); ver(rolo, a * 3); pos(luz, 520, 112, s * 16); ver(luz, limitar(a, 0, 1) * .7);
         ver(pino, 1 - ir(t, .66, .69)); fim(ir(t, .74, .8, "passa"), -3); festa(520, 100, (t - .7) * 9.5);
@@ -89,7 +89,7 @@
         let ganho = 0; pilha.forEach((p, k) => { const a = .05 + .062 * k, u = ir(t, a, a + .1, "io2"), l = k % 2 ? 1 : -1, v = 1 - u; pos(p, v * v * (320 + l * 260) + 2 * v * u * (320 + l * 170) + u * u * (170 + 38 * k), v * v * 200 + 2 * v * u * 90 + u * u * 34, 200 * u * l, 1 - .55 * u); ver(p, u > 0 ? 1 - ir(t, a + .09, a + .1) : 0); ganho += ir(t, a + .095, a + .125) / 8; });
         const up = ir(t, .6, .66), cheiaU = t > .6 ? ir(t, .7, .8) * .25 : ganho; xp.setAttribute("width", fmt(332 * cheiaU)); escreve(num, t > .6 ? "2" : "1");
         ver(mesa, 1 - ir(t, .57, .61)); ver(feixe, janela(t, .59, .62, .92, .96) * (.75 + .25 * sen(s * 12))); const flut = 34 * up + 6 * sen(s * 2.6) * up, le = 1 - up, virada = frac(s * .5); pag.setAttribute("transform", `scale(${cos(Math.PI * Math.min(1, virada * 3)).toFixed(2)} 1)`);
-        const j = quem({ quadril: [0, -83], tronco: 0, cabeca: .06 * sen(s * 2) * le, boca: up > .4 ? "aberto" : "reto", bracos: [mao(mistura([-34, -92], [-54, -168], up), up > .5 ? -1 : 1), mao(mistura([34, -92], [54, -168], up), up > .5 ? 1 : -1)], pernas: [-1, 1].map(k => ({ tornozelo: [k * (14 + 3 * up), -4] })) }, 320, CHAO - flut);
+        const j = quem({ quadril: [0, -83], tronco: 0, cabeca: .06 * sen(s * 2) * le, boca: up > .4 ? "aberto" : "reto", bracos: [mao(porFora(mistura([-34, -92], [-54, -168], up), -1, up, -133), up > .5 ? -1 : 1), mao(porFora(mistura([34, -92], [54, -168], up), 1, up, -133), up > .5 ? 1 : -1)], pernas: [-1, 1].map(k => ({ tornozelo: [k * (14 + 3 * up), -4] })) }, 320, CHAO - flut);
         const o = j.ombros.map(quem.em), h = quem.em([0, -40]), b = k => 9 * sen(s * 4 + k); tracar(manto, `M${p1(o[0])}Q${p1([o[0][0] - 34, h[1] - 20])} ${p1([o[0][0] - 48 + b(0), h[1] + 28])}Q${p1([320, h[1] + 44 + b(1)])} ${p1([o[1][0] + 48 + b(2), h[1] + 28])}Q${p1([o[1][0] + 34, h[1] - 20])} ${p1(o[1])}Z`); ver(cap, up);
         pos(rei, 0, -21 - 60 * (1 - ir(t, .66, .72, "entra2"))); ver(rei, ir(t, .66, .68)); dizer(ir(t, .64, .71, "passa"), 2 * sen(s * 4)); const w = ir(t, .6, .72, "sai2"); pos(anel, 320, 330, 0, 20 + 270 * w, 5 + 40 * w); ver(anel, w > 0 ? 1 - w : 0);
         faisca.forEach((f, k) => { const u = frac(s * .6 + k * .37); pos(f, 320 + (k % 2 ? 1 : -1) * (52 + (k * 37) % 48), 340 - 290 * u, 90 * u, .6 + .6 * (k % 3) / 2); ver(f, up * sen(Math.PI * u) * (t < .95)); });
@@ -126,7 +126,7 @@
       return (t, s) => {
         const u = ir(t, .1, .36, "lin"), a = ir(t, .42, .54, "lin"), bate = t - .7, treme = bate > 0 ? 7 * Math.exp(-40 * bate) * sen(bate * 420) : 0, entra2 = ir(t, .01, .08, "passa"), gira = -2 + 2 * sen(s * .8);
         pos(papel, 320, 196 + treme + 260 * (1 - entra2), gira * .4); larg.setAttribute("width", fmt(320 * u)); revelar(rubrica, a);
-        const pn = t < .39 ? [160 + 320 * u, 206 + 13 * sen(s * 17) * (u > 0 && u < 1)] : [320 + assin.em(a)[0], 196 + assin.em(a)[1]], sai = ir(t, .56, .62), vem = ir(t, .05, .1), troca = ir(t, .37, .42); const alvo = t < .42 && t >= .36 ? mistura([480, 206], [142, 288], troca) : pn; pos(caneta, alvo[0] + 200 * (1 - vem) + 260 * sai, alvo[1] - 140 * sai); ver(caneta, vem * (1 - sai));
+        const pn = t < .39 ? [160 + 320 * u, 206 + 13 * sen(s * 17) * janela(t, .1, .12, .34, .36)] : [320 + assin.em(a)[0], 196 + assin.em(a)[1]], sai = ir(t, .56, .62), vem = ir(t, .05, .1), troca = ir(t, .37, .42); const alvo = t < .42 && t >= .36 ? mistura([480, 206], [142, 288], troca) : pn; pos(caneta, alvo[0] + 200 * (1 - vem) + 260 * sai, alvo[1] - 140 * sai); ver(caneta, vem * (1 - sai));
         cresce(selo, 172, 84, ir(t, .57, .64, "passa"), 5 * sen(s * 2)); const d = ir(t, .66, .7, "entra2"), sobe = ir(t, .72, .79); pos(carimbo2, 360 + 90 * sobe, 268 - 210 * (1 - d) - 240 * sobe, -9); ver(carimbo2, ir(t, .63, .66) * (1 - sobe)); pos(marca, 40, 66, -9, .88); ver(marca, bate > 0 ? 1 : 0); pos(po, 360, 262, 0, .8 + ir(t, .7, .77)); ver(po, bate > 0 ? 1 - ir(t, .71, .78) : 0); festa(320, 130, (t - .74) * 9);
       };
     }
